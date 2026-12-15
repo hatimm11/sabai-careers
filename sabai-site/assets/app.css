@@ -96,12 +96,12 @@ html[dir="ltr"] select.in{background-position:right 12px center,right 18px cente
 .tl li{position:relative;padding:0 0 22px;padding-inline-start:34px}
 .tl li::before{content:'';position:absolute;inset-inline-start:7px;top:22px;bottom:-2px;width:2px;background:#EFE5D8}
 .tl li:last-child{padding-bottom:0}.tl li:last-child::before{display:none}
-.tl li.done::before{background:#9CAB8F}
+.tl li.is-done::before{background:#9CAB8F}
 .tl .dot{position:absolute;inset-inline-start:0;top:4px;width:16px;height:16px;border-radius:50%;border:2px solid #D9C8B2;background:#FBF7F2}
-.tl li.done .dot{background:#546849;border-color:#546849}
-.tl li.now .dot{background:#8C5A5B;border-color:#8C5A5B;box-shadow:0 0 0 5px rgba(140,90,91,.15)}
+.tl li.is-done .dot{background:#546849;border-color:#546849}
+.tl li.is-now .dot{background:#8C5A5B;border-color:#8C5A5B;box-shadow:0 0 0 5px rgba(140,90,91,.15)}
 .tl .lbl{display:block;font-weight:600;font-size:15.5px}
-.tl li.todo .lbl{color:#9A8D95;font-weight:500}
+.tl li.is-todo .lbl{color:#9A8D95;font-weight:500}
 .tl .tm{font-size:13px;color:#6E5D69}
 .stars{display:flex;gap:4px;justify-content:center;margin:6px 0 18px;direction:ltr}
 .star{background:none;border:0;cursor:pointer;min-width:48px;min-height:48px;padding:0;color:#D9C8B2}

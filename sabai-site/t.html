@@ -105,8 +105,8 @@ function render(){
   var times = [B.created_at, B.accepted_at, B.on_way_at, B.arrived_at, B.started_at, B.completed_at];
   h += '<ol class="tl">';
   L.tl.forEach(function(lbl, i){
-    var cls = i < idx ? 'done' : i === idx ? (i === 0 && idx === 0 ? 'done' : 'now') : 'todo';
-    if (i === 0) cls = 'done';
+    var cls = i < idx ? 'is-done' : i === idx ? (i === 0 ? 'is-done' : 'is-now') : 'is-todo';
+    if (i === 0) cls = 'is-done';
     var label = i === 1 && B.therapist && idx >= 1 ? lbl + ' · ' + esc(B.therapist) : lbl;
     h += '<li class="' + cls + '"><span class="dot"></span><span class="lbl">' + label + '</span>' + (times[i] && i <= idx ? '<span class="tm">' + X.fmtTime(times[i], LANG) + '</span>' : '') + '</li>';
   });
