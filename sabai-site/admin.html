@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=4">
+<link rel="stylesheet" href="/assets/app.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -24,7 +24,7 @@
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/assets/sabai.js?v=3"></script>
+<script src="/assets/sabai.js?v=4"></script>
 <script>
 var X = window.Sabai, sb = supabase.createClient(X.SB.url, X.SB.key);
 var esc = X.esc, ORIGIN = location.origin;
@@ -76,7 +76,7 @@ document.getElementById('logout').addEventListener('click', function(){ sb.auth.
 
 /* ---------- data ---------- */
 function loadBookings(){
-  var q = sb.from('bookings').select('*, therapists(id,name,phone,access_token,lang), ratings(stars,pressure_fb,comment)');
+  var q = sb.from('bookings').select('*, therapists(id,name,phone,access_token,lang), ratings(stars,pressure_fb,comment), customers(token)');
   if (A.filter === 'upcoming') q = q.not('status', 'in', '(completed,cancelled)').order('starts_at', {ascending: true});
   else if (A.filter === 'today') { var b = rdayBounds(0); q = q.gte('starts_at', b[0]).lt('starts_at', b[1]).order('starts_at', {ascending: true}); }
   else if (A.filter === 'completed') q = q.eq('status', 'completed').order('starts_at', {ascending: false}).limit(100);
@@ -151,6 +151,7 @@ function viewBookings(){
       h += '</select>';
     }
     h += '<button type="button" class="lnkbtn" data-copy="' + esc(trackLink(b)) + '">نسخ رابط المتابعة</button>';
+    if (b.customers && b.customers.token) h += '<button type="button" class="lnkbtn" data-copy="' + esc(location.origin + '/me?k=' + b.customers.token) + '">نسخ رابط صفحتها</button>';
     h += '<a class="lnkbtn" target="_blank" rel="noopener" href="' + esc(X.wa(b.customer_phone, 'أهلًا ' + b.customer_name.split(' ')[0] + '، تم استلام حجزك في ساباي (' + svc + '، ' + X.fmtShort(b.starts_at, 'ar') + '). تابعي حجزك من هنا: ' + trackLink(b))) + '">واتساب للعميلة</a>';
     if (th && th.phone) h += '<a class="lnkbtn" target="_blank" rel="noopener" href="' + esc(X.wa(th.phone, (th.lang === 'fil' ? 'Sabai: bagong trabaho ' : th.lang === 'ar' ? 'ساباي: جلسة جديدة ' : 'Sabai: new job ') + b.ref + ' · ' + X.fmtShort(b.starts_at, th.lang) + ' · ' + proLink(th))) + '">واتساب للأخصائية</a>';
     if (!b.paid && b.status !== 'cancelled') h += '<button type="button" class="lnkbtn" data-paid="' + b.id + '">تم الدفع</button>';

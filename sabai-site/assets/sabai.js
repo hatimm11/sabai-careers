@@ -62,6 +62,16 @@
     var body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sabai//Booking//AR', 'BEGIN:VEVENT', 'UID:' + o.ref + '@sabai.pink', 'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(s), 'DTEND:' + f(e), 'SUMMARY:' + o.title, 'DESCRIPTION:' + (o.desc || ''), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' })); a.download = 'sabai-' + o.ref + '.ics'; document.body.appendChild(a); a.click(); a.remove();
   }
+  // stamp mark for the Sabai card (pages that use it include the #ink filter)
+  var STAMP = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" filter="url(#ink)"><circle cx="24" cy="24" r="22" stroke-width="1.7"/><circle cx="24" cy="24" r="18.6" stroke-width=".8"/><path d="M24 12.5c3.3 3.5 4.8 7.4 4.8 10.9 0 3.7-2.1 6.6-4.8 8.1-2.7-1.5-4.8-4.4-4.8-8.1 0-3.5 1.5-7.4 4.8-10.9z" stroke-width="1.5"/><path d="M19.5 20.6c-3.2-.7-6.3.1-8.4 1.6 1.1 4.8 4.9 8.5 12.9 9.6M28.5 20.6c3.2-.7 6.3.1 8.4 1.6-1.1 4.8-4.9 8.5-12.9 9.6" stroke-width="1.5"/><path d="M15.5 34.6h17" stroke-width="1.2"/></g></svg>';
+  // her private page: remembered on this device per mobile number
+  function normPhone(p) { return String(p || '').replace(/\D/g, '').replace(/^(966|0)/, ''); }
+  function rememberMe(phone, tok) {
+    if (!tok || !/^[0-9a-f]{36}$/.test(tok)) return;
+    try { var m = JSON.parse(localStorage.getItem('sabai_me_map') || '{}'); if (phone) m[normPhone(phone)] = tok; localStorage.setItem('sabai_me_map', JSON.stringify(m)); localStorage.setItem('sabai_me', tok); } catch (e) {}
+  }
+  function meFor(phone) { try { return JSON.parse(localStorage.getItem('sabai_me_map') || '{}')[normPhone(phone)] || null; } catch (e) { return null; } }
   window.Sabai = { SB: SB, rpc: rpc, get: get, SERVICES: SERVICES, CITIES: CITIES, SCENTS: SCENTS, PRESSURE: PRESSURE, TYPES: TYPES, PAY: PAY,
-    cityName: cityName, esc: esc, fmtDate: fmtDate, fmtTime: fmtTime, fmtShort: fmtShort, season: season, wa: wa, ics: ics };
+    cityName: cityName, esc: esc, fmtDate: fmtDate, fmtTime: fmtTime, fmtShort: fmtShort, season: season, wa: wa, ics: ics,
+    STAMP: STAMP, normPhone: normPhone, rememberMe: rememberMe, meFor: meFor };
 })();

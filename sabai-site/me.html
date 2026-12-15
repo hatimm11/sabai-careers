@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>صفحتي · ساباي</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FBF7F2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ساباي">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:type" content="website">
+<meta property="og:title" content="صفحتي في ساباي">
+<meta property="og:description" content="حجوزاتك وأختامك وتاريخ جلساتك في مكان واحد.">
+<meta property="og:image" content="https://sabai-pink.vercel.app/assets/og-ar.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/me.webmanifest">
+<link rel="icon" type="image/png" href="/assets/lotus.png">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="/assets/app.css?v=5">
+</head>
+<body>
+<header class="top">
+<div class="top-in">
+<a class="back" id="homeBack" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="homeLabel"></span></a>
+<a class="brand" id="home" href="/" aria-label="Sabai"><img src="/assets/lotus.png" alt=""><img src="/assets/wordmark.png" alt="Sabai" style="height:19px"></a>
+<a class="lang" id="lang" href="#"></a>
+</div>
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.3" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<main id="app" aria-live="polite"><p class="muted" id="loading"></p></main>
+
+<script src="/assets/sabai.js?v=4"></script>
+<script>
+var X = window.Sabai, Q = new URLSearchParams(location.search), TOKEN = Q.get('k') || '', LANG = Q.get('lang') === 'en' ? 'en' : 'ar';
+var T = {
+ar:{title:'صفحتي · ساباي',home:'الرئيسية',langTo:'English',loading:'جارٍ تحميل صفحتك…',notFound:'لم نجد هذه الصفحة. تأكدي من الرابط.',err:'تعذّر التحميل، حاولي مرة أخرى.',
+ hi:'أهلًا {n}',hiAnon:'أهلًا بكِ',lead:'حجوزاتك وأختامك وتاريخ جلساتك في مكان واحد.',
+ save:'احفظي صفحتك',saveL:'هذا رابط خاص بكِ يفتح من أي جوال. احفظيه، ولا تشاركيه مع أحد.',homeAdd:'أضيفيها إلى الشاشة الرئيسية',copy:'نسخ الرابط',copied:'تم نسخ الرابط',wa:'أرسليها لنفسك بالواتساب',waText:'صفحتي في ساباي: ',
+ iosHint:'من سفاري: اضغطي زر المشاركة أسفل الشاشة، ثم اختاري «إضافة إلى الشاشة الرئيسية».',otherHint:'من قائمة المتصفح اختاري «إضافة إلى الشاشة الرئيسية»، أو احفظي الرابط في المفضلة.',
+ cardT:'بطاقة ساباي',count:'{s} من {e}',gift:'مجانية',cardL:'بعد كل {e} جلسات، تكون جلستك التالية مجانية. يُضاف الختم بعد انتهاء الجلسة.',ready:'جلستك القادمة مجانية',readyL:'تُطبَّق تلقائيًا عند حجزك القادم (حتى {m} دقيقة).',
+ book:'احجزي جلسة جديدة',bookFree:'احجزي جلستك المجانية',
+ upcoming:'حجوزاتك القادمة',history:'تاريخ جلساتك',noHistory:'تظهر جلساتك هنا بعد انتهائها.',
+ track:'تابعي الحجز',rate:'قيّمي الجلسة',again:'احجزيها مرة أخرى',with:'مع {n}',min:'دقيقة',free:'مجانية',done:'جلسة مكتملة',dones:'جلسات مكتملة',
+ st:{new:'بانتظار التأكيد',assigned:'بانتظار التأكيد',accepted:'مؤكد',on_way:'في الطريق إليكِ',arrived:'وصلت الأخصائية',in_session:'الجلسة جارية',completed:'مكتملة',cancelled:'ملغاة'}},
+en:{title:'My page · Sabai',home:'Home',langTo:'العربية',loading:'Loading your page…',notFound:'We could not find this page. Please check the link.',err:'Could not load. Please try again.',
+ hi:'Hello {n}',hiAnon:'Welcome',lead:'Your bookings, stamps and session history in one place.',
+ save:'Save your page',saveL:'This is your private link and it opens on any phone. Save it, and keep it to yourself.',homeAdd:'Add to home screen',copy:'Copy link',copied:'Link copied',wa:'Send it to yourself on WhatsApp',waText:'My Sabai page: ',
+ iosHint:'In Safari, tap the Share button at the bottom, then choose “Add to Home Screen”.',otherHint:'From your browser menu choose “Add to Home screen”, or bookmark the link.',
+ cardT:'Sabai card',count:'{s} of {e}',gift:'Free',cardL:'After every {e} sessions, your next one is free. A stamp is added once a session ends.',ready:'Your next session is free',readyL:'Applied automatically to your next booking (up to {m} minutes).',
+ book:'Book a new session',bookFree:'Book your free session',
+ upcoming:'Upcoming bookings',history:'Your sessions',noHistory:'Your sessions appear here once they are finished.',
+ track:'Track booking',rate:'Rate this session',again:'Book it again',with:'with {n}',min:'min',free:'Free',done:'session completed',dones:'sessions completed',
+ st:{new:'Awaiting confirmation',assigned:'Awaiting confirmation',accepted:'Confirmed',on_way:'On her way',arrived:'Therapist arrived',in_session:'In session',completed:'Completed',cancelled:'Cancelled'}}
+};
+var L = T[LANG], esc = X.esc, D = null, UI = {copied: false, hint: false}, DEFER = null;
+document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr'; document.title = L.title;
+document.getElementById('homeLabel').textContent = L.home;
+document.getElementById('homeBack').href = document.getElementById('home').href = LANG === 'en' ? '/en' : '/';
+var la = document.getElementById('lang'); la.textContent = L.langTo; la.href = '/me?k=' + encodeURIComponent(TOKEN) + (LANG === 'ar' ? '&lang=en' : '');
+document.getElementById('loading').textContent = L.loading;
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); DEFER = e; });
+
+var STANDALONE = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+var IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var ROT = [-9, 6, -3, 8, -6, 4, -8, 5, -4, 7];
+function link(){ return location.origin + '/me?k=' + encodeURIComponent(TOKEN) + (LANG === 'en' ? '&lang=en' : ''); }
+function btnLink(href, text, light){ return '<a class="btn full' + (light ? ' light' : '') + '" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="' + href + '">' + text + '</a>'; }
+function svc(b){ return LANG === 'ar' ? b.service_ar : b.service_en; }
+function when(b){ return X.fmtDate(b.starts_at, LANG) + ' · ' + X.fmtTime(b.starts_at, LANG); }
+function stars(n){ var s = ''; for (var i = 1; i <= 5; i++) s += '<span aria-hidden="true" style="color:' + (i <= n ? '#8C5A5B' : '#D9C8B2') + '">&#9733;</span>'; return '<span class="hist-stars" aria-label="' + n + '/5">' + s + '</span>'; }
+
+function card(lo, hasUpcoming){
+  var e = lo.every, s = lo.stamps, ready = lo.ready;
+  var h = '<section class="loyal" aria-label="' + L.cardT + '"><div class="loyal-h"><b>' + (ready ? L.ready : L.cardT) + '</b><span>' + L.count.replace('{s}', s).replace('{e}', e) + '</span></div>';
+  h += '<ol class="stamps" style="grid-template-columns:repeat(' + Math.min(e + 1, 6) + ',minmax(0,1fr))">';
+  for (var i = 0; i < e; i++) {
+    var on = i < s;
+    h += '<li class="' + (on ? 'on' : (hasUpcoming && i === s ? 'next' : '')) + '" style="--r:' + ROT[i % ROT.length] + 'deg"' + (on ? '' : ' aria-label="' + (i + 1) + '"') + '>' + (on ? X.STAMP : (i + 1)) + '</li>';
+  }
+  h += '<li class="gift' + (ready ? ' ready' : '') + '">' + L.gift + '</li></ol>';
+  return h + '<p class="note">' + (ready ? L.readyL.replace('{m}', lo.free_max) : L.cardL.replace('{e}', e)) + '</p></section>';
+}
+
+function render(){
+  var app = document.getElementById('app'), h = '';
+  if (!D) { app.innerHTML = '<p class="lead" style="margin-top:20px">' + L.notFound + '</p>' + btnLink('/book' + (LANG === 'en' ? '?lang=en' : ''), L.book); return; }
+  var up = D.bookings.filter(function(b){ return b.status !== 'completed' && b.status !== 'cancelled'; }).reverse();
+  var past = D.bookings.filter(function(b){ return b.status === 'completed' || b.status === 'cancelled'; });
+  var doneN = past.filter(function(b){ return b.status === 'completed'; }).length;
+  h += '<h1>' + (D.name ? L.hi.replace('{n}', esc(D.name)) : L.hiAnon) + '</h1><p class="lead">' + L.lead + (doneN ? '<br><span style="color:#546849;font-weight:600">' + doneN + ' ' + (doneN === 1 ? L.done : L.dones) + '</span>' : '') + '</p>';
+
+  if (!STANDALONE) {
+    h += '<div class="card save-card" style="padding-bottom:18px"><h2>' + L.save + '</h2><p class="note" style="margin:0 0 14px">' + L.saveL + '</p><div class="stack" style="margin:0">';
+    h += '<button type="button" class="btn full" id="addHome">' + L.homeAdd + '</button>';
+    if (UI.hint) h += '<p class="note" role="status" style="margin:2px 0 4px">' + (IOS ? L.iosHint : L.otherHint) + '</p>';
+    h += '<button type="button" class="btn full light" id="copy">' + (UI.copied ? L.copied : L.copy) + '</button>';
+    h += '<a class="btn full light" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(L.waText + link()) + '">' + L.wa + '</a>';
+    h += '</div></div>';
+  }
+
+  if (D.loyalty) h += card(D.loyalty, up.some(function(b){ return !b.is_free; }));
+  h += '<div style="margin:0 0 30px">' + btnLink('/book?me=' + encodeURIComponent(TOKEN) + (LANG === 'en' ? '&lang=en' : ''), D.loyalty && D.loyalty.ready ? L.bookFree : L.book) + '</div>';
+
+  if (up.length) {
+    h += '<h2 class="sec-t">' + L.upcoming + '</h2><div class="hist">';
+    up.forEach(function(b){
+      h += '<div class="hist-i"><div class="hist-r"><div><b>' + esc(svc(b)) + ' · ' + b.duration + ' ' + L.min + '</b><span>' + when(b) + (b.therapist ? ' · ' + L.with.replace('{n}', esc(b.therapist)) : '') + '</span></div><span class="badge b-' + b.status + '">' + L.st[b.status] + '</span></div>';
+      h += '<div class="hist-a">' + (b.is_free ? '<span class="free-tag">' + L.free + '</span>' : '') + '<a href="/t?k=' + encodeURIComponent(b.token) + (LANG === 'en' ? '&lang=en' : '') + '">' + L.track + '</a></div></div>';
+    });
+    h += '</div>';
+  }
+
+  h += '<h2 class="sec-t">' + L.history + '</h2>';
+  if (!past.length) h += '<p class="note">' + L.noHistory + '</p>';
+  else {
+    h += '<div class="hist">';
+    past.forEach(function(b){
+      var c = b.status === 'cancelled';
+      h += '<div class="hist-i' + (c ? ' is-off' : '') + '"><div class="hist-r"><div><b>' + esc(svc(b)) + ' · ' + b.duration + ' ' + L.min + '</b><span>' + when(b) + (b.therapist && !c ? ' · ' + L.with.replace('{n}', esc(b.therapist)) : '') + '</span></div>' + (c ? '<span class="badge b-cancelled">' + L.st.cancelled + '</span>' : (b.stars ? stars(b.stars) : '')) + '</div>';
+      h += '<div class="hist-a">' + (b.is_free ? '<span class="free-tag">' + L.free + '</span>' : '');
+      if (!c && !b.stars) h += '<a href="/t?k=' + encodeURIComponent(b.token) + (LANG === 'en' ? '&lang=en' : '') + '">' + L.rate + '</a>';
+      h += '<a href="/book?rebook=' + encodeURIComponent(b.token) + (LANG === 'en' ? '&lang=en' : '') + '">' + L.again + '</a></div></div>';
+    });
+    h += '</div>';
+  }
+  app.innerHTML = h;
+}
+
+function load(){
+  return X.rpc('my_page', {p_token: TOKEN}).then(function(r){
+    D = r;
+    if (D) X.rememberMe(D.phone, TOKEN);
+    render();
+  }).catch(function(){ if (!D) document.getElementById('loading').textContent = L.err; });
+}
+
+document.getElementById('app').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'copy') {
+    (navigator.clipboard ? navigator.clipboard.writeText(link()) : Promise.reject()).then(function(){ UI.copied = true; render(); setTimeout(function(){ UI.copied = false; render(); }, 2200); }).catch(function(){ window.prompt(L.copy, link()); });
+    return;
+  }
+  if (b.id === 'addHome') {
+    if (DEFER) { DEFER.prompt(); DEFER.userChoice.then(function(){ DEFER = null; }).catch(function(){}); return; }
+    UI.hint = true; var y = window.scrollY; render(); window.scrollTo(0, y);
+  }
+});
+if (!/^[0-9a-f]{36}$/.test(TOKEN)) { D = null; render(); } else load();
+</script>
+</body>
+</html>

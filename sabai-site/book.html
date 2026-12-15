@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=4">
+<link rel="stylesheet" href="/assets/app.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -35,7 +35,7 @@
 </div>
 </div>
 
-<script src="/assets/sabai.js?v=3"></script>
+<script src="/assets/sabai.js?v=4"></script>
 <script>
 var LEAD_HOURS = 3, OPEN = 10, CLOSE = 22, DAYS_AHEAD = 14;
 var X = window.Sabai;
@@ -84,7 +84,7 @@ var L = T[LANG];
 document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr'; document.title = L.title;
 
 var KEY = 'sabai_book_v2';
-var S = {step:1, service:null, duration:null, date:null, time:null, city:'', district:'', address:'', notes:'', lat:null, lng:null, name:'', phone:'', q1:null, q2:null, q3:null, pay:'cash', rebook:null};
+var S = {step:1, service:null, duration:null, date:null, time:null, city:'', district:'', address:'', notes:'', lat:null, lng:null, name:'', phone:'', q1:null, q2:null, q3:null, pay:'cash', rebook:null, me:null};
 try { var sv = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (sv) S = Object.assign(S, sv); } catch (e) {}
 var BUSY = {}, sending = false, errMsg = '';
 
@@ -338,8 +338,9 @@ document.getElementById('next').addEventListener('click', function(){
   sending = true; errMsg = ''; rerender();
   X.rpc('create_booking', {p: {service_id: S.service, duration: S.duration, starts_at: startsAt(S.date, S.time), name: S.name.trim(), phone: S.phone,
     city: S.city, district: S.district.trim(), address: S.address.trim(), notes: S.notes.trim(), lat: S.lat, lng: S.lng,
-    q_pregnant: S.q1 === 'yes', q_injury: S.q2 === 'yes', q_allergy: S.q3 === 'yes', pay_method: S.pay, rebook: S.rebook}})
+    q_pregnant: S.q1 === 'yes', q_injury: S.q2 === 'yes', q_allergy: S.q3 === 'yes', pay_method: S.pay, rebook: S.rebook, me: (S.me && normPhone(S.phone) === S.mePhone ? S.me : X.meFor(S.phone))}})
   .then(function(r){
+    X.rememberMe(S.phone, r.me);
     try { sessionStorage.removeItem(KEY); localStorage.setItem('sabai_last', JSON.stringify({name: S.name, phone: S.phone, city: S.city, district: S.district, address: S.address, notes: S.notes, token: r.token})); } catch (e) {}
     location.href = '/t?k=' + encodeURIComponent(r.token) + '&new=1' + (LANG === 'en' ? '&lang=en' : '');
   })
@@ -367,8 +368,19 @@ X.get('services?select=id,price_60,price_90,price_120,active&order=sort').then(f
   var last = null; try { last = JSON.parse(localStorage.getItem('sabai_last') || 'null'); } catch (e) {}
   if (last && !S.name && !S.phone) { ['name','phone','city','district','address','notes'].forEach(function(k){ if (last[k]) S[k] = last[k]; }); }
   var s = Q.get('service'), d = parseInt(Q.get('duration'), 10), c = Q.get('city'), day = Q.get('day'), rb = Q.get('rebook');
-  if (!rb && last && last.token) X.rpc('track_booking', {p_token: last.token}).then(function(o){ if (setFree(o)) rerender(); }).catch(function(){});
   var clean = function(){ history.replaceState(null, '', location.pathname + (LANG === 'en' ? '?lang=en' : '')); };
+  var meTok = Q.get('me');
+  if (meTok) {
+    clean();
+    X.rpc('my_page', {p_token: meTok}).then(function(o){
+      if (!o) return render();
+      var l = o.last || {};
+      S = Object.assign(S, {name: l.name || S.name, phone: l.phone || o.phone, city: l.city || S.city, district: l.district || '', address: l.address || '', notes: l.notes || '', lat: l.lat || null, lng: l.lng || null, me: meTok, mePhone: o.phone, rebook: null, step: 1, service: null, duration: null, date: null, time: null, q1: null, q2: null, q3: null});
+      setFree(o); render();
+    }).catch(render);
+    return;
+  }
+  if (!rb && last && last.token) X.rpc('track_booking', {p_token: last.token}).then(function(o){ if (setFree(o)) rerender(); }).catch(function(){});
   if (rb) {
     clean();
     X.rpc('track_booking', {p_token: rb}).then(function(o){

@@ -65,6 +65,7 @@ details[open] .faq-sign{transform:rotate(45deg)}
 .sec{padding-top:88px !important;padding-bottom:88px !important}
 .h2{font-size:34px !important}
 }
+@media (max-width:440px){.has-me .lang-lnk{display:none !important}.has-me .hdr-r{gap:16px !important}.has-me .hdr-r .btn{padding:0 16px !important;white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -82,8 +83,9 @@ details[open] .faq-sign{transform:rotate(45deg)}
 <a href="#faq" style="text-decoration: none; color: #3A2A36">FAQ</a>
 <a href="https://job.sabai.pink" style="text-decoration: none; color: #3A2A36">Join our team</a>
 </nav>
-<div style="display: flex; align-items: center; gap: 24px">
-<a class="lnk" href="/" lang="ar" hreflang="ar" style="font-size: 15px; font-weight: 500; color: #3A2A36">العربية</a>
+<div class="hdr-r" style="display: flex; align-items: center; gap: 24px">
+<a class="lnk" id="myPage" href="/me" style="display: none; font-size: 14px; font-weight: 500; color: #3A2A36">My page</a>
+<a class="lnk lang-lnk" href="/" lang="ar" hreflang="ar" style="font-size: 15px; font-weight: 500; color: #3A2A36">العربية</a>
 <a class="btn btn-primary" href="/book?lang=en" style="display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 24px; background: #8C5A5B; color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none; border-radius: 2px">Book now</a>
 </div>
 </div>
@@ -433,5 +435,6 @@ details[open] .faq-sign{transform:rotate(45deg)}
 <script>
 document.querySelectorAll('.rv-tr').forEach(function(b){b.addEventListener('click',function(){var f=b.closest('figure'),ar=f.querySelector('.rv-ar'),en=f.querySelector('.rv-en'),show=en.hidden;en.hidden=!show;ar.hidden=show;b.textContent=show?b.dataset.orig:b.dataset.tr;b.setAttribute('aria-pressed',String(show));});});
 </script>
+<script>(function(){try{var t=localStorage.getItem("sabai_me");if(t&&/^[0-9a-f]{36}$/.test(t)){var a=document.getElementById("myPage");a.href="/me?k="+t+"&lang=en";a.style.display="";document.body.classList.add("has-me");}}catch(e){}})();</script>
 </body>
 </html>
