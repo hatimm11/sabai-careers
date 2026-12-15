@@ -242,3 +242,8 @@ table.t input.in{min-height:42px;width:110px;font-size:14.5px}
 .sheet h2{margin:0 0 4px;font-family:'Alexandria',sans-serif;font-size:21px;font-weight:500}
 .sheet .private{margin:0 0 16px;font-size:13px;font-weight:600;color:#546849}
 @media (prefers-reduced-motion:no-preference){.sheet.enter{animation:sheetUp .22s ease-out}@keyframes sheetUp{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}}
+.map-sat{position:absolute;z-index:600;right:12px;top:12px;min-height:38px;padding:0 14px;background:#FFFFFF;border:1px solid #D9C8B2;border-radius:999px;font-size:13.5px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(58,42,54,.12)}
+.map-sat[aria-pressed="true"]{background:#3A2A36;color:#FBF7F2;border-color:#3A2A36}
+.map-sat:focus-visible{outline:2px solid #546849;outline-offset:2px}
+.map-wrap.sat .leaflet-tile-pane{filter:none}
+.map-msg{line-height:1.6}
