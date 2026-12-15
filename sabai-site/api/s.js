@@ -42,7 +42,7 @@ module.exports = async (req, res) => {
   if (!s) {
     body = `<h1>${esc(L.notFound)}</h1><a class="btn full" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:18px" href="/book${lang === 'en' ? '?lang=en' : ''}">${esc(L.browse)}</a>`;
   } else {
-    const rows = [60, 90, 120].map((d) => `<div class="kv"><span>${d} ${esc(L.min)}</span><span>${esc(money(s['price_' + d], L))}</span></div>`).join('');
+    const rows = [45, 60].map((d) => `<div class="kv"><span>${d} ${esc(L.min)}</span><span>${esc(money(s['price_' + d], L))}</span></div>`).join('');
     body = `${s.image_url ? `<img class="sp-cover" src="${esc(s.image_url)}" alt="${esc(name)}" width="1200" height="630">` : ''}
 ${cat ? `<p class="step-no">${esc(cat)}</p>` : ''}
 <h1>${esc(name)}</h1>

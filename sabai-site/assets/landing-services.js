@@ -8,7 +8,7 @@
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function num(i){ var n = (i < 10 ? '0' : '') + i; return LANG === 'ar' ? n.replace(/\d/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }) : n; }
   var list = document.getElementById('svcList'); if (!list || !window.fetch) return;
-  fetch(SB + '/rest/v1/services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_url,price_60,price_90,price_120,sort,category_id,service_categories(id,name_ar,name_en,sort,active)&active=eq.true&order=sort', {headers: {apikey: KEY}})
+  fetch(SB + '/rest/v1/services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_url,price_45,price_60,sort,category_id,service_categories(id,name_ar,name_en,sort,active)&active=eq.true&order=sort', {headers: {apikey: KEY}})
   .then(function(r){ return r.ok ? r.json() : null; })
   .then(function(rows){
     if (!rows || !rows.length) return;
@@ -22,7 +22,7 @@
       var ck = r.category_id || '';
       if (cats.length > 1 && ck !== last) { last = ck; var c = r.service_categories; h += '<div style="flex: 1 1 100%; margin-bottom: -24px; font-size: 14px; font-weight: 600; color: #546849">' + esc(c ? (LANG === 'en' ? c.name_en : c.name_ar) : T.other) + '</div>'; }
       var name = LANG === 'en' ? r.name_en : r.name_ar, desc = LANG === 'en' ? r.desc_en : r.desc_ar, fr = LANG === 'en' ? r.for_en : r.for_ar;
-      var ps = [r.price_60, r.price_90, r.price_120].filter(function(v){ return v != null; }).map(Number);
+      var ps = [r.price_45, r.price_60].filter(function(v){ return v != null; }).map(Number);
       var from = ps.length ? Math.min.apply(null, ps).toLocaleString('en-US') : T.price;
       h += '<article style="flex: 1 1 320px; border-top: 1px solid #D9C8B2; padding-top: 28px; display: flex; flex-direction: column; gap: 14px">';
       if (r.image_url) h += '<img src="' + esc(r.image_url) + '" alt="" loading="lazy" width="1200" height="630" style="display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; border-radius: 2px; background: #EFE5D8">';
