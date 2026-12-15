@@ -276,3 +276,11 @@ body.has-bgv .top{z-index:5}
   body.has-bgv .day:disabled{opacity:.55}
   body.has-bgv .btn.light{background:rgba(255,255,255,.95)}
 }
+/* yes / no: darker, clearer choice */
+.yn button{border-color:#B9A6A8;color:#3A2A36;font-weight:600}
+.yn button[aria-pressed="true"]{background:#8C5A5B;border-color:#8C5A5B;color:#FFFFFF;box-shadow:none}
+/* "next" breathes gently once the step is complete */
+@keyframes nextPulse{0%,100%{box-shadow:0 0 0 0 rgba(140,90,91,.45);transform:scale(1)}50%{box-shadow:0 0 0 9px rgba(140,90,91,0);transform:scale(1.025)}}
+#next.pulse{animation:nextPulse 2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#next.pulse{animation:none}}
+body.has-bgv .yn button[aria-pressed="true"]{color:#FFFFFF;background:#8C5A5B}

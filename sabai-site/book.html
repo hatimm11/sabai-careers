@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=13">
+<link rel="stylesheet" href="/assets/app.css?v=14">
 </head>
 <body class="has-bgv">
 <div class="bgv" aria-hidden="true"><video id="bgv" muted playsinline loop autoplay preload="auto" disablepictureinpicture disableremoteplayback poster="/assets/book-bg.jpg"><source src="/assets/book-bg.mp4" type="video/mp4"></video></div>
@@ -146,6 +146,11 @@ function valid(step){
   if (step === 5) return !!(S.name.trim() && phoneOk(S.phone) && S.q1 && S.q2 && S.q3 && S.pay);
   return true;
 }
+function syncNext(){
+  var n = document.getElementById('next'); if (!n) return;
+  var ready = !sending && valid(S.step) && !(RES && !RES.ok);
+  n.disabled = !ready; n.classList.toggle('pulse', ready);
+}
 function pr(v, cur){ return 'aria-pressed="' + (v === cur) + '"'; }
 
 /* ---------- Sabai card: free session ---------- */
@@ -162,6 +167,14 @@ function priceShow(id, d){
 
 /* ---------- map picker (Leaflet + OpenStreetMap, loaded on step 4 only) ---------- */
 var MAP = null, MAPEL = null, MAP_PROG = false, GEO_T = null, LFP = null, AUTO_D = null, AUTO_A = null, TYPED = {}, PIN_SAVED = false;
+function showSave(){
+  clearTimeout(showSave.t);
+  showSave.t = setTimeout(function(){
+    var b = document.getElementById('savePin'); if (!b) return;
+    var r = b.getBoundingClientRect(), bar = document.getElementById('bar'), limit = window.innerHeight - (bar ? bar.offsetHeight : 0) - 12;
+    if (r.bottom > limit) window.scrollBy({top: r.bottom - limit, behavior: 'smooth'});
+  }, 250);
+}
 function pinBtn(){ var b = document.getElementById('savePin'); if (!b) return; b.className = 'btn full' + (PIN_SAVED ? ' light' : ''); b.innerHTML = PIN_SAVED ? CHECK + L.pinSaved : L.savePin; }
 var CITY_LL = {riyadh: [24.7136, 46.6753], jeddah: [21.5433, 39.1728], dammam: [26.4207, 50.0888], khobar: [26.2172, 50.1971], madinah: [24.4672, 39.6111], yanbu: [24.0895, 38.0618]};
 var PIN = '<svg class="map-pin" id="mapPin" viewBox="0 0 30 42" aria-hidden="true"><path d="M15 41c-1-5.6-4.3-10-7.6-14.2C4.8 23.6 2 20.3 2 15.2 2 7.9 7.8 2 15 2s13 5.9 13 13.2c0 5.1-2.8 8.4-5.4 11.6C19.3 31 16 35.4 15 41z" fill="#8C5A5B" stroke="#FFFFFF" stroke-width="1.5"/><circle cx="15" cy="15" r="4.6" fill="#FBF7F2"/></svg>';
@@ -220,7 +233,7 @@ function ensureMap(){
       showLayer();
       if (S.lat) { PIN_SAVED = true; pinBtn(); mapMsg(CHECK + L.pinSavedMsg, true); }
       MAP.on('movestart', function(){ if (!MAP_PROG) { liftPin(true); if (PIN_SAVED) { PIN_SAVED = false; pinBtn(); } } });
-      MAP.on('moveend', function(){ liftPin(false); if (!MAP_PROG) setPin(MAP.getCenter()); });
+      MAP.on('moveend', function(){ liftPin(false); if (!MAP_PROG) { setPin(MAP.getCenter()); showSave(); } });
       autoLocate();
     } else if (MAPEL.parentNode !== slot) {
       slot.insertBefore(MAPEL, slot.firstChild);
@@ -249,7 +262,7 @@ function reverseGeo(lat, lng){
     // the map decides the district unless she typed it herself
     if (!TYPED.district && dist !== S.district) { S.district = AUTO_D = dist.slice(0, 80); var di = document.getElementById('district'); if (di) di.value = S.district; }
     if (!TYPED.address && road && (!S.address.trim() || S.address === AUTO_A)) { S.address = AUTO_A = road.slice(0, 200); var ad = document.getElementById('address'); if (ad) ad.value = S.address; }
-    save(); var nx = document.getElementById('next'); if (nx) nx.disabled = sending || !valid(S.step);
+    save(); syncNext();
   }).catch(function(){});
 }
 
@@ -332,7 +345,7 @@ function render(){
   app.innerHTML = h;
   var next = document.getElementById('next'), sum = document.getElementById('sum');
   next.textContent = sending ? L.sending : RES ? L.rConfirm : (S.step === 5 ? L.confirm : L.next);
-  next.disabled = sending || !valid(S.step);
+  syncNext();
   var a = S.service ? svcName(S.service) : '', b = [];
   if (S.duration) b.push(S.duration + ' ' + L.min);
   if (S.date && S.time) b.push(fmtDate(S.date) + ' · ' + fmtTime(S.time));
@@ -361,9 +374,8 @@ document.getElementById('app').addEventListener('click', function(e){
     if (MAP) setPin(MAP.getCenter());
     if (!S.lat) { mapMsg(L.mapH); return; }
     PIN_SAVED = true; pinBtn(); mapMsg(CHECK + L.pinSavedMsg, true); save();
-    var nf = document.getElementById(!S.district.trim() ? 'district' : 'address');
-    if (nf) { nf.scrollIntoView({block: 'center', behavior: 'smooth'}); setTimeout(function(){ nf.focus({preventScroll: true}); }, 350); }
-    document.getElementById('next').disabled = sending || !valid(S.step);
+    syncNext();
+    setTimeout(function(){ window.scrollTo({top: document.documentElement.scrollHeight, behavior: 'smooth'}); }, 120);
     return;
   }
   if (b.id === 'satBtn') {
@@ -396,7 +408,7 @@ document.getElementById('app').addEventListener('input', function(e){
   var k = e.target.dataset.k; if (!k) return; var v = e.target.value;
   if (k === 'district' || k === 'address') TYPED[k] = true;
   if (k === 'phone') { v = v.replace(/\D/g, ''); e.target.value = v; document.getElementById('phoneErr').hidden = !(v.length >= 9 && !phoneOk(v)); }
-  S[k] = v; save(); document.getElementById('next').disabled = sending || !valid(S.step);
+  S[k] = v; save(); syncNext();
 });
 document.getElementById('app').addEventListener('change', function(e){
   var k = e.target.dataset.k; if (!k) return; S[k] = e.target.value; save();
@@ -405,7 +417,7 @@ document.getElementById('app').addEventListener('change', function(e){
     if (!S.lat || km(S.lat, S.lng, cc[0], cc[1]) > 45) { S.lat = S.lng = null; save(); prog(function(){ MAP.setView(cc, 13, {animate: false}); }); mapMsg(L.mapH); }
   }
   if (k === 'phone') document.getElementById('phoneErr').hidden = !S.phone || phoneOk(S.phone);
-  document.getElementById('next').disabled = sending || !valid(S.step);
+  syncNext();
 });
 document.getElementById('next').addEventListener('click', function(){
   if (sending || !valid(S.step)) return;
