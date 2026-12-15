@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=17">
+<link rel="stylesheet" href="/assets/app.css?v=18">
 </head>
 <body>
 <header class="top">
@@ -106,19 +106,19 @@ function loadKpi(){
 }
 function loadTherapists(){ return sb.from('therapists').select('*').order('created_at').then(function(r){ A.therapists = r.data || []; }); }
 function loadServices(){ return sb.from('services').select('*').order('sort').then(function(r){ A.services = r.data || []; }); }
+function loadCats(){ return sb.from('service_categories').select('*').order('sort').then(function(r){ A.cats = r.data || []; }); }
 function loadStats(){ return Promise.all([sb.rpc('admin_therapist_stats'), sb.from('settings').select('commission_pct').eq('id', 1).single()]).then(function(r){ A.stats = r[0].data || []; A.defPct = r[1].data ? +r[1].data.commission_pct : 30; }); }
 function loadSettings(){ return sb.from('settings').select('*').eq('id', 1).single().then(function(r){ A.settings = r.data; }); }
 function loadRatings(){ return sb.from('ratings').select('*, bookings(ref, customer_name, service_id, starts_at, therapists(name))').order('created_at', {ascending: false}).limit(100).then(function(r){ A.ratings = r.data || []; }); }
 function loadAll(){
-  var p = [loadTherapists(), loadKpi()];
+  var p = [loadTherapists(), loadKpi(), loadServices(), loadCats()];
   if (A.tab === 'bookings') p.push(loadBookings());
-  if (A.tab === 'services') p.push(loadServices());
   if (A.tab === 'settings') p.push(loadSettings());
   if (A.tab === 'ratings') p.push(loadRatings());
   if (A.tab === 'perf') p.push(loadStats());
   if (A.tab === 'promos') p.push(loadPromos());
   if (A.tab === 'therapists' && A.profile) p.push(loadProfile());
-  return Promise.all(p).then(render).then(function(){ clearTimeout(timer); timer = setTimeout(function(){ if (!document.querySelector('input:focus,textarea:focus,select:focus') && !A.profDirty) loadAll(); else timer = setTimeout(loadAll, 30000); }, 30000); });
+  return Promise.all(p).then(render).then(function(){ clearTimeout(timer); timer = setTimeout(function(){ if (!document.querySelector('input:focus,textarea:focus,select:focus') && !A.profDirty && !A.editSvc && !A.editCat) loadAll(); else timer = setTimeout(loadAll, 30000); }, 30000); });
 }
 
 /* ---------- views ---------- */
@@ -151,7 +151,7 @@ function viewBookings(){
   if (!A.bookings.length) return h + '<p class="lead">لا توجد حجوزات هنا.</p>';
   A.bookings.forEach(function(b){
     var late = b.status === 'new' && (Date.now() - new Date(b.created_at).getTime()) > 15 * 6e4;
-    var th = b.therapists, svc = X.SERVICES[b.service_id] ? X.SERVICES[b.service_id].ar : b.service_id;
+    var th = b.therapists, svc = svcAr(b.service_id);
     h += '<div class="bk' + (late ? ' late' : '') + '"><div class="bk-h"><span class="when">' + X.fmtShort(b.starts_at, 'ar') + '</span><span><span class="badge b-' + b.status + '">' + ST[b.status] + '</span> <span class="muted" dir="ltr" style="font-size:13px">' + esc(b.ref) + '</span></span></div>';
     var pzc = b.promo_code ? ' <span class="vchip" dir="ltr">' + esc(b.promo_code) + (b.discount != null ? ' −' + (+b.discount) : '') + '</span>' : '';
     var pz = b.is_free ? (+b.price === 0 ? '<span class="free-tag">مجانية · بطاقة ساباي</span>' : money(b.price) + ' <span class="free-tag">فرق مدة · بطاقة ساباي</span>') : money(b.price);
@@ -204,14 +204,99 @@ function viewTherapists(){
   });
   return h + '</tbody></table></div>';
 }
+var SHARE_ORIGIN = 'https://sabai.pink';
+function svcAr(id){ var x = (A.services || []).filter(function(v){ return v.id === id; })[0]; return x ? x.name_ar : (X.SERVICES[id] ? X.SERVICES[id].ar : id); }
+function shareLink(id){ return SHARE_ORIGIN + '/s/' + id; }
+function slug(t, taken, pre){
+  var b = String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
+  if (b.length < 2) b = pre + '-' + Math.random().toString(36).slice(2, 6);
+  var id = b, n = 2; while (taken.indexOf(id) > -1) id = b + '-' + n++;
+  return id;
+}
+function catOptions(sel){ return '<option value="">بدون قسم</option>' + (A.cats || []).map(function(c){ return '<option value="' + esc(c.id) + '"' + (c.id === sel ? ' selected' : '') + '>' + esc(c.name_ar) + (c.active ? '' : ' (مخفي)') + '</option>'; }).join(''); }
+function svcForm(sv){
+  var s = sv || {active: true, sort: (A.services || []).length + 1}, img = A.svcImg !== undefined ? A.svcImg : s.image_url;
+  var h = '<form id="svcForm" class="card svc-form" data-id="' + esc(sv ? sv.id : '') + '" style="padding-bottom:18px"><h2>' + (sv ? 'تعديل: ' + esc(sv.name_ar) : 'خدمة جديدة') + '</h2>';
+  h += '<div class="svc-cover-edit"><div class="svc-cover" style="' + (img ? 'background-image:url(\'' + esc(img) + '\')' : '') + '">' + (img ? '' : '<span>بدون صورة غلاف</span>') + '</div><div><label class="btn sm light" style="display:inline-flex;align-items:center;cursor:pointer">' + (A.svcUp ? 'جارٍ رفع الصورة…' : 'اختيار صورة الغلاف') + '<input type="file" id="svc-file" accept="image/*" hidden></label>' + (img ? ' <button type="button" class="lnkbtn danger" data-rm-img="1">إزالة الصورة</button>' : '') + '<p class="note" style="margin:8px 0 0">تُقصّ تلقائيًا بمقاس 1200×630 وتُضغط، فتظهر واضحة عند مشاركة الرابط في واتساب وغيره.</p></div></div>';
+  h += '<div class="bk-g" style="margin:14px 0 0">';
+  h += '<div class="field"><label for="sv-name_ar">الاسم بالعربي</label><input class="in" id="sv-name_ar" required maxlength="60" value="' + esc(s.name_ar || '') + '"></div>';
+  h += '<div class="field"><label for="sv-name_en">الاسم بالإنجليزي</label><input class="in" id="sv-name_en" required maxlength="60" dir="ltr" value="' + esc(s.name_en || '') + '"></div>';
+  h += '<div class="field"><label for="sv-cat">القسم</label><select class="in" id="sv-cat">' + catOptions(s.category_id) + '</select></div>';
+  h += '<div class="field"><label for="sv-sort">الترتيب <span class="h">· الأصغر يظهر أولًا</span></label><input class="in" id="sv-sort" type="number" step="1" inputmode="numeric" value="' + (s.sort == null ? '' : s.sort) + '"></div>';
+  h += '<div class="field"><label for="sv-desc_ar">الوصف بالعربي</label><textarea class="in" id="sv-desc_ar" rows="3" maxlength="400">' + esc(s.desc_ar || '') + '</textarea></div>';
+  h += '<div class="field"><label for="sv-desc_en">الوصف بالإنجليزي</label><textarea class="in" id="sv-desc_en" rows="3" maxlength="400" dir="ltr">' + esc(s.desc_en || '') + '</textarea></div>';
+  h += '<div class="field"><label for="sv-for_ar">مناسب لـ (عربي)</label><input class="in" id="sv-for_ar" maxlength="160" value="' + esc(s.for_ar || '') + '"></div>';
+  h += '<div class="field"><label for="sv-for_en">Best for (English)</label><input class="in" id="sv-for_en" maxlength="160" dir="ltr" value="' + esc(s.for_en || '') + '"></div>';
+  ['60','90','120'].forEach(function(d){ h += '<div class="field"><label for="sv-p' + d + '">سعر ' + d + ' دقيقة (ر.س)</label><input class="in" id="sv-p' + d + '" type="number" min="0" step="1" inputmode="numeric" value="' + (s['price_' + d] == null ? '' : +s['price_' + d]) + '"></div>'; });
+  h += '</div><label style="display:flex;align-items:center;gap:10px;margin:4px 0 16px;font-size:14.5px;font-weight:600"><input type="checkbox" id="sv-active"' + (s.active ? ' checked' : '') + '> متاحة للحجز وتظهر للعميلات</label>';
+  h += '<div class="row-btns"><button class="btn" type="submit"' + (A.svcUp ? ' disabled' : '') + '>حفظ الخدمة</button><button type="button" class="btn light" data-cancel-svc="1">إلغاء</button></div></form>';
+  return h;
+}
+function catForm(c){
+  var x = c || {active: true, sort: (A.cats || []).length + 1};
+  return '<form id="catForm" class="card" data-id="' + esc(c ? c.id : '') + '" style="padding-bottom:18px"><h2>' + (c ? 'تعديل القسم' : 'قسم جديد') + '</h2><div class="bk-g" style="margin:0"><div class="field"><label for="ct-ar">اسم القسم بالعربي</label><input class="in" id="ct-ar" required maxlength="60" value="' + esc(x.name_ar || '') + '" placeholder="مثال: العناية بالقدمين"></div><div class="field"><label for="ct-en">اسم القسم بالإنجليزي</label><input class="in" id="ct-en" required maxlength="60" dir="ltr" value="' + esc(x.name_en || '') + '" placeholder="Foot care"></div><div class="field"><label for="ct-sort">الترتيب</label><input class="in" id="ct-sort" type="number" step="1" value="' + (x.sort == null ? '' : x.sort) + '"></div></div><label style="display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:14.5px;font-weight:600"><input type="checkbox" id="ct-active"' + (x.active ? ' checked' : '') + '> ظاهر للعميلات</label><div class="row-btns"><button class="btn" type="submit">حفظ القسم</button><button type="button" class="btn light" data-cancel-cat="1">إلغاء</button></div></form>';
+}
+function svcCard(s){
+  var pr = [60, 90, 120].map(function(d){ var v = s['price_' + d]; return v == null ? '[السعر]' : +v; }).join(' / ') + ' ر.س <span class="muted">(60 / 90 / 120 دقيقة)</span>';
+  var wa = 'https://wa.me/?text=' + encodeURIComponent(s.name_ar + ' · ساباي\n' + shareLink(s.id));
+  return '<div class="svc-card' + (s.active ? '' : ' off') + '"><div class="svc-cover" style="' + (s.image_url ? 'background-image:url(\'' + esc(s.image_url) + '\')' : '') + '">' + (s.image_url ? '' : '<span>بدون صورة</span>') + '</div><div class="svc-body"><b>' + esc(s.name_ar) + (s.active ? '' : ' <span class="muted">(مخفية)</span>') + '</b><span class="muted" dir="ltr" style="text-align:end">' + esc(s.name_en) + '</span><span style="font-size:13.5px">' + pr + '</span><div class="row-btns" style="margin-top:6px"><button type="button" class="lnkbtn" data-edit-svc="' + esc(s.id) + '">تعديل</button><button type="button" class="lnkbtn" data-copy="' + esc(shareLink(s.id)) + '">نسخ رابط المشاركة</button><a class="lnkbtn" href="' + esc(wa) + '" target="_blank" rel="noopener">واتساب</a><a class="lnkbtn" href="' + esc(shareLink(s.id)) + '" target="_blank" rel="noopener">معاينة</a></div></div></div>';
+}
 function viewServices(){
-  var h = '<h1>الخدمات والأسعار</h1><p class="lead">الأسعار بالريال شاملة الضريبة. الخانة الفارغة تظهر للعميلة «[السعر]».</p><div class="tblwrap"><table class="t"><thead><tr><th>الخدمة</th><th>60 دقيقة</th><th>90 دقيقة</th><th>120 دقيقة</th><th>متاحة</th><th></th></tr></thead><tbody>';
-  A.services.forEach(function(s){
-    h += '<tr data-svc-row="' + s.id + '"><td>' + esc(s.name_ar) + '</td>';
-    ['price_60','price_90','price_120'].forEach(function(k){ h += '<td><input class="in" type="number" min="0" step="1" inputmode="numeric" data-f="' + k + '" value="' + (s[k] == null ? '' : +s[k]) + '" aria-label="' + k + '"></td>'; });
-    h += '<td><input type="checkbox" data-f="active"' + (s.active ? ' checked' : '') + ' aria-label="متاحة"></td><td><button type="button" class="btn sm" data-save-svc="' + s.id + '">حفظ</button></td></tr>';
+  var S = (A.services || []).slice().sort(function(a, b){ return (a.sort || 0) - (b.sort || 0); }), C = (A.cats || []).slice().sort(function(a, b){ return (a.sort || 0) - (b.sort || 0); });
+  var h = '<h1>الخدمات والأسعار</h1><p class="lead">الأسعار بالريال شاملة الضريبة، والخانة الفارغة تظهر للعميلة «[السعر]». لكل خدمة رابط مشاركة يظهر بصورة غلافها، ويفتح صفحتها مع زر الحجز.</p>';
+  h += '<div class="row-btns" style="margin-bottom:20px"><button type="button" class="btn sm" data-new-svc="1">إضافة خدمة</button><button type="button" class="btn sm light" data-new-cat="1">إضافة قسم</button></div>';
+  if (A.editCat === '__new') h += catForm(null);
+  if (A.editSvc === '__new') h += svcForm(null);
+  h += '<div class="card" style="padding-bottom:12px"><h2>الأقسام</h2>';
+  if (!C.length) h += '<p class="note">لا توجد أقسام بعد.</p>';
+  C.forEach(function(c){
+    if (A.editCat === c.id) { h += catForm(c); return; }
+    var n = S.filter(function(s){ return s.category_id === c.id; }).length;
+    h += '<div class="kv"><span>' + esc(c.name_ar) + ' <span class="muted" dir="ltr">· ' + esc(c.name_en) + '</span>' + (c.active ? '' : ' <span class="badge b-cancelled" style="text-decoration:none">مخفي</span>') + '</span><span style="display:flex;gap:10px;align-items:center"><span class="muted">' + n + ' خدمة</span><button type="button" class="lnkbtn" data-edit-cat="' + esc(c.id) + '">تعديل</button></span></div>';
   });
-  return h + '</tbody></table></div>';
+  h += '</div>';
+  C.concat([{id: null, name_ar: 'بدون قسم'}]).forEach(function(c){
+    var list = S.filter(function(s){ return (s.category_id || null) === c.id; });
+    if (!list.length && c.id === null) return;
+    h += '<h2 class="sec-t" style="margin-top:26px">' + esc(c.name_ar) + ' <span class="muted" style="font-size:14px;font-weight:400">(' + list.length + ')</span></h2><div class="svc-grid">';
+    if (!list.length) h += '<p class="note">لا توجد خدمات في هذا القسم.</p>';
+    list.forEach(function(s){ h += A.editSvc === s.id ? svcForm(s) : svcCard(s); });
+    h += '</div>';
+  });
+  return h;
+}
+// cover image: cropped to 1200x630 and compressed in the browser, then uploaded to public storage
+function toCover(file){
+  return new Promise(function(res, rej){
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function(){
+      var W = 1200, H = 630, c = document.createElement('canvas'); c.width = W; c.height = H;
+      var r = Math.max(W / img.width, H / img.height), w = img.width * r, hh = img.height * r;
+      c.getContext('2d').drawImage(img, (W - w) / 2, (H - hh) / 2, w, hh);
+      URL.revokeObjectURL(url);
+      c.toBlob(function(b){ if (b) res(b); else rej(new Error('blob')); }, 'image/jpeg', 0.82);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); rej(new Error('image')); };
+    img.src = url;
+  });
+}
+function keepSvcForm(){
+  var f = document.getElementById('svcForm'); if (!f) return null;
+  var v = {}; ['name_ar','name_en','desc_ar','desc_en','for_ar','for_en'].forEach(function(k){ v[k] = document.getElementById('sv-' + k).value; });
+  v.category_id = document.getElementById('sv-cat').value || null; v.sort = document.getElementById('sv-sort').value;
+  ['60','90','120'].forEach(function(d){ v['price_' + d] = document.getElementById('sv-p' + d).value; });
+  v.active = document.getElementById('sv-active').checked;
+  return v;
+}
+function refillSvcForm(v){ if (!v) return; ['name_ar','name_en','desc_ar','desc_en','for_ar','for_en'].forEach(function(k){ var e = document.getElementById('sv-' + k); if (e) e.value = v[k]; }); var c = document.getElementById('sv-cat'); if (c) c.value = v.category_id || ''; var so = document.getElementById('sv-sort'); if (so) so.value = v.sort; ['60','90','120'].forEach(function(d){ var e = document.getElementById('sv-p' + d); if (e) e.value = v['price_' + d]; }); var a = document.getElementById('sv-active'); if (a) a.checked = v.active; }
+function uploadCover(file){
+  var keep = keepSvcForm();
+  A.svcUp = true; render(); refillSvcForm(keep);
+  var id = A.editSvc === '__new' ? 'new' : A.editSvc, path = 'services/' + id + '-' + Date.now() + '.jpg';
+  toCover(file).then(function(blob){ return sb.storage.from('media').upload(path, blob, {contentType: 'image/jpeg', cacheControl: '31536000', upsert: false}); })
+  .then(function(r){ if (r.error) throw r.error; A.svcImg = sb.storage.from('media').getPublicUrl(path).data.publicUrl; })
+  .catch(function(e){ toast('تعذّر رفع الصورة' + (e && e.message ? ': ' + e.message : '')); })
+  .then(function(){ var k2 = keepSvcForm() || keep; A.svcUp = false; render(); refillSvcForm(k2); });
 }
 function viewRatings(){
   var h = '<h1>التقييمات</h1>';
@@ -291,7 +376,7 @@ function viewProfile(){
   if (!P.recent.length) h += '<p class="note">لا توجد جلسات بعد.</p>';
   else {
     h += '<div class="tblwrap"><table class="t"><thead><tr><th>الموعد</th><th>الحجز</th><th>الخدمة</th><th>العميلة</th><th>الحالة</th><th>السعر الكامل</th><th>عمولتها</th></tr></thead><tbody>';
-    P.recent.forEach(function(b){ var full = b.full_price != null ? b.full_price : b.price; h += '<tr><td>' + X.fmtShort(b.starts_at, 'ar') + '</td><td dir="ltr">' + esc(b.ref) + '</td><td>' + esc(X.SERVICES[b.service_id] ? X.SERVICES[b.service_id].ar : b.service_id) + ' · ' + b.duration + '</td><td>' + esc((b.customer_name || '').split(' ')[0]) + '</td><td><span class="badge b-' + b.status + '">' + (ST[b.status] || b.status) + '</span></td><td>' + (full != null ? sar(full) : '—') + '</td><td>' + (b.commission != null ? '<b>' + sar(b.commission) + '</b>' : '—') + '</td></tr>'; });
+    P.recent.forEach(function(b){ var full = b.full_price != null ? b.full_price : b.price; h += '<tr><td>' + X.fmtShort(b.starts_at, 'ar') + '</td><td dir="ltr">' + esc(b.ref) + '</td><td>' + esc(svcAr(b.service_id)) + ' · ' + b.duration + '</td><td>' + esc((b.customer_name || '').split(' ')[0]) + '</td><td><span class="badge b-' + b.status + '">' + (ST[b.status] || b.status) + '</span></td><td>' + (full != null ? sar(full) : '—') + '</td><td>' + (b.commission != null ? '<b>' + sar(b.commission) + '</b>' : '—') + '</td></tr>'; });
     h += '</tbody></table></div>';
   }
   return h;
@@ -314,7 +399,7 @@ function viewPromos(){
   h += '<div class="field"><label for="pc-per">لكل عميلة <span class="h">· مرات لنفس الجوال</span></label><input class="in" id="pc-per" type="number" min="1" step="1" inputmode="numeric" value="1"></div>';
   h += '<div class="field"><label for="pc-note">ملاحظة داخلية <span class="h">· اختياري</span></label><input class="in" id="pc-note" maxlength="200" placeholder="مثال: حملة اليوم الوطني"></div>';
   h += '</div><p class="sub" style="margin:4px 0 8px">الخدمات المشمولة <span class="muted" style="font-weight:400">· بدون اختيار = كل الخدمات</span></p><div class="chipline" style="margin-bottom:14px">';
-  Object.keys(X.SERVICES).forEach(function(k){ h += '<label class="vchip" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:6px 12px"><input type="checkbox" class="pc-svc" value="' + k + '"> ' + X.SERVICES[k].ar + '</label>'; });
+  (A.services || []).forEach(function(v){ h += '<label class="vchip" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:6px 12px"><input type="checkbox" class="pc-svc" value="' + esc(v.id) + '"> ' + esc(v.name_ar) + '</label>'; });
   h += '</div><label style="display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:14.5px;font-weight:600"><input type="checkbox" id="pc-first"> للعميلات الجديدات فقط (أول حجز)</label><button class="btn" type="submit">إضافة الكود</button></form>';
   var P = A.promos || [];
   if (!P.length) return h + '<p class="lead">لا توجد أكواد بعد.</p>';
@@ -323,7 +408,7 @@ function viewPromos(){
   P.forEach(function(c){
     var u = (A.promoUse || {})[c.code] || {n: 0, sum: 0}, ended = c.ends_at && new Date(c.ends_at).getTime() < now;
     var conds = []; if (c.first_time_only) conds.push('جديدات فقط'); if (c.per_phone) conds.push(c.per_phone + ' لكل عميلة'); if (c.note) conds.push(esc(c.note));
-    h += '<tr' + (c.active && !ended ? '' : ' class="muted"') + '><td dir="ltr"><b>' + esc(c.code) + '</b></td><td>' + (c.kind === 'pct' ? +c.value + '٪' : +c.value + ' ر.س') + '</td><td>' + (c.services && c.services.length ? c.services.map(function(k){ return X.SERVICES[k] ? X.SERVICES[k].ar : k; }).join('، ') : 'كل الخدمات') + '</td>';
+    h += '<tr' + (c.active && !ended ? '' : ' class="muted"') + '><td dir="ltr"><b>' + esc(c.code) + '</b></td><td>' + (c.kind === 'pct' ? +c.value + '٪' : +c.value + ' ر.س') + '</td><td>' + (c.services && c.services.length ? c.services.map(function(k){ return svcAr(k); }).join('، ') : 'كل الخدمات') + '</td>';
     h += '<td>' + (c.starts_at ? X.fmtDate(c.starts_at, 'ar') : 'من الآن') + ' ← ' + (c.ends_at ? X.fmtDate(new Date(new Date(c.ends_at).getTime() - 1).toISOString(), 'ar') : 'مفتوح') + (ended ? ' <span class="badge b-cancelled" style="text-decoration:none">منتهٍ</span>' : '') + '</td>';
     h += '<td>' + u.n + (c.max_uses ? ' / ' + c.max_uses : '') + '</td><td>' + sar(u.sum) + '</td><td>' + (conds.join(' · ') || '—') + '</td><td><input type="checkbox" data-promo-active="' + esc(c.code) + '"' + (c.active ? ' checked' : '') + ' aria-label="مفعّل"></td></tr>';
   });
@@ -343,7 +428,7 @@ function viewSettings(){
 /* ---------- actions ---------- */
 document.getElementById('app').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b || A.view !== 'app') return;
-  if (b.dataset.tab) { A.tab = b.dataset.tab; A.confirm = null; A.profile = null; A.profDirty = false; return loadAll(); }
+  if (b.dataset.tab) { A.tab = b.dataset.tab; A.confirm = null; A.profile = null; A.profDirty = false; A.editSvc = null; A.editCat = null; return loadAll(); }
   if (b.dataset.prof) { A.tab = 'therapists'; A.profile = b.dataset.prof; A.prof = null; A.profDirty = false; A.confirmToken = false; window.scrollTo(0, 0); return loadAll(); }
   if (b.dataset.backProf) { A.profile = null; A.profDirty = false; return loadAll(); }
   if (b.dataset.newToken) {
@@ -360,11 +445,13 @@ document.getElementById('app').addEventListener('click', function(e){
   if (b.dataset.paid) return sb.from('bookings').update({paid: true}).eq('id', b.dataset.paid).then(done);
   if (b.dataset.unconfirm) { A.confirm = null; return render(); }
   if (b.dataset.cancel) { if (!b.dataset.sure) { A.confirm = b.dataset.cancel; return render(); } A.confirm = null; return sb.from('bookings').update({status: 'cancelled', cancel_reason: 'admin'}).eq('id', b.dataset.cancel).then(done); }
-  if (b.dataset.saveSvc) {
-    var row = document.querySelector('[data-svc-row="' + b.dataset.saveSvc + '"]'), up = {};
-    row.querySelectorAll('[data-f]').forEach(function(i){ up[i.dataset.f] = i.type === 'checkbox' ? i.checked : (i.value === '' ? null : +i.value); });
-    return sb.from('services').update(up).eq('id', b.dataset.saveSvc).then(done);
-  }
+  if (b.dataset.newSvc) { A.editSvc = '__new'; A.editCat = null; A.svcImg = undefined; render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.editSvc) { A.editSvc = b.dataset.editSvc; A.editCat = null; A.svcImg = undefined; render(); var f = document.getElementById('svcForm'); if (f) f.scrollIntoView({block: 'start', behavior: 'smooth'}); return; }
+  if (b.dataset.cancelSvc) { A.editSvc = null; A.svcImg = undefined; return render(); }
+  if (b.dataset.rmImg) { var kv = keepSvcForm(); A.svcImg = null; render(); refillSvcForm(kv); return; }
+  if (b.dataset.newCat) { A.editCat = '__new'; A.editSvc = null; render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.editCat) { A.editCat = b.dataset.editCat; A.editSvc = null; return render(); }
+  if (b.dataset.cancelCat) { A.editCat = null; return render(); }
 });
 document.addEventListener('click', function(e){ var b = e.target.closest('#swap'); if (b && A.view !== 'app') { A.mode = A.mode === 'in' ? 'up' : 'in'; A.msg = ''; renderLogin(); } });
 document.getElementById('app').addEventListener('input', function(e){ if (e.target.closest && e.target.closest('#profForm')) A.profDirty = true; });
@@ -373,10 +460,30 @@ document.getElementById('app').addEventListener('change', function(e){
   if (t.dataset.assign) return sb.from('bookings').update({therapist_id: t.value || null}).eq('id', t.dataset.assign).then(done);
   if (t.dataset.status && t.value) return sb.from('bookings').update({status: t.value}).eq('id', t.dataset.status).then(done);
   if (t.dataset.active) return sb.from('therapists').update({active: t.checked}).eq('id', t.dataset.active).then(done);
+  if (t.id === 'svc-file' && t.files && t.files[0]) return uploadCover(t.files[0]);
   if (t.dataset.promoActive) return sb.from('promo_codes').update({active: t.checked}).eq('code', t.dataset.promoActive).then(done);
   if (t.dataset.comm) { var v = t.value === '' ? null : Math.max(0, Math.min(100, +t.value)); return sb.from('therapists').update({commission_pct: v}).eq('id', t.dataset.comm).then(done); }
 });
 document.addEventListener('submit', function(e){
+  if (e.target.id === 'svcForm') {
+    e.preventDefault();
+    var v = keepSvcForm(), sid = e.target.dataset.id;
+    if (!v.name_ar.trim() || !v.name_en.trim()) return toast('اكتبي اسم الخدمة بالعربي والإنجليزي');
+    var row = {name_ar: v.name_ar.trim(), name_en: v.name_en.trim(), category_id: v.category_id, sort: v.sort === '' ? 0 : +v.sort, active: v.active, updated_at: new Date().toISOString()};
+    ['desc_ar','desc_en','for_ar','for_en'].forEach(function(k){ row[k] = v[k].trim() || null; });
+    ['60','90','120'].forEach(function(d){ row['price_' + d] = v['price_' + d] === '' ? null : +v['price_' + d]; });
+    if (A.svcImg !== undefined) row.image_url = A.svcImg;
+    var q = sid ? sb.from('services').update(row).eq('id', sid) : sb.from('services').insert(Object.assign({id: slug(row.name_en, (A.services || []).map(function(x){ return x.id; }), 'svc')}, row));
+    return q.then(function(r){ if (!r.error) { A.editSvc = null; A.svcImg = undefined; } done(r); });
+  }
+  if (e.target.id === 'catForm') {
+    e.preventDefault();
+    var cid = e.target.dataset.id, ar = document.getElementById('ct-ar').value.trim(), en = document.getElementById('ct-en').value.trim();
+    if (!ar || !en) return toast('اكتبي اسم القسم بالعربي والإنجليزي');
+    var crow = {name_ar: ar, name_en: en, sort: +document.getElementById('ct-sort').value || 0, active: document.getElementById('ct-active').checked};
+    var cq = cid ? sb.from('service_categories').update(crow).eq('id', cid) : sb.from('service_categories').insert(Object.assign({id: slug(en, (A.cats || []).map(function(x){ return x.id; }), 'section')}, crow));
+    return cq.then(function(r){ if (!r.error) A.editCat = null; done(r); });
+  }
   if (e.target.id === 'promoForm') {
     e.preventDefault();
     var code = document.getElementById('pc-code').value.trim().toUpperCase(), kind = document.getElementById('pc-kind').value, val = +document.getElementById('pc-value').value;

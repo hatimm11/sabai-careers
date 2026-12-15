@@ -308,3 +308,22 @@ body.has-bgv .yn button[aria-pressed="true"]{color:#FFFFFF;background:#8C5A5B}
 .promo-row .in{flex:1;text-transform:uppercase;letter-spacing:1px}
 .promo-ok{margin:-8px 0 18px;font-size:14px;font-weight:600;color:#546849}
 @media (max-width:599px){body.has-bgv .promo-ok{color:#D7E6CC}}
+/* admin: services */
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:10px}
+.svc-grid .svc-form{grid-column:1/-1}
+.svc-card{background:#FFFFFF;border:1px solid #E6DCCD;border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.svc-card.off{opacity:.6}
+.svc-cover{aspect-ratio:1200/630;background:#EFE5D8 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#8A7F86;font-size:13px}
+.svc-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px}
+.svc-body b{font-size:15.5px}
+.svc-cover-edit{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:16px;align-items:center}
+.svc-cover-edit .svc-cover{border-radius:6px;border:1px solid #E6DCCD}
+@media (max-width:700px){.svc-cover-edit{grid-template-columns:1fr}}
+/* shareable service page */
+.sp-cover{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;border-radius:8px;margin:0 0 22px;background:#EFE5D8}
+.sp-for{margin:0 0 22px;font-size:14.5px;color:#546849}
+.sp-for b{font-weight:600}
+.sp-book{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:6px}
+.cat-h{margin:12px 0 -2px;font-size:13.5px;font-weight:700;color:#546849;letter-spacing:.2px}
+@media (max-width:599px){body.has-bgv .cat-h{color:#DDE7D4}}
+.opt.svc .svc-img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;border-radius:4px;margin-bottom:4px;background:#EFE5D8}

@@ -165,7 +165,7 @@ details[open] .faq-sign{transform:rotate(45deg)}
 </div>
 <p style="margin: 0; max-width: 380px; font-size: 16px; color: #6E5D69">جميع الجلسات متاحة بمدة 60 أو 90 أو 120 دقيقة، ويظهر لكِ السعر النهائي شاملًا الضريبة قبل الدفع.</p>
 </div>
-<div style="display: flex; flex-wrap: wrap; gap: 56px 40px">
+<div id="svcList" style="display: flex; flex-wrap: wrap; gap: 56px 40px">
 <article style="flex: 1 1 320px; border-top: 1px solid #D9C8B2; padding-top: 28px; display: flex; flex-direction: column; gap: 14px">
 <span style="font-family: 'Alexandria', sans-serif; font-weight: 300; font-size: 22px; color: #8C5A5B">٠١</span>
 <h3 style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 26px; line-height: 1.4; color: #3A2A36">المساج السويدي</h3>
@@ -435,5 +435,6 @@ details[open] .faq-sign{transform:rotate(45deg)}
 document.querySelectorAll('.rv-tr').forEach(function(b){b.addEventListener('click',function(){var f=b.closest('figure'),ar=f.querySelector('.rv-ar'),en=f.querySelector('.rv-en'),show=en.hidden;en.hidden=!show;ar.hidden=show;b.textContent=show?b.dataset.orig:b.dataset.tr;b.setAttribute('aria-pressed',String(show));});});
 </script>
 <script>(function(){try{var t=localStorage.getItem("sabai_me");if(t&&/^[0-9a-f]{36}$/.test(t)){var a=document.getElementById("myPage");a.href="/me?k="+t+"";a.style.display="";document.body.classList.add("has-me");}}catch(e){}})();</script>
+<script src="/assets/landing-services.js?v=1" data-lang="ar" defer></script>
 </body>
 </html>

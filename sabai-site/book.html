@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=17">
+<link rel="stylesheet" href="/assets/app.css?v=18">
 </head>
 <body class="has-bgv">
 <div class="bgv" aria-hidden="true"><video id="bgv" muted playsinline loop autoplay preload="auto" disablepictureinpicture disableremoteplayback poster="/assets/book-bg.jpg"><source src="/assets/book-bg.mp4" type="video/mp4"></video></div>
@@ -63,7 +63,7 @@ var SVC = [
 var PRICES = {}; // filled from the database
 var T = {
 ar:{title:'احجزي جلستك · ساباي',back:'رجوع',home:'الرئيسية',langTo:'English',stepOf:function(a,b){return 'الخطوة '+a+' من '+b},
- s1:'اختاري الخدمة',s1l:'اضغطي على الجلسة لتظهر تفاصيلها، ثم «التالي».',bestFor:'مناسب لـ:',from:'من ',
+ s1:'اختاري الخدمة',s1l:'اضغطي على الجلسة لتظهر تفاصيلها، ثم «التالي».',other:'خدمات أخرى',bestFor:'مناسب لـ:',from:'من ',
  s2:'اختاري المدة',s2l:'تدفعين عند وصول الأخصائية.',min:'دقيقة',
  s3:'اختاري الموعد',s3l:'تظهر لكِ المواعيد المتاحة فقط.',earliest:'أقرب موعد متاح',time:'الوقت',today:'اليوم',tomorrow:'غدًا',noSlots:'لا توجد مواعيد متاحة في هذا اليوم، اختاري يومًا آخر.',loading:'جارٍ التحميل…',
  s4:'عنوان الجلسة',s4l:'تصل الأخصائية إلى هذا العنوان.',city:'المدينة',chooseCity:'اختاري المدينة',district:'الحي',districtPh:'مثال: حي الروضة',address:'الشارع والمبنى',addressH:'رقم المبنى، الدور، رقم الشقة',addressPh:'مثال: شارع الأمير سلطان، مبنى 12، الدور 2',notes:'ملاحظة للأخصائية',notesH:'اختياري: رمز البوابة، مكان الوقوف',locate:'موقعي الحالي',mapT:'موقعك على الخريطة',mapH:'حرّكي الخريطة حتى يقع الدبوس على مدخل منزلك.',located:'تم تحديد الموقع، ويمكنك تحريك الخريطة لتعديله.',locFail:'تعذّر الوصول لموقعك، حرّكي الخريطة يدويًا.',mapFail:'تعذّر تحميل الخريطة، اكتبي العنوان بالتفصيل.',sat:'قمر صناعي',street:'خريطة',savePin:'حفظ هذا الموقع',pinSaved:'تم حفظ الموقع',mapMoved:'حرّكي الخريطة حتى يقع الدبوس على مدخل منزلك، ثم اضغطي «حفظ هذا الموقع».',pinSavedMsg:'تم حفظ الموقع. أكملي رقم المبنى والشقة بالأسفل.',locating:'جارٍ تحديد موقعك…',locDeniedIos:'الآيفون حاجب موقعك عن هذه الصفحة. من نفس الصفحة: اضغطي «aA» أو أيقونة القائمة بجانب الرابط ← إعدادات موقع الويب ← الموقع ← سماح، ثم اضغطي «موقعي الحالي». إذا لم يظهر الخيار: الإعدادات ← الخصوصية والأمان ← خدمات الموقع ← مواقع سفاري ← «أثناء الاستخدام». أو حرّكي الخريطة يدويًا.',locDeniedAnd:'الموقع غير مسموح لهذا الموقع. اضغطي رمز القفل بجانب الرابط ← الأذونات ← الموقع ← سماح، ثم أعيدي المحاولة. أو حرّكي الخريطة يدويًا.',locOff:'تعذّر تحديد موقعك. تأكدي من تشغيل خدمة الموقع (GPS) في جوالك، أو حرّكي الخريطة يدويًا.',locInApp:'تحديد الموقع لا يعمل داخل هذا التطبيق. افتحي الرابط في سفاري أو كروم، أو حرّكي الخريطة يدويًا.',
@@ -78,7 +78,7 @@ ar:{title:'احجزي جلستك · ساباي',back:'رجوع',home:'الرئي
  err:{too_late:'لم يعد بالإمكان تغيير الموعد، تواصلي معنا.',too_many_changes:'غيّرتِ موعد هذا الحجز عدة مرات، تواصلي معنا لتغييره.',same_time:'هذا هو موعدك الحالي، اختاري موعدًا آخر.',slot_taken:'هذا الموعد حُجز للتو، اختاري موعدًا آخر.',invalid_time:'هذا الموعد لم يعد متاحًا، اختاري موعدًا آخر.',outside_hours:'هذا الموعد خارج ساعات العمل.',invalid_phone:'رقم الجوال غير صحيح.',too_many:'لديكِ ثلاثة حجوزات قادمة بالفعل. تواصلي معنا لحجز المزيد.',invalid_address:'أكملي بيانات العنوان.',invalid_name:'اكتبي اسمك.',network:'تعذّر الاتصال، تأكدي من الإنترنت وحاولي مرة أخرى.',def:'حدث خطأ، حاولي مرة أخرى.'},
  week:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],months:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],am:'ص',pm:'م'},
 en:{title:'Book your session · Sabai',back:'Back',home:'Home',langTo:'العربية',stepOf:function(a,b){return 'Step '+a+' of '+b},
- s1:'Choose your service',s1l:'Tap a session to see its details, then Continue.',bestFor:'Best for:',from:'From ',
+ s1:'Choose your service',s1l:'Tap a session to see its details, then Continue.',other:'Other services',bestFor:'Best for:',from:'From ',
  s2:'Choose the duration',s2l:'You pay when your therapist arrives.',min:'minutes',
  s3:'Pick a date and time',s3l:'Only available times are shown.',earliest:'Earliest available',time:'Time',today:'Today',tomorrow:'Tomorrow',noSlots:'No times available on this day. Please pick another day.',loading:'Loading…',
  s4:'Session address',s4l:'Your therapist comes to this address.',city:'City',chooseCity:'Choose your city',district:'District',districtPh:'e.g. Al Rawdah',address:'Street and building',addressH:'Building number, floor, apartment',addressPh:'e.g. Prince Sultan St, Building 12, 2nd floor',notes:'Note for your therapist',notesH:'Optional: gate code, parking',locate:'My location',mapT:'Your location on the map',mapH:'Move the map until the pin sits on your entrance.',located:'Location set. Move the map to adjust it.',locFail:'Could not get your location. Move the map yourself.',mapFail:'The map could not load. Please type your full address.',sat:'Satellite',street:'Map',savePin:'Save this location',pinSaved:'Location saved',mapMoved:'Move the map until the pin sits on your entrance, then tap “Save this location”.',pinSavedMsg:'Location saved. Add your building and apartment below.',locating:'Finding your location…',locDeniedIos:'Your iPhone is blocking location for this page. On this page: tap “aA” or the page menu next to the address → Website Settings → Location → Allow, then tap “My location”. If that option is missing: Settings → Privacy & Security → Location Services → Safari Websites → “While Using the App”. Or move the map yourself.',locDeniedAnd:'Location is blocked for this site. Tap the lock icon next to the address → Permissions → Location → Allow, then try again. Or move the map yourself.',locOff:'Could not find you. Make sure location (GPS) is on, or move the map yourself.',locInApp:'Location does not work inside this app. Open the link in Safari or Chrome, or move the map yourself.',
@@ -108,7 +108,8 @@ var esc = X.esc;
 function pad(n){ return (n < 10 ? '0' : '') + n; }
 function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function parseYmd(s){ var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
-function svcName(id){ return X.SERVICES[id] ? X.SERVICES[id][LANG] : ''; }
+var NAMES = {}; // filled from the database (new services included)
+function svcName(id){ return NAMES[id] ? NAMES[id][LANG] : X.SERVICES[id] ? X.SERVICES[id][LANG] : ''; }
 function money(v){ return v != null && v !== '' ? (+v).toLocaleString(LANG === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US') + ' ' + L.sar : L.price + ' ' + L.sar; }
 function price(id, d){ return money(PRICES[id] && PRICES[id][d]); }
 function fromPrice(id){ var p = PRICES[id] ? [60,90,120].map(function(d){return PRICES[id][d]}).filter(Boolean) : []; return money(p.length ? Math.min.apply(null, p) : null); }
@@ -294,10 +295,12 @@ function render(){
   }
   if (S.step === 1) {
     h += '<h1>' + L.s1 + '</h1><p class="lead">' + L.s1l + '</p><div class="list">';
+    var cats = SVC.map(function(x){ return x.cat ? x.cat.id : ''; }).filter(function(v, i, a){ return a.indexOf(v) === i; }), lastCat = null;
     SVC.forEach(function(x){
-      var on = x.id === S.service;
+      var on = x.id === S.service, ck = x.cat ? x.cat.id : '';
+      if (cats.length > 1 && ck !== lastCat) { h += '<p class="cat-h">' + esc(x.cat ? x.cat.name[LANG] : L.other) + '</p>'; lastCat = ck; }
       h += '<button type="button" class="opt svc" data-svc="' + x.id + '" ' + pr(x.id, S.service) + ' aria-expanded="' + on + '"><span class="row"><span class="t">' + svcName(x.id) + '</span><span class="p">' + L.from + fromPrice(x.id) + '</span></span>';
-      h += '<span class="more"><span><span class="d">' + x.d[LANG] + '</span><span class="d"><b>' + L.bestFor + '</b> ' + x.f[LANG] + '</span><span class="durs">' + [60,90,120].map(function(d){ return '<span>' + d + ' ' + L.min + ' · ' + price(x.id, d) + '</span>'; }).join('') + '</span></span></span></button>';
+      h += '<span class="more"><span>' + (x.img ? '<img class="svc-img" src="' + esc(x.img) + '" alt="" loading="lazy" width="1200" height="630">' : '') + (x.d[LANG] ? '<span class="d">' + esc(x.d[LANG]) + '</span>' : '') + (x.f[LANG] ? '<span class="d"><b>' + L.bestFor + '</b> ' + esc(x.f[LANG]) + '</span>' : '') + '<span class="durs">' + [60,90,120].map(function(d){ return '<span>' + d + ' ' + L.min + ' · ' + price(x.id, d) + '</span>'; }).join('') + '</span></span></span></button>';
     });
     h += '</div>';
   }
@@ -500,9 +503,21 @@ document.getElementById('back').addEventListener('click', function(){
 
 X.rpc('public_settings').then(function(c){ if (c) { LEAD_HOURS = c.lead_hours; OPEN = c.open_hour; CLOSE = c.close_hour; rerender(); } }).catch(function(){});
 // prices from the database
-X.get('services?select=id,price_60,price_90,price_120,active&order=sort').then(function(rows){
-  rows.forEach(function(r){ PRICES[r.id] = {60: r.price_60, 90: r.price_90, 120: r.price_120}; });
-  SVC = SVC.filter(function(s){ return rows.some(function(r){ return r.id === s.id && r.active; }); });
+X.get('services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_url,price_60,price_90,price_120,active,sort,category_id,service_categories(id,name_ar,name_en,sort,active)&active=eq.true&order=sort').then(function(rows){
+  rows = (rows || []).filter(function(r){ return r.active && (!r.category_id || r.service_categories); });
+  rows.forEach(function(r){ PRICES[r.id] = {60: r.price_60, 90: r.price_90, 120: r.price_120}; NAMES[r.id] = {ar: r.name_ar, en: r.name_en}; });
+  if (rows.length) {
+    var old = {}; SVC.forEach(function(x){ old[x.id] = x; });
+    SVC = rows.map(function(r){
+      var c = r.service_categories;
+      return {id: r.id, sort: r.sort || 0, img: r.image_url || '',
+        d: {ar: r.desc_ar || (old[r.id] ? old[r.id].d.ar : ''), en: r.desc_en || (old[r.id] ? old[r.id].d.en : '')},
+        f: {ar: r.for_ar || (old[r.id] ? old[r.id].f.ar : ''), en: r.for_en || (old[r.id] ? old[r.id].f.en : '')},
+        cat: c ? {id: c.id, sort: c.sort || 0, name: {ar: c.name_ar, en: c.name_en}} : null};
+    }).sort(function(a, b){ return ((a.cat ? a.cat.sort : 1e6) - (b.cat ? b.cat.sort : 1e6)) || (a.sort - b.sort); });
+  }
+  // a service from an old link that is no longer offered
+  if (S.service && !RES && !SVC.some(function(x){ return x.id === S.service; })) { S.service = null; S.step = 1; }
   rerender();
 }).catch(function(){});
 
@@ -546,7 +561,7 @@ X.get('services?select=id,price_60,price_90,price_120,active&order=sort').then(f
   }
   if (!s && !d) return render();
   clean();
-  if (X.SERVICES[s]) { S.service = s; S.step = 2; }
+  if (s && /^[a-z0-9-]{2,40}$/.test(s)) { S.service = s; S.step = 2; }
   if ([60,90,120].indexOf(d) > -1 && S.service) { S.duration = d; S.step = 3; }
   if (X.CITIES.some(function(x){ return x[0] === c; })) S.city = c;
   if (S.step === 3 && (day === 'today' || day === 'tomorrow')) { var dd = new Date(); if (day === 'tomorrow') dd.setDate(dd.getDate() + 1); S.date = ymd(dd); S.time = null; render(); loadBusy(S.date).then(rerender); return; }
