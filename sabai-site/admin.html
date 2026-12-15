@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=15">
+<link rel="stylesheet" href="/assets/app.css?v=16">
 </head>
 <body>
 <header class="top">
@@ -116,7 +116,8 @@ function loadAll(){
   if (A.tab === 'settings') p.push(loadSettings());
   if (A.tab === 'ratings') p.push(loadRatings());
   if (A.tab === 'perf') p.push(loadStats());
-  return Promise.all(p).then(render).then(function(){ clearTimeout(timer); timer = setTimeout(function(){ if (!document.querySelector('input:focus,textarea:focus,select:focus')) loadAll(); else timer = setTimeout(loadAll, 30000); }, 30000); });
+  if (A.tab === 'therapists' && A.profile) p.push(loadProfile());
+  return Promise.all(p).then(render).then(function(){ clearTimeout(timer); timer = setTimeout(function(){ if (!document.querySelector('input:focus,textarea:focus,select:focus') && !A.profDirty) loadAll(); else timer = setTimeout(loadAll, 30000); }, 30000); });
 }
 
 /* ---------- views ---------- */
@@ -125,7 +126,7 @@ function render(){
   [['bookings','الحجوزات'],['therapists','الأخصائيات'],['perf','الأداء والعمولات'],['services','الخدمات والأسعار'],['ratings','التقييمات'],['settings','الإعدادات']].forEach(function(t){ h += '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (A.tab === t[0]) + '">' + t[1] + '</button>'; });
   h += '</div>';
   if (A.tab === 'bookings') h += viewBookings();
-  if (A.tab === 'therapists') h += viewTherapists();
+  if (A.tab === 'therapists') h += A.profile ? viewProfile() : viewTherapists();
   if (A.tab === 'perf') h += viewPerf();
   if (A.tab === 'services') h += viewServices();
   if (A.tab === 'ratings') h += viewRatings();
@@ -196,7 +197,7 @@ function viewTherapists(){
   if (!A.therapists.length) return h + '<p class="lead">لا توجد أخصائيات بعد.</p>';
   h += '<div class="tblwrap"><table class="t"><thead><tr><th>الاسم</th><th>الجوال</th><th>اللغة</th><th>نشطة</th><th>رابطها</th></tr></thead><tbody>';
   A.therapists.forEach(function(t){
-    h += '<tr><td>' + esc(t.name) + '</td><td dir="ltr">' + esc(t.phone || '—') + '</td><td>' + {fil:'Filipino',en:'EN',ar:'ع'}[t.lang] + '</td><td><input type="checkbox" data-active="' + t.id + '"' + (t.active ? ' checked' : '') + ' aria-label="نشطة"></td><td style="white-space:nowrap"><button type="button" class="lnkbtn" data-copy="' + esc(proLink(t)) + '">نسخ الرابط</button> ' + (t.phone ? '<a class="lnkbtn" target="_blank" rel="noopener" href="' + esc(X.wa(t.phone, (t.lang === 'fil' ? 'Ang iyong Sabai jobs link: ' : t.lang === 'ar' ? 'رابط جلساتك في ساباي: ' : 'Your Sabai jobs link: ') + proLink(t))) + '">إرسال</a>' : '') + '</td></tr>';
+    h += '<tr><td><button type="button" class="linklike" data-prof="' + t.id + '">' + esc(t.name) + '</button></td><td dir="ltr">' + esc(t.phone || '—') + '</td><td>' + {fil:'Filipino',en:'EN',ar:'ع'}[t.lang] + '</td><td><input type="checkbox" data-active="' + t.id + '"' + (t.active ? ' checked' : '') + ' aria-label="نشطة"></td><td style="white-space:nowrap"><button type="button" class="lnkbtn" data-copy="' + esc(proLink(t)) + '">نسخ الرابط</button> ' + (t.phone ? '<a class="lnkbtn" target="_blank" rel="noopener" href="' + esc(X.wa(t.phone, (t.lang === 'fil' ? 'Ang iyong Sabai jobs link: ' : t.lang === 'ar' ? 'رابط جلساتك في ساباي: ' : 'Your Sabai jobs link: ') + proLink(t))) + '">إرسال</a>' : '') + '</td></tr>';
   });
   return h + '</tbody></table></div>';
 }
@@ -227,7 +228,7 @@ function viewPerf(){
   if (!S.length) return h + '<p class="lead">لا توجد أخصائيات بعد.</p>';
   h += '<div class="tblwrap"><table class="t"><thead><tr><th>الأخصائية</th><th>نسبة العمولة</th><th>جلسات الشهر</th><th>كل الجلسات</th><th>سرعة القبول</th><th>التقييم</th><th>الالتزام بالموعد</th><th>عمولة الشهر</th><th>إجمالي العمولة</th></tr></thead><tbody>';
   S.forEach(function(x){
-    h += '<tr' + (x.active ? '' : ' class="muted"') + '><td><b>' + esc(x.name) + '</b>' + (x.active ? '' : ' <span class="muted">(غير نشطة)</span>') + '</td>';
+    h += '<tr' + (x.active ? '' : ' class="muted"') + '><td><button type="button" class="linklike" data-prof="' + x.id + '">' + esc(x.name) + '</button>' + (x.active ? '' : ' <span class="muted">(غير نشطة)</span>') + '</td>';
     h += '<td style="white-space:nowrap"><input class="in" type="number" min="0" max="100" step="1" inputmode="numeric" data-comm="' + x.id + '" value="' + (x.commission_pct == null ? '' : +x.commission_pct) + '" placeholder="' + (A.defPct == null ? 30 : A.defPct) + '" aria-label="نسبة عمولة ' + esc(x.name) + '" style="width:76px;min-height:40px;display:inline-block"> ٪</td>';
     h += '<td>' + (x.done_month || 0) + '</td><td>' + (x.done_all || 0) + '</td>';
     h += '<td>' + mins(x.resp_min) + (x.resp_n ? ' <span class="muted">(' + x.resp_n + ')</span>' : '') + '</td>';
@@ -236,6 +237,60 @@ function viewPerf(){
     h += '<td><b>' + sar(x.comm_month) + '</b></td><td>' + sar(x.comm_all) + '</td></tr>';
   });
   h += '</tbody></table></div><p class="note" style="margin-top:10px">سرعة القبول: متوسط الوقت من تعيين الجلسة للأخصائية حتى قبولها. الالتزام بالموعد: نسبة الجلسات التي وصلت فيها خلال 10 دقائق من الموعد. اترك خانة النسبة فارغة لاستخدام النسبة الافتراضية.</p>';
+  return h;
+}
+function loadProfile(){
+  var id = A.profile;
+  return Promise.all([
+    sb.rpc('admin_therapist_stats'),
+    sb.from('ratings').select('stars, pressure_fb, comment, created_at, bookings!inner(ref, starts_at, customer_name, service_id, therapist_id)').eq('bookings.therapist_id', id).order('created_at', {ascending: false}).limit(200),
+    sb.from('bookings').select('ref, status, starts_at, service_id, duration, commission, full_price, price, customer_name, cancel_reason').eq('therapist_id', id).order('starts_at', {ascending: false}).limit(20),
+    sb.from('settings').select('commission_pct').eq('id', 1).single()
+  ]).then(function(r){
+    A.prof = {stats: (r[0].data || []).filter(function(x){ return x.id === id; })[0] || {}, ratings: r[1].data || [], recent: r[2].data || []};
+    A.defPct = r[3].data ? +r[3].data.commission_pct : 30;
+  });
+}
+function viewProfile(){
+  var t = A.therapists.filter(function(x){ return x.id === A.profile; })[0];
+  var h = '<p style="margin:0 0 6px"><button type="button" class="ghost" data-back-prof="1" style="margin:0">&rarr; كل الأخصائيات</button></p>';
+  if (!t) return h + '<p class="lead">لم نجد هذه الأخصائية.</p>';
+  var P = A.prof || {stats: {}, ratings: [], recent: []}, s = P.stats, def = A.defPct == null ? 30 : A.defPct;
+  h += '<h1>' + esc(t.name) + ' <span class="badge ' + (t.active ? 'b-accepted' : 'b-cancelled') + '" style="vertical-align:middle;text-decoration:none">' + (t.active ? 'نشطة' : 'غير نشطة') + '</span></h1>';
+  h += '<p class="lead">' + (t.phone ? '<a href="tel:+966' + esc(t.phone) + '" dir="ltr">0' + esc(t.phone) + '</a> · ' : '') + {fil:'الواجهة بالفلبينية',en:'الواجهة بالإنجليزية',ar:'الواجهة بالعربية'}[t.lang] + ' · العمولة ' + (t.commission_pct == null ? def + '٪ (الافتراضية)' : +t.commission_pct + '٪') + '</p>';
+  if (!A.prof) return h + '<p class="note">جارٍ تحميل الإحصائيات…</p>';
+  h += '<div class="kpis"><div class="kpi"><b>' + mins(s.resp_min) + '</b><span>متوسط سرعة القبول' + (s.resp_n ? ' · ' + s.resp_n + ' جلسة' : '') + '</span></div><div class="kpi"><b>' + (s.rating_n ? '&#9733; ' + (+s.rating_avg).toFixed(2) : '—') + '</b><span>متوسط التقييم · ' + (s.rating_n || 0) + ' تقييم</span></div><div class="kpi"><b>' + (s.on_time_pct == null ? '—' : s.on_time_pct + '٪') + '</b><span>الالتزام بالموعد</span></div><div class="kpi"><b>' + (s.done_month || 0) + ' / ' + (s.done_all || 0) + '</b><span>جلسات الشهر / الكل</span></div>';
+  h += '<div class="kpi"><b>' + sar(s.comm_month) + '</b><span>عمولة الشهر</span></div><div class="kpi"><b>' + sar(s.comm_all) + '</b><span>إجمالي العمولة</span></div><div class="kpi"><b>' + sar(s.sales_month) + '</b><span>مبيعاتها هذا الشهر</span></div></div>';
+  var R = P.ratings, cnt = [0, 0, 0, 0, 0, 0], fbc = {lighter: 0, right: 0, firmer: 0};
+  R.forEach(function(x){ cnt[x.stars]++; if (fbc[x.pressure_fb] != null) fbc[x.pressure_fb]++; });
+  h += '<div class="prof-grid"><div class="card" style="padding-bottom:16px"><h2>توزيع التقييمات</h2>';
+  [5, 4, 3, 2, 1].forEach(function(n){ var pc = R.length ? Math.round(cnt[n] / R.length * 100) : 0; h += '<div class="dist-r"><span>' + n + ' &#9733;</span><span class="dist-b"><span style="width:' + pc + '%"></span></span><span>' + cnt[n] + '</span></div>'; });
+  h += '<p class="note" style="margin:12px 0 0">الضغط حسب العميلات: مناسب ' + fbc.right + ' · أرادت أخف ' + fbc.lighter + ' · أرادت أقوى ' + fbc.firmer + '</p></div>';
+  h += '<form id="profForm" class="card" style="padding-bottom:18px"><h2>بيانات الأخصائية</h2>';
+  h += '<div class="field"><label for="pf-name">الاسم</label><input class="in" id="pf-name" maxlength="80" required value="' + esc(t.name) + '"></div>';
+  h += '<div class="field"><label for="pf-phone">الجوال (واتساب)</label><input class="in" id="pf-phone" inputmode="tel" dir="ltr" placeholder="05XXXXXXXX" value="' + (t.phone ? '0' + esc(t.phone) : '') + '"></div>';
+  h += '<div class="field"><label for="pf-lang">لغة الواجهة</label><select class="in" id="pf-lang">' + [['fil','Filipino الفلبينية'],['en','English'],['ar','العربية']].map(function(o){ return '<option value="' + o[0] + '"' + (t.lang === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>';
+  h += '<div class="field"><label for="pf-pct">نسبة العمولة (٪) <span class="h">· فارغة = الافتراضية ' + def + '٪</span></label><input class="in" id="pf-pct" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="' + def + '" value="' + (t.commission_pct == null ? '' : +t.commission_pct) + '"></div>';
+  h += '<label style="display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:14.5px;font-weight:600"><input type="checkbox" id="pf-active"' + (t.active ? ' checked' : '') + '> نشطة وتستقبل جلسات</label>';
+  h += '<button class="btn" type="submit">حفظ التعديلات</button></form></div>';
+  h += '<div class="card" style="padding-bottom:18px"><h2>رابطها في تطبيق الأخصائيات</h2><div class="row-btns" style="align-items:center"><button type="button" class="lnkbtn" data-copy="' + esc(proLink(t)) + '">نسخ الرابط</button>' + (t.phone ? '<a class="lnkbtn" target="_blank" rel="noopener" href="' + esc(X.wa(t.phone, (t.lang === 'fil' ? 'Ang iyong Sabai jobs link: ' : t.lang === 'ar' ? 'رابط جلساتك في ساباي: ' : 'Your Sabai jobs link: ') + proLink(t))) + '">إرسال بالواتساب</a>' : '');
+  h += A.confirmToken ? '<span class="warn" style="margin:0;padding:8px 12px">سيتوقف الرابط الحالي فورًا. <button type="button" class="lnkbtn danger" data-new-token="1">تأكيد إصدار رابط جديد</button> <button type="button" class="lnkbtn" data-keep-token="1">تراجع</button></span>' : '<button type="button" class="lnkbtn" data-new-token="1">إصدار رابط جديد</button>';
+  h += '</div><p class="note" style="margin:10px 0 0">أصدري رابطًا جديدًا إذا تغيّر جوالها أو انتشر رابطها، ثم أرسليه لها.</p></div>';
+  h += '<h2 class="sec-t" style="margin-top:8px">آخر التقييمات</h2>';
+  if (!R.length) h += '<p class="note">لا توجد تقييمات بعد.</p>';
+  else {
+    var fbl = {lighter:'أرادت ضغطًا أخف', right:'الضغط مناسب', firmer:'أرادت ضغطًا أقوى'};
+    h += '<div class="tblwrap"><table class="t"><thead><tr><th>التاريخ</th><th>الحجز</th><th>العميلة</th><th>التقييم</th><th>الضغط</th><th>ملاحظة</th></tr></thead><tbody>';
+    R.slice(0, 15).forEach(function(x){ var bk = x.bookings || {}; h += '<tr><td>' + X.fmtShort(x.created_at, 'ar') + '</td><td dir="ltr">' + esc(bk.ref || '') + '</td><td>' + esc((bk.customer_name || '').split(' ')[0]) + '</td><td><b>' + x.stars + '/5</b></td><td>' + (fbl[x.pressure_fb] || '—') + '</td><td>' + esc(x.comment || '') + '</td></tr>'; });
+    h += '</tbody></table></div>';
+  }
+  h += '<h2 class="sec-t" style="margin-top:22px">آخر الجلسات</h2>';
+  if (!P.recent.length) h += '<p class="note">لا توجد جلسات بعد.</p>';
+  else {
+    h += '<div class="tblwrap"><table class="t"><thead><tr><th>الموعد</th><th>الحجز</th><th>الخدمة</th><th>العميلة</th><th>الحالة</th><th>السعر الكامل</th><th>عمولتها</th></tr></thead><tbody>';
+    P.recent.forEach(function(b){ var full = b.full_price != null ? b.full_price : b.price; h += '<tr><td>' + X.fmtShort(b.starts_at, 'ar') + '</td><td dir="ltr">' + esc(b.ref) + '</td><td>' + esc(X.SERVICES[b.service_id] ? X.SERVICES[b.service_id].ar : b.service_id) + ' · ' + b.duration + '</td><td>' + esc((b.customer_name || '').split(' ')[0]) + '</td><td><span class="badge b-' + b.status + '">' + (ST[b.status] || b.status) + '</span></td><td>' + (full != null ? sar(full) : '—') + '</td><td>' + (b.commission != null ? '<b>' + sar(b.commission) + '</b>' : '—') + '</td></tr>'; });
+    h += '</tbody></table></div>';
+  }
   return h;
 }
 function viewSettings(){
@@ -252,7 +307,18 @@ function viewSettings(){
 /* ---------- actions ---------- */
 document.getElementById('app').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b || A.view !== 'app') return;
-  if (b.dataset.tab) { A.tab = b.dataset.tab; A.confirm = null; return loadAll(); }
+  if (b.dataset.tab) { A.tab = b.dataset.tab; A.confirm = null; A.profile = null; A.profDirty = false; return loadAll(); }
+  if (b.dataset.prof) { A.tab = 'therapists'; A.profile = b.dataset.prof; A.prof = null; A.profDirty = false; A.confirmToken = false; window.scrollTo(0, 0); return loadAll(); }
+  if (b.dataset.backProf) { A.profile = null; A.profDirty = false; return loadAll(); }
+  if (b.dataset.newToken) {
+    if (!A.confirmToken) { A.confirmToken = true; return render(); }
+    // a fresh private link; the old one stops working straight away
+    var rnd = new Uint8Array(18); crypto.getRandomValues(rnd);
+    var tok = Array.prototype.map.call(rnd, function(x){ return ('0' + x.toString(16)).slice(-2); }).join('');
+    A.confirmToken = false;
+    return sb.from('therapists').update({access_token: tok}).eq('id', A.profile).then(done);
+  }
+  if (b.dataset.keepToken) { A.confirmToken = false; return render(); }
   if (b.dataset.filter) { A.filter = b.dataset.filter; return loadAll(); }
   if (b.dataset.copy) { navigator.clipboard.writeText(b.dataset.copy).then(function(){ toast('تم نسخ الرابط'); }); return; }
   if (b.dataset.paid) return sb.from('bookings').update({paid: true}).eq('id', b.dataset.paid).then(done);
@@ -265,6 +331,7 @@ document.getElementById('app').addEventListener('click', function(e){
   }
 });
 document.addEventListener('click', function(e){ var b = e.target.closest('#swap'); if (b && A.view !== 'app') { A.mode = A.mode === 'in' ? 'up' : 'in'; A.msg = ''; renderLogin(); } });
+document.getElementById('app').addEventListener('input', function(e){ if (e.target.closest && e.target.closest('#profForm')) A.profDirty = true; });
 document.getElementById('app').addEventListener('change', function(e){
   var t = e.target;
   if (t.dataset.assign) return sb.from('bookings').update({therapist_id: t.value || null}).eq('id', t.dataset.assign).then(done);
@@ -273,6 +340,14 @@ document.getElementById('app').addEventListener('change', function(e){
   if (t.dataset.comm) { var v = t.value === '' ? null : Math.max(0, Math.min(100, +t.value)); return sb.from('therapists').update({commission_pct: v}).eq('id', t.dataset.comm).then(done); }
 });
 document.addEventListener('submit', function(e){
+  if (e.target.id === 'profForm') {
+    e.preventDefault();
+    var nm = document.getElementById('pf-name').value.trim(); if (!nm) return toast('اكتبي اسم الأخصائية');
+    var ph = document.getElementById('pf-phone').value.replace(/\D/g, '').replace(/^966/, '').replace(/^0/, '');
+    var pc = document.getElementById('pf-pct').value;
+    A.profDirty = false;
+    return sb.from('therapists').update({name: nm, phone: ph || null, lang: document.getElementById('pf-lang').value, commission_pct: pc === '' ? null : Math.max(0, Math.min(100, +pc)), active: document.getElementById('pf-active').checked}).eq('id', A.profile).then(done);
+  }
   if (e.target.id === 'addTh') {
     e.preventDefault();
     var ph = document.getElementById('tp').value.replace(/\D/g, '').replace(/^966/, '').replace(/^0/, '');
