@@ -8,10 +8,11 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#FBF7F2">
 <link rel="icon" type="image/png" href="/assets/lotus.png">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=5">
+<link rel="stylesheet" href="/assets/app.css?v=6">
 </head>
 <body>
 <header class="top">
@@ -27,82 +28,240 @@
 var X = window.Sabai, Q = new URLSearchParams(location.search), TOKEN = Q.get('k') || '';
 var LANG = localStorage.getItem('sabai_pro_lang') || null; if (['fil','en','ar'].indexOf(LANG) < 0) LANG = null;
 var T = {
-fil:{hi:'Kumusta',jobs:'Iyong mga trabaho',none:'Wala pang trabaho ngayon. Lalabas dito ang mga bagong trabaho.',bad:'Hindi tama ang link na ito. Makipag-ugnayan sa admin.',min:'min',
- st:{assigned:'Bagong trabaho, tanggapin muna',accepted:'Tinanggap',on_way:'Papunta na',arrived:'Nakarating na',in_session:'Kasalukuyang session',completed:'Tapos na'},
+fil:{hi:'Kumusta',bad:'Hindi tama ang link na ito. Makipag-ugnayan sa admin.',min:'min',
+ tabs:{today:'Ngayon',up:'Paparating',done:'Tapos na'},
+ todayEmpty:'Walang session ngayong araw.',upEmpty:'Wala pang paparating na trabaho. Lalabas dito ang mga bago.',doneEmpty:'Wala pang natapos na session.',doneToday:'Tapos na ngayong araw',
+ st:{assigned:'Bagong trabaho, tanggapin muna',accepted:'Tinanggap',on_way:'Papunta na',arrived:'Nakarating na',in_session:'Kasalukuyang session',completed:'Tapos na',cancelled:'Kinansela'},
  act:{accept:'Tanggapin ang trabaho',decline:'Tanggihan',on_way:'Papunta na ako',arrived:'Nakarating na ako',start:'Simulan ang session',complete:'Tapusin ang session',paid:'Natanggap ang bayad'},
- customer:'Kliyente',address:'Address',notes:'Tala',map:'Buksan ang mapa',call:'Tumawag',wa:'WhatsApp',health:'Kalusugan',preg:'Buntis',injury:'May pinsala o sakit',allergy:'Allergy sa langis/amoy',prefs:'Kagustuhan ng kliyente',type:'Uri',pressure:'Diin',scent:'Amoy',pay:'Bayad pagdating',paid:'Bayad na',price:'[PRESYO]',sar:'SAR',free:'Libreng session (Sabai card)',noCharge:'Walang sisingilin',diff:'diperensya lang',today:'Ngayon',updated:'Awtomatikong nag-a-update',err:'May mali. Subukang muli.',confirmDecline:'Tanggihan ang trabahong ito?',yes:'Oo',no:'Hindi'},
-en:{hi:'Hello',jobs:'Your jobs',none:'No jobs right now. New jobs will appear here.',bad:'This link is not valid. Please contact the admin.',min:'min',
- st:{assigned:'New job, please accept',accepted:'Accepted',on_way:'On the way',arrived:'Arrived',in_session:'In session',completed:'Completed'},
+ paidAmt:'Natanggap ang {a}',
+ next:'Susunod',inT:'sa loob ng {t}',now:'ngayon na',late:'Huli na ng {t}',tomorrow:'Bukas',
+ kSessions:'Session ngayon',kCollect:'Kokolektahin',kCash:'Cash na hawak',
+ newJobs:'May {n} bagong trabaho na naghihintay ng sagot mo.',see:'Tingnan',
+ firstVisit:'Bagong kliyente',visitN:'Ika-{n} na pagbisita',
+ lastFb:{lighter:'Noong huli: gusto niya ng mas magaan na diin',firmer:'Noong huli: gusto niya ng mas madiin',right:'Noong huli: tama ang diin'},
+ fb:{lighter:'Gusto ng mas magaan',right:'Tamang diin',firmer:'Gusto ng mas madiin'},
+ month:'Session ngayong buwan',rating:'Rating (90 araw)',noRating:'—',
+ confirmDecline:'Tanggihan ang trabahong ito?',confirmComplete:'Tapusin na ang session? Makikita ito ng kliyente.',yes:'Oo',no:'Hindi',
+ customer:'Kliyente',address:'Address',notes:'Tala',map:'Buksan ang mapa',call:'Tumawag',wa:'WhatsApp',waOnWay:'WhatsApp: papunta na',waArrived:'WhatsApp: nandito na',
+ preg:'Buntis',injury:'May pinsala o sakit',allergy:'Allergy sa langis/amoy',prefs:'Kagustuhan ng kliyente',pressure:'Diin',
+ pay:'Bayad pagdating',paid:'Bayad na',price:'[PRESYO]',sar:'SAR',free:'Libreng session (Sabai card)',noCharge:'Walang sisingilin',diff:'diperensya lang',
+ cancelledNote:'Kinansela ang trabahong ito. Hindi mo na kailangang pumunta.',
+ refresh:'I-refresh',updated:'Na-update {t}',err:'May mali. Subukang muli.'},
+en:{hi:'Hello',bad:'This link is not valid. Please contact the admin.',min:'min',
+ tabs:{today:'Today',up:'Upcoming',done:'Completed'},
+ todayEmpty:'No sessions today.',upEmpty:'No upcoming jobs yet. New ones will appear here.',doneEmpty:'No completed sessions yet.',doneToday:'Finished today',
+ st:{assigned:'New job, please accept',accepted:'Accepted',on_way:'On the way',arrived:'Arrived',in_session:'In session',completed:'Completed',cancelled:'Cancelled'},
  act:{accept:'Accept job',decline:'Decline',on_way:'I am on my way',arrived:'I have arrived',start:'Start session',complete:'Finish session',paid:'Payment received'},
- customer:'Customer',address:'Address',notes:'Notes',map:'Open map',call:'Call',wa:'WhatsApp',health:'Health',preg:'Pregnant',injury:'Injury or pain',allergy:'Oil/scent allergy',prefs:'Customer preferences',type:'Type',pressure:'Pressure',scent:'Scent',pay:'Pay on arrival',paid:'Paid',price:'[PRICE]',sar:'SAR',free:'Free session (Sabai card)',noCharge:'Nothing to collect',diff:'extra time only',today:'Today',updated:'Updates automatically',err:'Something went wrong. Try again.',confirmDecline:'Decline this job?',yes:'Yes',no:'No'},
-ar:{hi:'أهلًا',jobs:'جلساتك',none:'لا توجد جلسات الآن، وستظهر الجلسات الجديدة هنا.',bad:'الرابط غير صحيح، تواصلي مع الإدارة.',min:'دقيقة',
- st:{assigned:'جلسة جديدة، بانتظار قبولك',accepted:'مقبولة',on_way:'في الطريق',arrived:'وصلتِ',in_session:'الجلسة جارية',completed:'انتهت'},
+ paidAmt:'Received {a}',
+ next:'Next',inT:'in {t}',now:'now',late:'Late by {t}',tomorrow:'Tomorrow',
+ kSessions:'Sessions today',kCollect:'To collect',kCash:'Cash in hand',
+ newJobs:'{n} new job(s) waiting for your answer.',see:'View',
+ firstVisit:'New client',visitN:'Visit no. {n}',
+ lastFb:{lighter:'Last time: she wanted lighter pressure',firmer:'Last time: she wanted firmer pressure',right:'Last time: pressure was just right'},
+ fb:{lighter:'Wanted lighter',right:'Pressure right',firmer:'Wanted firmer'},
+ month:'Sessions this month',rating:'Rating (90 days)',noRating:'—',
+ confirmDecline:'Decline this job?',confirmComplete:'Finish the session? The client will see it.',yes:'Yes',no:'No',
+ customer:'Customer',address:'Address',notes:'Notes',map:'Open map',call:'Call',wa:'WhatsApp',waOnWay:'WhatsApp: on my way',waArrived:'WhatsApp: I am here',
+ preg:'Pregnant',injury:'Injury or pain',allergy:'Oil/scent allergy',prefs:'Customer preferences',pressure:'Pressure',
+ pay:'Pay on arrival',paid:'Paid',price:'[PRICE]',sar:'SAR',free:'Free session (Sabai card)',noCharge:'Nothing to collect',diff:'extra time only',
+ cancelledNote:'This job was cancelled. You do not need to go.',
+ refresh:'Refresh',updated:'Updated {t}',err:'Something went wrong. Try again.'},
+ar:{hi:'أهلًا',bad:'الرابط غير صحيح، تواصلي مع الإدارة.',min:'دقيقة',
+ tabs:{today:'اليوم',up:'القادمة',done:'المكتملة'},
+ todayEmpty:'لا توجد جلسات اليوم.',upEmpty:'لا توجد جلسات قادمة، وستظهر الجديدة هنا.',doneEmpty:'لا توجد جلسات مكتملة بعد.',doneToday:'انتهت اليوم',
+ st:{assigned:'جلسة جديدة، بانتظار قبولك',accepted:'مقبولة',on_way:'في الطريق',arrived:'وصلتِ',in_session:'الجلسة جارية',completed:'انتهت',cancelled:'ملغاة'},
  act:{accept:'قبول الجلسة',decline:'اعتذار',on_way:'أنا في الطريق',arrived:'وصلت',start:'بدء الجلسة',complete:'إنهاء الجلسة',paid:'استلمت المبلغ'},
- customer:'العميلة',address:'العنوان',notes:'ملاحظات',map:'فتح الخريطة',call:'اتصال',wa:'واتساب',health:'صحية',preg:'حامل',injury:'إصابة أو ألم',allergy:'حساسية زيوت/روائح',prefs:'تفضيلات العميلة',type:'النوع',pressure:'الضغط',scent:'الرائحة',pay:'الدفع عند الوصول',paid:'تم الدفع',price:'[السعر]',sar:'ر.س',free:'جلسة مجانية (بطاقة ساباي)',noCharge:'لا يوجد مبلغ للتحصيل',diff:'فرق المدة فقط',today:'اليوم',updated:'يتحدّث تلقائيًا',err:'حدث خطأ، حاولي مرة أخرى.',confirmDecline:'تأكيد الاعتذار عن الجلسة؟',yes:'نعم',no:'لا'}
+ paidAmt:'استلمت {a}',
+ next:'التالية',inT:'بعد {t}',now:'الآن',late:'متأخرة {t}',tomorrow:'غدًا',
+ kSessions:'جلسات اليوم',kCollect:'المطلوب تحصيله',kCash:'النقد المستلم',
+ newJobs:'لديكِ {n} جلسة جديدة بانتظار ردّك.',see:'عرض',
+ firstVisit:'عميلة جديدة',visitN:'الزيارة رقم {n}',
+ lastFb:{lighter:'في الجلسة السابقة: أرادت ضغطًا أخف',firmer:'في الجلسة السابقة: أرادت ضغطًا أقوى',right:'في الجلسة السابقة: الضغط كان مناسبًا'},
+ fb:{lighter:'أرادت ضغطًا أخف',right:'الضغط مناسب',firmer:'أرادت ضغطًا أقوى'},
+ month:'جلسات هذا الشهر',rating:'التقييم (90 يومًا)',noRating:'—',
+ confirmDecline:'تأكيد الاعتذار عن الجلسة؟',confirmComplete:'إنهاء الجلسة؟ ستظهر للعميلة.',yes:'نعم',no:'لا',
+ customer:'العميلة',address:'العنوان',notes:'ملاحظات',map:'فتح الخريطة',call:'اتصال',wa:'واتساب',waOnWay:'واتساب: في الطريق',waArrived:'واتساب: وصلت',
+ preg:'حامل',injury:'إصابة أو ألم',allergy:'حساسية زيوت/روائح',prefs:'تفضيلات العميلة',pressure:'الضغط',
+ pay:'الدفع عند الوصول',paid:'تم الدفع',price:'[السعر]',sar:'ر.س',free:'جلسة مجانية (بطاقة ساباي)',noCharge:'لا يوجد مبلغ للتحصيل',diff:'فرق المدة فقط',
+ cancelledNote:'أُلغيت هذه الجلسة، لا داعي للذهاب.',
+ refresh:'تحديث',updated:'آخر تحديث {t}',err:'حدث خطأ، حاولي مرة أخرى.'}
 };
-var D = null, busy = false, err = '', askDecline = null, timer = null;
+var D = null, TAB = 'today', busy = false, err = '', ask = null, timer = null, lastSync = null, prevAssigned = null;
 var esc = X.esc;
+var DK = new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit'});
+function dayKey(d){ return DK.format(d instanceof Date ? d : new Date(d)); }
 function L(){ return T[LANG || 'fil']; }
-function setLang(l){ LANG = l; try { localStorage.setItem('sabai_pro_lang', l); } catch (e) {} document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'; render(); }
+function lg(){ return LANG || 'fil'; }
+function setDir(){ document.documentElement.lang = lg(); document.documentElement.dir = lg() === 'ar' ? 'rtl' : 'ltr'; }
+function setLang(l){ LANG = l; try { localStorage.setItem('sabai_pro_lang', l); } catch (e) {} setDir(); render(); }
 function langs(){
-  var h = ''; [['fil','Filipino'],['en','EN'],['ar','ع']].forEach(function(x){ h += '<button type="button" data-lang="' + x[0] + '" style="background:none;border:0;cursor:pointer;font:inherit;font-size:14px;min-height:44px;padding:0 4px;' + (LANG === x[0] ? 'font-weight:700;text-decoration:underline;text-underline-offset:6px' : 'color:#6E5D69') + '">' + x[1] + '</button>'; });
+  var h = ''; [['fil','FIL'],['en','EN'],['ar','ع']].forEach(function(x){ h += '<button type="button" data-lang="' + x[0] + '" style="background:none;border:0;cursor:pointer;font:inherit;font-size:14px;min-height:44px;padding:0 4px;' + (LANG === x[0] ? 'font-weight:700;text-decoration:underline;text-underline-offset:6px' : 'color:#6E5D69') + '">' + x[1] + '</button>'; });
   document.getElementById('langs').innerHTML = h;
 }
-function nextActs(b){
-  return {assigned:['accept','decline'], accepted:['on_way','decline'], on_way:['arrived'], arrived:['start'], in_session:['complete']}[b.status] || [];
+function money(v){ return (+v).toLocaleString(lg() === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US') + ' ' + L().sar; }
+function span(mins){
+  var h = Math.floor(mins / 60), m = mins % 60, l = lg();
+  if (l === 'ar') return (h ? (h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : h + ' ساعات') : '') + (h && m ? ' و' : '') + (m ? m + ' دقيقة' : '');
+  if (l === 'en') return (h ? h + 'h' : '') + (h && m ? ' ' : '') + (m ? m + 'm' : '');
+  return (h ? h + ' oras' : '') + (h && m ? ' ' : '') + (m ? m + ' min' : '');
 }
+function svc(b){ return X.SERVICES[b.service_id] ? X.SERVICES[b.service_id][lg()] : b.service_en; }
+function free0(b){ return b.is_free && +b.price === 0; }
+function active(b){ return b.status !== 'completed' && b.status !== 'cancelled'; }
+
+/* which buttons a job shows: the day's flow only runs on the day itself (or later, if something was left open) */
+function acts(b, today){
+  if (!today) return {assigned: ['accept','decline'], accepted: ['decline']}[b.status] || [];
+  return {assigned: ['accept','decline'], accepted: ['on_way','decline'], on_way: ['arrived'], arrived: ['start'], in_session: ['complete']}[b.status] || [];
+}
+// Arabic message to the client: therapists may not speak Arabic, so the text is ready-made
+function waText(b){
+  var base = 'مرحبًا ' + (b.name || '') + '، معك ' + D.name.split(' ')[0] + ' من ساباي.';
+  if (b.status === 'on_way') return base + ' أنا في الطريق إليكِ الآن.';
+  if (b.status === 'arrived') return base + ' وصلت عند الباب.';
+  return base;
+}
+
+function job(b, o){
+  var l = L(), lang = lg(), h = '';
+  var maps = b.lat ? 'https://www.google.com/maps/search/?api=1&query=' + b.lat + ',' + b.lng : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(b.address + ' ' + b.district + ' ' + X.cityName(b.city, 'ar'));
+  h += '<div class="job' + (o.next ? ' is-next' : '') + (o.late ? ' is-late' : '') + (b.status === 'cancelled' ? ' is-off' : '') + '">';
+  if (o.next) h += '<p class="job-next">' + o.next + '</p>';
+  h += '<div class="bk-h"><span class="when">' + X.fmtTime(b.starts_at, lang) + '</span><span class="badge b-' + b.status + '">' + (l.st[b.status] || b.status) + '</span></div>';
+  h += '<p class="job-t">' + esc(svc(b)) + ' · ' + b.duration + ' ' + l.min + '</p>';
+  if (b.status === 'cancelled') return h + '<p class="note" style="margin:0">' + l.cancelledNote + '</p></div>';
+  var tags = '';
+  if (b.is_free) tags += '<span class="free-tag">' + l.free + '</span>';
+  tags += '<span class="vchip">' + (+b.visits ? l.visitN.replace('{n}', +b.visits + 1) : l.firstVisit) + '</span>';
+  if (b.q_pregnant) tags += '<span class="flag">' + l.preg + '</span>';
+  if (b.q_injury) tags += '<span class="flag">' + l.injury + '</span>';
+  if (b.q_allergy) tags += '<span class="flag">' + l.allergy + '</span>';
+  h += '<div class="chipline">' + tags + '</div>';
+  if (b.last_fb && l.lastFb[b.last_fb]) h += '<p class="fbnote">' + l.lastFb[b.last_fb] + '</p>';
+  if (b.pref_type || b.pref_pressure != null || b.pref_scent) {
+    var pr = []; if (b.pref_type) pr.push(X.TYPES[b.pref_type][lang]); if (b.pref_pressure != null) pr.push(l.pressure + ': ' + X.PRESSURE[lang][b.pref_pressure]); if (b.pref_scent && X.SCENTS[b.pref_scent]) pr.push(X.SCENTS[b.pref_scent][lang]);
+    h += '<p style="margin:0 0 8px;font-size:14.5px"><b>' + l.prefs + ':</b> ' + esc(pr.join(' · ')) + '</p>';
+  }
+  h += '<div class="kv"><span>' + l.customer + '</span><span>' + esc(b.name) + '</span></div>';
+  h += '<div class="kv"><span>' + l.address + '</span><span dir="auto">' + esc(X.cityName(b.city, lang)) + ' · ' + esc(b.district) + '<br>' + esc(b.address) + '</span></div>';
+  if (b.notes) h += '<div class="kv"><span>' + l.notes + '</span><span dir="auto">' + esc(b.notes) + '</span></div>';
+  h += '<div class="kv"><span>' + (free0(b) ? l.free : b.paid ? l.paid : l.pay + ' · ' + X.PAY[b.pay_method][lang]) + '</span><span>' + (free0(b) ? l.noCharge : (b.price != null ? money(b.price) + (b.is_free ? ' · ' + l.diff : '') : l.price)) + '</span></div>';
+  var waLbl = b.status === 'on_way' ? l.waOnWay : b.status === 'arrived' ? l.waArrived : l.wa;
+  h += '<div class="row-btns" style="margin-top:12px"><a class="lnkbtn" href="' + maps + '" target="_blank" rel="noopener">' + l.map + '</a><a class="lnkbtn" href="tel:+966' + esc(b.phone) + '">' + l.call + '</a><a class="lnkbtn" href="' + esc(X.wa(b.phone, waText(b))) + '" target="_blank" rel="noopener">' + waLbl + '</a></div>';
+  h += '<div class="act">';
+  if (ask && ask.id === b.id) {
+    h += '<div class="warn" style="margin:0">' + (ask.a === 'complete' ? l.confirmComplete : l.confirmDecline) + '<div class="row-btns" style="margin-top:10px"><button type="button" class="btn sm" data-act="' + ask.a + '" data-id="' + b.id + '" data-sure="1">' + l.yes + '</button><button type="button" class="btn sm light" data-cancel-ask="1">' + l.no + '</button></div></div>';
+  } else acts(b, o.today).forEach(function(a){ h += '<button type="button" class="btn' + (a === 'decline' ? ' light' : '') + '" data-act="' + a + '" data-id="' + b.id + '"' + (busy ? ' disabled' : '') + '>' + l.act[a] + '</button>'; });
+  if (o.today && !b.paid && !free0(b) && ['arrived','in_session','completed'].indexOf(b.status) > -1) h += '<button type="button" class="btn light" data-act="paid" data-id="' + b.id + '"' + (busy ? ' disabled' : '') + '>' + (b.price != null ? l.paidAmt.replace('{a}', money(b.price)) : l.act.paid) + '</button>';
+  return h + '</div></div>';
+}
+function row(b, withDate){
+  var l = L(), lang = lg(), right = '';
+  if (b.status === 'cancelled') right = '<span class="badge b-cancelled">' + l.st.cancelled + '</span>';
+  else if (b.stars) { right = '<span class="hist-stars" aria-label="' + b.stars + '/5">'; for (var i = 1; i <= 5; i++) right += '<span aria-hidden="true" style="color:' + (i <= b.stars ? '#8C5A5B' : '#D9C8B2') + '">&#9733;</span>'; right += '</span>'; }
+  var h = '<div class="hist-i' + (b.status === 'cancelled' ? ' is-off' : '') + '"><div class="hist-r"><div><b>' + esc(svc(b)) + ' · ' + b.duration + ' ' + l.min + '</b><span>' + (withDate ? X.fmtShort(b.starts_at, lang) : X.fmtTime(b.starts_at, lang)) + ' · ' + esc(b.name) + '</span></div>' + right + '</div>';
+  var tags = '';
+  if (b.fb && l.fb[b.fb]) tags += '<span class="vchip">' + l.fb[b.fb] + '</span>';
+  if (b.status === 'completed') tags += free0(b) ? '<span class="free-tag">' + l.free + '</span>' : '<span class="vchip">' + (b.paid ? l.paid : l.pay) + (b.price != null ? ' · ' + money(b.price) : '') + '</span>';
+  if (tags) h += '<div class="chipline" style="margin:8px 0 0">' + tags + '</div>';
+  // a finished session that was never marked paid can still be fixed today
+  if (b.status === 'completed' && !b.paid && !free0(b) && dayKey(b.starts_at) === dayKey(new Date())) h += '<div class="act" style="margin-top:10px"><button type="button" class="btn light" data-act="paid" data-id="' + b.id + '"' + (busy ? ' disabled' : '') + '>' + (b.price != null ? l.paidAmt.replace('{a}', money(b.price)) : l.act.paid) + '</button></div>';
+  return h + '</div>';
+}
+function dayHead(key, iso){
+  var l = L(), tm = dayKey(new Date(Date.now() + 864e5));
+  return '<p class="day-h">' + (key === tm ? l.tomorrow + ' · ' : '') + X.fmtDate(iso, lg()) + '</p>';
+}
+
 function render(){
   langs();
   var l = L(), app = document.getElementById('app'), h = '';
   if (!D) { app.innerHTML = '<p class="lead" style="margin-top:24px">' + l.bad + '</p>'; return; }
   document.getElementById('hello').textContent = l.hi + ' ' + D.name.split(' ')[0];
-  h += '<h1>' + l.jobs + '</h1><p class="note">' + l.updated + '</p>';
-  if (!D.bookings.length) h += '<p class="lead" style="margin-top:20px">' + l.none + '</p>';
-  D.bookings.forEach(function(b){
-    var lang = LANG || 'fil', svc = X.SERVICES[b.service_id] ? X.SERVICES[b.service_id][lang] : b.service_en;
-    var maps = b.lat ? 'https://www.google.com/maps?q=' + b.lat + ',' + b.lng : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(b.address + ' ' + b.district + ' ' + X.cityName(b.city, 'ar'));
-    h += '<div class="job"><div class="bk-h"><span class="when">' + X.fmtShort(b.starts_at, lang) + '</span><span class="badge b-' + b.status + '">' + (l.st[b.status] || b.status) + '</span></div>';
-    h += '<p style="margin:0 0 8px;font-size:16px;font-weight:600">' + esc(svc) + ' · ' + b.duration + ' ' + l.min + '</p>';
-    if (b.is_free) h += '<p style="margin:0 0 8px"><span class="free-tag">' + l.free + '</span></p>';
-    if (b.q_pregnant || b.q_injury || b.q_allergy) { h += '<p style="margin:0 0 8px">'; if (b.q_pregnant) h += '<span class="flag">' + l.preg + '</span>'; if (b.q_injury) h += '<span class="flag">' + l.injury + '</span>'; if (b.q_allergy) h += '<span class="flag">' + l.allergy + '</span>'; h += '</p>'; }
-    if (b.pref_type || b.pref_pressure != null || b.pref_scent) {
-      var pr = []; if (b.pref_type) pr.push(X.TYPES[b.pref_type][lang]); if (b.pref_pressure != null) pr.push(l.pressure + ': ' + X.PRESSURE[lang][b.pref_pressure]); if (b.pref_scent && X.SCENTS[b.pref_scent]) pr.push(X.SCENTS[b.pref_scent][lang]);
-      h += '<p style="margin:0 0 8px;font-size:14.5px"><b>' + l.prefs + ':</b> ' + esc(pr.join(' · ')) + '</p>';
-    }
-    h += '<div class="kv"><span>' + l.customer + '</span><span>' + esc(b.name) + '</span></div>';
-    h += '<div class="kv"><span>' + l.address + '</span><span dir="auto">' + esc(X.cityName(b.city, lang)) + ' · ' + esc(b.district) + '<br>' + esc(b.address) + '</span></div>';
-    if (b.notes) h += '<div class="kv"><span>' + l.notes + '</span><span dir="auto">' + esc(b.notes) + '</span></div>';
-    var free0 = b.is_free && +b.price === 0;
-    h += '<div class="kv"><span>' + (free0 ? l.free : b.paid ? l.paid : l.pay + ' · ' + X.PAY[b.pay_method][lang]) + '</span><span>' + (free0 ? l.noCharge : (b.price != null ? (+b.price) + ' ' + l.sar + (b.is_free ? ' · ' + l.diff : '') : l.price)) + '</span></div>';
-    h += '<div class="row-btns" style="margin-top:12px"><a class="lnkbtn" href="' + maps + '" target="_blank" rel="noopener">' + l.map + '</a><a class="lnkbtn" href="tel:+966' + esc(b.phone) + '">' + l.call + '</a><a class="lnkbtn" href="https://wa.me/966' + esc(b.phone) + '" target="_blank" rel="noopener">' + l.wa + '</a></div>';
-    h += '<div class="act">';
-    if (askDecline === b.id) {
-      h += '<div class="warn" style="margin:0">' + l.confirmDecline + '<div class="row-btns" style="margin-top:10px"><button type="button" class="btn sm" data-act="decline" data-id="' + b.id + '" data-sure="1">' + l.yes + '</button><button type="button" class="btn sm light" data-cancel-ask="1">' + l.no + '</button></div></div>';
-    } else nextActs(b).forEach(function(a){ h += '<button type="button" class="btn' + (a === 'decline' ? ' light' : '') + '" data-act="' + a + '" data-id="' + b.id + '"' + (busy ? ' disabled' : '') + '>' + l.act[a] + '</button>'; });
-    if (!b.paid && ['arrived','in_session','completed'].indexOf(b.status) > -1) h += '<button type="button" class="btn light" data-act="paid" data-id="' + b.id + '"' + (busy ? ' disabled' : '') + '>' + l.act.paid + '</button>';
-    h += '</div></div>';
+  var now = Date.now(), tk = dayKey(new Date()), all = D.bookings;
+  var today = all.filter(function(b){ return active(b) ? dayKey(b.starts_at) <= tk : dayKey(b.starts_at) === tk; });
+  var todayAct = today.filter(active), todayDone = today.filter(function(b){ return !active(b); });
+  var up = all.filter(function(b){ return dayKey(b.starts_at) > tk && (active(b) || b.status === 'cancelled'); });
+  var done = all.filter(function(b){ return b.status === 'completed'; }).sort(function(a, b){ return new Date(b.starts_at) - new Date(a.starts_at); });
+  var waiting = all.filter(function(b){ return b.status === 'assigned'; });
+  document.title = (waiting.length ? '(' + waiting.length + ') ' : '') + 'Sabai Pro';
+
+  h += '<div class="tabs pro-tabs" role="tablist">';
+  [['today', l.tabs.today, todayAct.length], ['up', l.tabs.up, up.filter(active).length], ['done', l.tabs.done, 0]].forEach(function(t){
+    var hot = t[0] !== 'done' && (t[0] === 'today' ? todayAct : up).some(function(b){ return b.status === 'assigned'; });
+    h += '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (TAB === t[0]) + '">' + t[1] + (t[2] ? '<span class="tab-n' + (hot ? ' hot' : '') + '">' + t[2] + '</span>' : '') + '</button>';
   });
-  if (err) h += '<div class="warn" role="alert">' + esc(err) + '</div>';
+  h += '</div>';
+  if (waiting.length && !(TAB === 'today' && todayAct.some(function(b){ return b.status === 'assigned'; })) && !(TAB === 'up' && up.some(function(b){ return b.status === 'assigned'; })))
+    h += '<div class="banner" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span>' + l.newJobs.replace('{n}', waiting.length) + '</span><button type="button" class="btn sm" data-tab="' + (dayKey(waiting[0].starts_at) <= tk ? 'today' : 'up') + '">' + l.see + '</button></div>';
+
+  if (TAB === 'today') {
+    var toCollect = 0, cash = 0, priced = false;
+    today.forEach(function(b){ if (b.status === 'cancelled' || free0(b) || b.price == null) return; priced = true; if (!b.paid) toCollect += +b.price; else if (b.pay_method === 'cash') cash += +b.price; });
+    var nDone = today.filter(function(b){ return b.status === 'completed'; }).length, nAll = today.filter(function(b){ return b.status !== 'cancelled'; }).length;
+    var unit = priced ? '<small>' + l.sar + '</small>' : '';
+    h += '<div class="kpis pro-kpis"><div class="kpi"><b>' + nDone + '/' + nAll + '</b><span>' + l.kSessions + '</span></div><div class="kpi"><b>' + (priced ? toCollect : '—') + unit + '</b><span>' + l.kCollect + '</span></div><div class="kpi"><b>' + (priced ? cash : '—') + unit + '</b><span>' + l.kCash + '</span></div></div>';
+    if (!todayAct.length && !todayDone.length) h += '<p class="lead" style="margin-top:8px">' + l.todayEmpty + '</p>';
+    todayAct.forEach(function(b, i){
+      var o = {today: true}, mins = Math.round((new Date(b.starts_at).getTime() - now) / 6e4);
+      if (i === 0) {
+        if (mins < -5 && (b.status === 'assigned' || b.status === 'accepted')) { o.late = true; o.next = l.late.replace('{t}', span(-mins)); }
+        else if (['assigned','accepted','on_way'].indexOf(b.status) > -1) o.next = l.next + ' · ' + (mins > 0 ? l.inT.replace('{t}', span(mins)) : l.now);
+      }
+      h += job(b, o);
+    });
+    if (todayDone.length) { h += '<p class="day-h">' + l.doneToday + '</p><div class="hist">'; todayDone.forEach(function(b){ h += row(b, false); }); h += '</div>'; }
+  }
+  if (TAB === 'up') {
+    if (!up.length) h += '<p class="lead" style="margin-top:8px">' + l.upEmpty + '</p>';
+    var last = '';
+    up.forEach(function(b){ var k = dayKey(b.starts_at); if (k !== last) { h += dayHead(k, b.starts_at); last = k; } h += job(b, {today: false}); });
+  }
+  if (TAB === 'done') {
+    var s = D.stats || {};
+    h += '<div class="kpis pro-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="kpi"><b>' + (s.month_done || 0) + '</b><span>' + l.month + '</span></div><div class="kpi"><b>' + (s.rating_n ? '&#9733; ' + s.rating_avg : l.noRating) + '</b><span>' + l.rating + (s.rating_n ? ' · ' + s.rating_n : '') + '</span></div></div>';
+    if (!done.length) h += '<p class="lead" style="margin-top:8px">' + l.doneEmpty + '</p>';
+    var lastK = '';
+    done.forEach(function(b){ var k = dayKey(b.starts_at); if (k !== lastK) { if (lastK) h += '</div>'; h += dayHead(k, b.starts_at) + '<div class="hist" style="margin-bottom:10px">'; lastK = k; } h += row(b, false); });
+    if (lastK) h += '</div>';
+  }
+  if (err) h += '<div class="warn" role="alert" style="margin-top:14px">' + esc(err) + '</div>';
+  h += '<p class="note" style="margin-top:22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">' + (lastSync ? l.updated.replace('{t}', X.fmtTime(lastSync.toISOString(), lg())) : '') + '<button type="button" class="ghost" data-refresh="1" style="margin:0">' + l.refresh + '</button></p>';
   app.innerHTML = h;
 }
+
+function arrived(r){
+  D = r; lastSync = new Date();
+  if (D && !LANG) { LANG = D.lang; setDir(); }
+  // a new job since the last check: buzz the phone (where supported)
+  if (D) {
+    var ids = D.bookings.filter(function(b){ return b.status === 'assigned'; }).map(function(b){ return b.id; });
+    if (prevAssigned && ids.some(function(id){ return prevAssigned.indexOf(id) < 0; }) && navigator.vibrate) { try { navigator.vibrate([200, 100, 200]); } catch (e) {} }
+    prevAssigned = ids;
+  }
+  render();
+}
 function load(){
-  return X.rpc('pro_list', {p_token: TOKEN}).then(function(r){
-    D = r; if (D && !LANG) { LANG = D.lang; document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr'; }
-    render(); clearTimeout(timer); if (D) timer = setTimeout(load, 30000);
-  }).catch(function(){ err = L().err; render(); clearTimeout(timer); timer = setTimeout(load, 30000); });
+  clearTimeout(timer);
+  return X.rpc('pro_list', {p_token: TOKEN}).then(function(r){ err = ''; arrived(r); if (D) timer = setTimeout(load, 30000); })
+    .catch(function(){ err = L().err; render(); timer = setTimeout(load, 30000); });
 }
 document.addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.lang) return setLang(b.dataset.lang);
-  if (b.dataset.cancelAsk) { askDecline = null; return render(); }
+  if (b.dataset.tab) { TAB = b.dataset.tab; ask = null; render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.refresh) { load(); return; }
+  if (b.dataset.cancelAsk) { ask = null; return render(); }
   if (b.dataset.act) {
-    if (b.dataset.act === 'decline' && !b.dataset.sure) { askDecline = b.dataset.id; return render(); }
-    busy = true; err = ''; askDecline = null; render();
-    X.rpc('pro_action', {p_token: TOKEN, p_booking: b.dataset.id, p_action: b.dataset.act}).then(function(r){ busy = false; D = r; render(); }).catch(function(){ busy = false; err = L().err; load(); });
+    var a = b.dataset.act;
+    if ((a === 'decline' || a === 'complete') && !b.dataset.sure) { ask = {id: b.dataset.id, a: a}; return render(); }
+    busy = true; err = ''; ask = null; render();
+    X.rpc('pro_action', {p_token: TOKEN, p_booking: b.dataset.id, p_action: a}).then(function(r){ busy = false; arrived(r); }).catch(function(){ busy = false; err = L().err; load(); });
   }
 });
-if (LANG) { document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr'; }
-if (!TOKEN) render(); else load();
+document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible' && D) load(); });
+if (LANG) setDir();
+if (!/^[0-9a-f]{36}$/.test(TOKEN)) render(); else load();
 </script>
 </body>
 </html>
