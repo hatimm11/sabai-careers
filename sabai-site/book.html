@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=14">
+<link rel="stylesheet" href="/assets/app.css?v=15">
 </head>
 <body class="has-bgv">
 <div class="bgv" aria-hidden="true"><video id="bgv" muted playsinline loop autoplay preload="auto" disablepictureinpicture disableremoteplayback poster="/assets/book-bg.jpg"><source src="/assets/book-bg.mp4" type="video/mp4"></video></div>
@@ -53,17 +53,17 @@ var X = window.Sabai;
 var Q = new URLSearchParams(location.search);
 var LANG = Q.get('lang') === 'en' ? 'en' : 'ar';
 var SVC = [
-  {id:'swedish', d:{ar:'حركات انسيابية وضغط خفيف إلى متوسط. مناسب لأول تجربة.', en:'Flowing strokes, light to medium pressure. Best for first-timers.'}},
-  {id:'deep', d:{ar:'ضغط أعمق للعُقد وشدّ الرقبة والكتفين والظهر.', en:'Firmer pressure for knots, neck, shoulder and back tension.'}},
-  {id:'hotstone', d:{ar:'أحجار دافئة تُذيب الشدّ بلطف.', en:'Warm stones that gently melt tension.'}},
-  {id:'aroma', d:{ar:'زيوت عطرية مختارة حسب الموسم لاسترخاء عميق.', en:'Seasonal essential oils for deep relaxation.'}},
-  {id:'prenatal', d:{ar:'وضعيات جانبية مريحة وضغط لطيف خلال الحمل.', en:'Supported side-lying positions and gentle pressure in pregnancy.'}},
-  {id:'reflex', d:{ar:'ضغط مركّز على نقاط القدمين وأسفل الساقين.', en:'Focused pressure on points of the feet and lower legs.'}}
+  {id:'swedish', f:{ar:'أول تجربة، والاسترخاء بعد يوم طويل', en:'first-timers and unwinding after a long day'}, d:{ar:'حركات انسيابية وضغط خفيف إلى متوسط. مناسب لأول تجربة.', en:'Flowing strokes, light to medium pressure. Best for first-timers.'}},
+  {id:'deep', f:{ar:'شدّ الرقبة والكتفين وآلام الظهر المستمرة', en:'neck and shoulder tension, persistent back aches'}, d:{ar:'ضغط أعمق للعُقد وشدّ الرقبة والكتفين والظهر.', en:'Firmer pressure for knots, neck, shoulder and back tension.'}},
+  {id:'hotstone', f:{ar:'الأيام الباردة، ومن تفضّل ضغطًا لطيفًا', en:'cooler days and those who prefer gentle pressure'}, d:{ar:'أحجار دافئة تُذيب الشدّ بلطف.', en:'Warm stones that gently melt tension.'}},
+  {id:'aroma', f:{ar:'الاسترخاء العميق وصفاء الذهن', en:'deep relaxation and a quieter mind'}, d:{ar:'زيوت عطرية مختارة حسب الموسم لاسترخاء عميق.', en:'Seasonal essential oils for deep relaxation.'}},
+  {id:'prenatal', f:{ar:'فترة الحمل، بعد إجابة أسئلة صحية قصيرة', en:'expectant mothers, after a few short health questions'}, d:{ar:'وضعيات جانبية مريحة وضغط لطيف خلال الحمل.', en:'Supported side-lying positions and gentle pressure in pregnancy.'}},
+  {id:'reflex', f:{ar:'الوقوف الطويل وتعب القدمين', en:'long hours on your feet'}, d:{ar:'ضغط مركّز على نقاط القدمين وأسفل الساقين.', en:'Focused pressure on points of the feet and lower legs.'}}
 ];
 var PRICES = {}; // filled from the database
 var T = {
 ar:{title:'احجزي جلستك · ساباي',back:'رجوع',home:'الرئيسية',langTo:'English',stepOf:function(a,b){return 'الخطوة '+a+' من '+b},
- s1:'اختاري الخدمة',s1l:'كل الجلسات متاحة بمدة 60 أو 90 أو 120 دقيقة.',from:'من ',
+ s1:'اختاري الخدمة',s1l:'اضغطي على الجلسة لتظهر تفاصيلها، ثم «التالي».',bestFor:'مناسب لـ:',from:'من ',
  s2:'اختاري المدة',s2l:'تدفعين عند وصول الأخصائية.',min:'دقيقة',
  s3:'اختاري الموعد',s3l:'تظهر لكِ المواعيد المتاحة فقط.',earliest:'أقرب موعد متاح',time:'الوقت',today:'اليوم',tomorrow:'غدًا',noSlots:'لا توجد مواعيد متاحة في هذا اليوم، اختاري يومًا آخر.',loading:'جارٍ التحميل…',
  s4:'عنوان الجلسة',s4l:'تصل الأخصائية إلى هذا العنوان.',city:'المدينة',chooseCity:'اختاري المدينة',district:'الحي',districtPh:'مثال: حي الروضة',address:'الشارع والمبنى',addressH:'رقم المبنى، الدور، رقم الشقة',addressPh:'مثال: شارع الأمير سلطان، مبنى 12، الدور 2',notes:'ملاحظة للأخصائية',notesH:'اختياري: رمز البوابة، مكان الوقوف',locate:'موقعي الحالي',mapT:'موقعك على الخريطة',mapH:'حرّكي الخريطة حتى يقع الدبوس على مدخل منزلك.',located:'تم تحديد الموقع، ويمكنك تحريك الخريطة لتعديله.',locFail:'تعذّر الوصول لموقعك، حرّكي الخريطة يدويًا.',mapFail:'تعذّر تحميل الخريطة، اكتبي العنوان بالتفصيل.',sat:'قمر صناعي',street:'خريطة',savePin:'حفظ هذا الموقع',pinSaved:'تم حفظ الموقع',mapMoved:'حرّكي الخريطة حتى يقع الدبوس على مدخل منزلك، ثم اضغطي «حفظ هذا الموقع».',pinSavedMsg:'تم حفظ الموقع. أكملي رقم المبنى والشقة بالأسفل.',locating:'جارٍ تحديد موقعك…',locDeniedIos:'الآيفون حاجب موقعك عن هذه الصفحة. من نفس الصفحة: اضغطي «aA» أو أيقونة القائمة بجانب الرابط ← إعدادات موقع الويب ← الموقع ← سماح، ثم اضغطي «موقعي الحالي». إذا لم يظهر الخيار: الإعدادات ← الخصوصية والأمان ← خدمات الموقع ← مواقع سفاري ← «أثناء الاستخدام». أو حرّكي الخريطة يدويًا.',locDeniedAnd:'الموقع غير مسموح لهذا الموقع. اضغطي رمز القفل بجانب الرابط ← الأذونات ← الموقع ← سماح، ثم أعيدي المحاولة. أو حرّكي الخريطة يدويًا.',locOff:'تعذّر تحديد موقعك. تأكدي من تشغيل خدمة الموقع (GPS) في جوالك، أو حرّكي الخريطة يدويًا.',locInApp:'تحديد الموقع لا يعمل داخل هذا التطبيق. افتحي الرابط في سفاري أو كروم، أو حرّكي الخريطة يدويًا.',
@@ -78,7 +78,7 @@ ar:{title:'احجزي جلستك · ساباي',back:'رجوع',home:'الرئي
  err:{too_late:'لم يعد بالإمكان تغيير الموعد، تواصلي معنا.',too_many_changes:'غيّرتِ موعد هذا الحجز عدة مرات، تواصلي معنا لتغييره.',same_time:'هذا هو موعدك الحالي، اختاري موعدًا آخر.',slot_taken:'هذا الموعد حُجز للتو، اختاري موعدًا آخر.',invalid_time:'هذا الموعد لم يعد متاحًا، اختاري موعدًا آخر.',outside_hours:'هذا الموعد خارج ساعات العمل.',invalid_phone:'رقم الجوال غير صحيح.',too_many:'لديكِ ثلاثة حجوزات قادمة بالفعل. تواصلي معنا لحجز المزيد.',invalid_address:'أكملي بيانات العنوان.',invalid_name:'اكتبي اسمك.',network:'تعذّر الاتصال، تأكدي من الإنترنت وحاولي مرة أخرى.',def:'حدث خطأ، حاولي مرة أخرى.'},
  week:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],months:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],am:'ص',pm:'م'},
 en:{title:'Book your session · Sabai',back:'Back',home:'Home',langTo:'العربية',stepOf:function(a,b){return 'Step '+a+' of '+b},
- s1:'Choose your service',s1l:'Every session is available in 60, 90 or 120 minutes.',from:'From ',
+ s1:'Choose your service',s1l:'Tap a session to see its details, then Continue.',bestFor:'Best for:',from:'From ',
  s2:'Choose the duration',s2l:'You pay when your therapist arrives.',min:'minutes',
  s3:'Pick a date and time',s3l:'Only available times are shown.',earliest:'Earliest available',time:'Time',today:'Today',tomorrow:'Tomorrow',noSlots:'No times available on this day. Please pick another day.',loading:'Loading…',
  s4:'Session address',s4l:'Your therapist comes to this address.',city:'City',chooseCity:'Choose your city',district:'District',districtPh:'e.g. Al Rawdah',address:'Street and building',addressH:'Building number, floor, apartment',addressPh:'e.g. Prince Sultan St, Building 12, 2nd floor',notes:'Note for your therapist',notesH:'Optional: gate code, parking',locate:'My location',mapT:'Your location on the map',mapH:'Move the map until the pin sits on your entrance.',located:'Location set. Move the map to adjust it.',locFail:'Could not get your location. Move the map yourself.',mapFail:'The map could not load. Please type your full address.',sat:'Satellite',street:'Map',savePin:'Save this location',pinSaved:'Location saved',mapMoved:'Move the map until the pin sits on your entrance, then tap “Save this location”.',pinSavedMsg:'Location saved. Add your building and apartment below.',locating:'Finding your location…',locDeniedIos:'Your iPhone is blocking location for this page. On this page: tap “aA” or the page menu next to the address → Website Settings → Location → Allow, then tap “My location”. If that option is missing: Settings → Privacy & Security → Location Services → Safari Websites → “While Using the App”. Or move the map yourself.',locDeniedAnd:'Location is blocked for this site. Tap the lock icon next to the address → Permissions → Location → Allow, then try again. Or move the map yourself.',locOff:'Could not find you. Make sure location (GPS) is on, or move the map yourself.',locInApp:'Location does not work inside this app. Open the link in Safari or Chrome, or move the map yourself.',
@@ -279,7 +279,11 @@ function render(){
   }
   if (S.step === 1) {
     h += '<h1>' + L.s1 + '</h1><p class="lead">' + L.s1l + '</p><div class="list">';
-    SVC.forEach(function(x){ h += '<button type="button" class="opt" data-svc="' + x.id + '" ' + pr(x.id, S.service) + '><span class="row"><span class="t">' + svcName(x.id) + '</span><span class="p">' + L.from + fromPrice(x.id) + '</span></span><span class="d">' + x.d[LANG] + '</span></button>'; });
+    SVC.forEach(function(x){
+      var on = x.id === S.service;
+      h += '<button type="button" class="opt svc" data-svc="' + x.id + '" ' + pr(x.id, S.service) + ' aria-expanded="' + on + '"><span class="row"><span class="t">' + svcName(x.id) + '</span><span class="p">' + L.from + fromPrice(x.id) + '</span></span>';
+      h += '<span class="more"><span><span class="d">' + x.d[LANG] + '</span><span class="d"><b>' + L.bestFor + '</b> ' + x.f[LANG] + '</span><span class="durs">' + [60,90,120].map(function(d){ return '<span>' + d + ' ' + L.min + ' · ' + price(x.id, d) + '</span>'; }).join('') + '</span></span></span></button>';
+    });
     h += '</div>';
   }
   if (S.step === 2) {
@@ -343,15 +347,17 @@ function render(){
     if (errMsg) h += '<div class="warn" role="alert">' + esc(errMsg) + '</div>';
   }
   app.innerHTML = h;
-  var next = document.getElementById('next'), sum = document.getElementById('sum');
+  var next = document.getElementById('next');
   next.textContent = sending ? L.sending : RES ? L.rConfirm : (S.step === 5 ? L.confirm : L.next);
-  syncNext();
-  var a = S.service ? svcName(S.service) : '', b = [];
+  syncNext(); updateSum();
+  save();
+  if (S.step === 4) ensureMap();
+}
+function updateSum(){
+  var sum = document.getElementById('sum'), a = S.service ? svcName(S.service) : '', b = [];
   if (S.duration) b.push(S.duration + ' ' + L.min);
   if (S.date && S.time) b.push(fmtDate(S.date) + ' · ' + fmtTime(S.time));
   sum.innerHTML = a ? '<b>' + a + '</b><span>' + (b.join(' · ') || '&nbsp;') + '</span>' + (S.duration ? '<span style="color:#8C5A5B;font-weight:600">' + priceShow(S.service, S.duration) + '</span>' : '') : '';
-  save();
-  if (S.step === 4) ensureMap();
 }
 function rerender(){ var y = window.scrollY; render(); window.scrollTo(0, y); }
 function go(n){
@@ -362,7 +368,13 @@ function go(n){
 
 document.getElementById('app').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b || b.disabled) return;
-  if (b.dataset.svc) { S.service = b.dataset.svc; return go(2); }
+  if (b.dataset.svc) {
+    S.service = b.dataset.svc; save();
+    document.querySelectorAll('.opt[data-svc]').forEach(function(o){ var on = o.dataset.svc === S.service; o.setAttribute('aria-pressed', String(on)); o.setAttribute('aria-expanded', String(on)); });
+    updateSum(); syncNext();
+    setTimeout(function(){ b.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }, 300);
+    return;
+  }
   if (b.dataset.dur) { S.duration = +b.dataset.dur; S.time = null; return go(3); }
   if (b.dataset.day) { S.date = b.dataset.day; S.time = null; rerender(); loadBusy(S.date).then(rerender); return; }
   if (b.dataset.time) { S.time = b.dataset.time; }
