@@ -106,6 +106,7 @@ function loadKpi(){
 }
 function loadTherapists(){ return sb.from('therapists').select('*').order('created_at').then(function(r){ A.therapists = r.data || []; }); }
 function loadServices(){ return sb.from('services').select('*').order('sort').then(function(r){ A.services = r.data || []; }); }
+function loadStats(){ return Promise.all([sb.rpc('admin_therapist_stats'), sb.from('settings').select('commission_pct').eq('id', 1).single()]).then(function(r){ A.stats = r[0].data || []; A.defPct = r[1].data ? +r[1].data.commission_pct : 30; }); }
 function loadSettings(){ return sb.from('settings').select('*').eq('id', 1).single().then(function(r){ A.settings = r.data; }); }
 function loadRatings(){ return sb.from('ratings').select('*, bookings(ref, customer_name, service_id, starts_at, therapists(name))').order('created_at', {ascending: false}).limit(100).then(function(r){ A.ratings = r.data || []; }); }
 function loadAll(){
@@ -114,16 +115,18 @@ function loadAll(){
   if (A.tab === 'services') p.push(loadServices());
   if (A.tab === 'settings') p.push(loadSettings());
   if (A.tab === 'ratings') p.push(loadRatings());
+  if (A.tab === 'perf') p.push(loadStats());
   return Promise.all(p).then(render).then(function(){ clearTimeout(timer); timer = setTimeout(function(){ if (!document.querySelector('input:focus,textarea:focus,select:focus')) loadAll(); else timer = setTimeout(loadAll, 30000); }, 30000); });
 }
 
 /* ---------- views ---------- */
 function render(){
   var h = '<div class="tabs" role="tablist">';
-  [['bookings','الحجوزات'],['therapists','الأخصائيات'],['services','الخدمات والأسعار'],['ratings','التقييمات'],['settings','الإعدادات']].forEach(function(t){ h += '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (A.tab === t[0]) + '">' + t[1] + '</button>'; });
+  [['bookings','الحجوزات'],['therapists','الأخصائيات'],['perf','الأداء والعمولات'],['services','الخدمات والأسعار'],['ratings','التقييمات'],['settings','الإعدادات']].forEach(function(t){ h += '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (A.tab === t[0]) + '">' + t[1] + '</button>'; });
   h += '</div>';
   if (A.tab === 'bookings') h += viewBookings();
   if (A.tab === 'therapists') h += viewTherapists();
+  if (A.tab === 'perf') h += viewPerf();
   if (A.tab === 'services') h += viewServices();
   if (A.tab === 'ratings') h += viewRatings();
   if (A.tab === 'settings') h += viewSettings();
@@ -214,9 +217,30 @@ function viewRatings(){
   A.ratings.forEach(function(r){ var b = r.bookings || {}; h += '<tr><td>' + X.fmtShort(r.created_at, 'ar') + '</td><td dir="ltr">' + esc(b.ref) + '</td><td>' + esc(b.customer_name) + '</td><td>' + esc(b.therapists ? b.therapists.name : '—') + '</td><td><b>' + r.stars + '/5</b></td><td>' + (fb[r.pressure_fb] || '—') + '</td><td>' + esc(r.comment || '') + '</td></tr>'; });
   return h + '</tbody></table></div>';
 }
+function mins(m){ if (m == null) return '—'; m = Math.round(+m); return m < 60 ? m + ' د' : Math.floor(m / 60) + ' س ' + (m % 60 ? m % 60 + ' د' : ''); }
+function sar(v){ return Math.round(+v || 0).toLocaleString('en-US') + ' ر.س'; }
+function viewPerf(){
+  var S = A.stats || [], h = '<h1>الأداء والعمولات</h1><p class="lead">العمولة تُحسب من السعر الكامل لكل جلسة مكتملة (حتى الجلسة المجانية من بطاقة ساباي)، وتُثبَّت لحظة إنهاء الأخصائية للجلسة. النسبة الافتراضية ' + (A.defPct == null ? 30 : A.defPct) + '٪ وتُغيَّر من «الإعدادات»، ويمكن تخصيص نسبة لكل أخصائية هنا.</p>';
+  var sales = 0, comm = 0, done = 0;
+  S.forEach(function(x){ sales += +x.sales_month || 0; comm += +x.comm_month || 0; done += +x.done_month || 0; });
+  h += '<div class="kpis"><div class="kpi"><b>' + done + '</b><span>جلسات هذا الشهر</span></div><div class="kpi"><b>' + sar(sales) + '</b><span>مبيعات الشهر (السعر الكامل)</span></div><div class="kpi"><b>' + sar(comm) + '</b><span>عمولات الشهر</span></div><div class="kpi"><b>' + sar(sales - comm) + '</b><span>صافي ساباي للشهر</span></div></div>';
+  if (!S.length) return h + '<p class="lead">لا توجد أخصائيات بعد.</p>';
+  h += '<div class="tblwrap"><table class="t"><thead><tr><th>الأخصائية</th><th>نسبة العمولة</th><th>جلسات الشهر</th><th>كل الجلسات</th><th>سرعة القبول</th><th>التقييم</th><th>الالتزام بالموعد</th><th>عمولة الشهر</th><th>إجمالي العمولة</th></tr></thead><tbody>';
+  S.forEach(function(x){
+    h += '<tr' + (x.active ? '' : ' class="muted"') + '><td><b>' + esc(x.name) + '</b>' + (x.active ? '' : ' <span class="muted">(غير نشطة)</span>') + '</td>';
+    h += '<td style="white-space:nowrap"><input class="in" type="number" min="0" max="100" step="1" inputmode="numeric" data-comm="' + x.id + '" value="' + (x.commission_pct == null ? '' : +x.commission_pct) + '" placeholder="' + (A.defPct == null ? 30 : A.defPct) + '" aria-label="نسبة عمولة ' + esc(x.name) + '" style="width:76px;min-height:40px;display:inline-block"> ٪</td>';
+    h += '<td>' + (x.done_month || 0) + '</td><td>' + (x.done_all || 0) + '</td>';
+    h += '<td>' + mins(x.resp_min) + (x.resp_n ? ' <span class="muted">(' + x.resp_n + ')</span>' : '') + '</td>';
+    h += '<td>' + (x.rating_n ? '&#9733; ' + (+x.rating_avg).toFixed(1) + ' <span class="muted">(' + x.rating_n + ')</span>' : '—') + '</td>';
+    h += '<td>' + (x.on_time_pct == null ? '—' : x.on_time_pct + '٪') + '</td>';
+    h += '<td><b>' + sar(x.comm_month) + '</b></td><td>' + sar(x.comm_all) + '</td></tr>';
+  });
+  h += '</tbody></table></div><p class="note" style="margin-top:10px">سرعة القبول: متوسط الوقت من تعيين الجلسة للأخصائية حتى قبولها. الالتزام بالموعد: نسبة الجلسات التي وصلت فيها خلال 10 دقائق من الموعد. اترك خانة النسبة فارغة لاستخدام النسبة الافتراضية.</p>';
+  return h;
+}
 function viewSettings(){
   var s = A.settings || {}, h = '<h1>الإعدادات</h1><form id="setForm" class="card" style="padding-bottom:18px;max-width:560px">';
-  [['open_hour','أول موعد (ساعة، 24 ساعة)'],['close_hour','آخر موعد (ساعة، 24 ساعة)'],['lead_hours','أقل مدة قبل الموعد (بالساعات)'],['buffer_min','وقت التنقل بين الجلسات (بالدقائق)'],['capacity','الجلسات المتزامنة إذا لم توجد أخصائيات نشطة']].forEach(function(f){ h += '<div class="field"><label for="s-' + f[0] + '">' + f[1] + '</label><input class="in" type="number" min="0" id="s-' + f[0] + '" data-set="' + f[0] + '" value="' + (s[f[0]] == null ? '' : s[f[0]]) + '"></div>'; });
+  [['open_hour','أول موعد (ساعة، 24 ساعة)'],['close_hour','آخر موعد (ساعة، 24 ساعة)'],['lead_hours','أقل مدة قبل الموعد (بالساعات)'],['buffer_min','وقت التنقل بين الجلسات (بالدقائق)'],['commission_pct','نسبة عمولة الأخصائية الافتراضية (٪)'],['capacity','الجلسات المتزامنة إذا لم توجد أخصائيات نشطة']].forEach(function(f){ h += '<div class="field"><label for="s-' + f[0] + '">' + f[1] + '</label><input class="in" type="number" min="0" id="s-' + f[0] + '" data-set="' + f[0] + '" value="' + (s[f[0]] == null ? '' : s[f[0]]) + '"></div>'; });
   h += '<h2 style="margin-top:10px">بطاقة ساباي (الأختام)</h2><p class="note" style="margin:0 0 12px">يُضاف الختم بعد أن تنهي الأخصائية الجلسة، وتُطبَّق الجلسة المجانية تلقائيًا على الحجز التالي بنفس رقم الجوال.</p>';
   h += '<div class="field"><label for="s-loyalty_every">عدد الجلسات قبل الجلسة المجانية</label><input class="in" type="number" min="2" max="10" id="s-loyalty_every" data-set="loyalty_every" value="' + (s.loyalty_every == null ? 5 : s.loyalty_every) + '"></div>';
   h += '<div class="field"><label for="s-loyalty_free_max">الجلسة المجانية تغطي حتى</label><select class="in" id="s-loyalty_free_max" data-set="loyalty_free_max">';
@@ -246,6 +270,7 @@ document.getElementById('app').addEventListener('change', function(e){
   if (t.dataset.assign) return sb.from('bookings').update({therapist_id: t.value || null}).eq('id', t.dataset.assign).then(done);
   if (t.dataset.status && t.value) return sb.from('bookings').update({status: t.value}).eq('id', t.dataset.status).then(done);
   if (t.dataset.active) return sb.from('therapists').update({active: t.checked}).eq('id', t.dataset.active).then(done);
+  if (t.dataset.comm) { var v = t.value === '' ? null : Math.max(0, Math.min(100, +t.value)); return sb.from('therapists').update({commission_pct: v}).eq('id', t.dataset.comm).then(done); }
 });
 document.addEventListener('submit', function(e){
   if (e.target.id === 'addTh') {

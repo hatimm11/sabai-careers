@@ -30,7 +30,7 @@ var X = window.Sabai, Q = new URLSearchParams(location.search), TOKEN = Q.get('k
 var LANG = localStorage.getItem('sabai_pro_lang') || null; if (['fil','en','ar'].indexOf(LANG) < 0) LANG = null;
 var T = {
 fil:{hi:'Kumusta',bad:'Hindi tama ang link na ito. Makipag-ugnayan sa admin.',min:'min',
- tabs:{today:'Ngayon',up:'Paparating',done:'Tapos na'},
+ tabs:{today:'Ngayon',up:'Darating',done:'Tapos na',earn:'Kita ko'},kToday:'Kita ngayon',kMonth:'Ngayong buwan',kAll:'Kabuuan',earnRule:'Ang kita mo ay {p}% ng buong presyo ng bawat natapos na session.',fullPrice:'Buong presyo',earnEmpty:'Lalabas dito ang kita mo pagkatapos ng bawat session.',youEarned:'Kinita mo sa session na ito: {a}',card:'Sabai card',
  todayEmpty:'Walang session ngayong araw.',upEmpty:'Wala pang paparating na trabaho. Lalabas dito ang mga bago.',doneEmpty:'Wala pang natapos na session.',doneToday:'Tapos na ngayong araw',
  st:{assigned:'Bagong trabaho, tanggapin muna',accepted:'Tinanggap',on_way:'Papunta na',arrived:'Nakarating na',in_session:'Kasalukuyang session',completed:'Tapos na',cancelled:'Kinansela'},
  act:{accept:'Tanggapin ang trabaho',decline:'Tanggihan',on_way:'Papunta na ako',arrived:'Nakarating na ako',start:'Simulan ang session',complete:'Tapusin ang session',paid:'Natanggap ang bayad'},
@@ -49,7 +49,7 @@ fil:{hi:'Kumusta',bad:'Hindi tama ang link na ito. Makipag-ugnayan sa admin.',mi
  cancelledNote:'Kinansela ang trabahong ito. Hindi mo na kailangang pumunta.',
  moved:'Binago ng kliyente ang oras · dati {t}',sheetT:'Kumusta ang kliyente?',rateClient:'I-rate ang kliyente',noteL:'Mga tala tungkol sa kliyente',notePh:'Hal.: sensitibo ang balikat, gusto ng tahimik, may aso sa bahay',private:'(Ikaw lang ang makakakita ng mga talang ito, sa susunod na mag-book ang kliyenteng ito.)',save:'I-save',later:'Mamaya na',saved:'Na-save ang tala',yourNote:'Ang iyong tala',edit:'I-edit',prevNotes:'Ang iyong mga tala tungkol sa kanya',onlyYou:'ikaw lang ang nakakakita',tLeft:'Natitirang oras',tEnds:'Matatapos {t}',tOver:'Tapos na ang oras',tOverL:'Lampas sa oras',refresh:'I-refresh',updated:'Na-update {t}',err:'May mali. Subukang muli.'},
 en:{hi:'Hello',bad:'This link is not valid. Please contact the admin.',min:'min',
- tabs:{today:'Today',up:'Upcoming',done:'Completed'},
+ tabs:{today:'Today',up:'Upcoming',done:'Completed',earn:'Earnings'},kToday:'Today',kMonth:'This month',kAll:'All time',earnRule:'You earn {p}% of the full price of every completed session.',fullPrice:'Full price',earnEmpty:'Your earnings appear here after each session.',youEarned:'You earned {a} from this session',card:'Sabai card',
  todayEmpty:'No sessions today.',upEmpty:'No upcoming jobs yet. New ones will appear here.',doneEmpty:'No completed sessions yet.',doneToday:'Finished today',
  st:{assigned:'New job, please accept',accepted:'Accepted',on_way:'On the way',arrived:'Arrived',in_session:'In session',completed:'Completed',cancelled:'Cancelled'},
  act:{accept:'Accept job',decline:'Decline',on_way:'I am on my way',arrived:'I have arrived',start:'Start session',complete:'Finish session',paid:'Payment received'},
@@ -68,7 +68,7 @@ en:{hi:'Hello',bad:'This link is not valid. Please contact the admin.',min:'min'
  cancelledNote:'This job was cancelled. You do not need to go.',
  moved:'Client changed the time · was {t}',sheetT:'How was the client?',rateClient:'Rate the client',noteL:'Notes about the client',notePh:'e.g. sensitive shoulders, prefers silence, dog at home',private:'(Only you will see these notes, the next time this client books.)',save:'Save',later:'Later',saved:'Note saved',yourNote:'Your note',edit:'Edit',prevNotes:'Your notes about her',onlyYou:'only you see this',tLeft:'Time left',tEnds:'Ends {t}',tOver:'Time is up',tOverL:'Over time',refresh:'Refresh',updated:'Updated {t}',err:'Something went wrong. Try again.'},
 ar:{hi:'أهلًا',bad:'الرابط غير صحيح، تواصلي مع الإدارة.',min:'دقيقة',
- tabs:{today:'اليوم',up:'القادمة',done:'المكتملة'},
+ tabs:{today:'اليوم',up:'القادمة',done:'المكتملة',earn:'أرباحي'},kToday:'اليوم',kMonth:'هذا الشهر',kAll:'الإجمالي',earnRule:'نصيبك {p}% من السعر الكامل لكل جلسة مكتملة.',fullPrice:'السعر الكامل',earnEmpty:'تظهر أرباحك هنا بعد انتهاء كل جلسة.',youEarned:'ربحتِ من هذه الجلسة: {a}',card:'بطاقة ساباي',
  todayEmpty:'لا توجد جلسات اليوم.',upEmpty:'لا توجد جلسات قادمة، وستظهر الجديدة هنا.',doneEmpty:'لا توجد جلسات مكتملة بعد.',doneToday:'انتهت اليوم',
  st:{assigned:'جلسة جديدة، بانتظار قبولك',accepted:'مقبولة',on_way:'في الطريق',arrived:'وصلتِ',in_session:'الجلسة جارية',completed:'انتهت',cancelled:'ملغاة'},
  act:{accept:'قبول الجلسة',decline:'اعتذار',on_way:'أنا في الطريق',arrived:'وصلت',start:'بدء الجلسة',complete:'إنهاء الجلسة',paid:'استلمت المبلغ'},
@@ -224,8 +224,8 @@ function render(){
   document.title = (waiting.length ? '(' + waiting.length + ') ' : '') + 'Sabai Pro';
 
   h += '<div class="tabs pro-tabs" role="tablist">';
-  [['today', l.tabs.today, todayAct.length], ['up', l.tabs.up, up.filter(active).length], ['done', l.tabs.done, 0]].forEach(function(t){
-    var hot = t[0] !== 'done' && (t[0] === 'today' ? todayAct : up).some(function(b){ return b.status === 'assigned'; });
+  [['today', l.tabs.today, todayAct.length], ['up', l.tabs.up, up.filter(active).length], ['done', l.tabs.done, 0], ['earn', l.tabs.earn, 0]].forEach(function(t){
+    var hot = (t[0] === 'today' || t[0] === 'up') && (t[0] === 'today' ? todayAct : up).some(function(b){ return b.status === 'assigned'; });
     h += '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (TAB === t[0]) + '">' + t[1] + (t[2] ? '<span class="tab-n' + (hot ? ' hot' : '') + '">' + t[2] + '</span>' : '') + '</button>';
   });
   h += '</div>';
@@ -262,6 +262,23 @@ function render(){
     done.forEach(function(b){ var k = dayKey(b.starts_at); if (k !== lastK) { if (lastK) h += '</div>'; h += dayHead(k, b.starts_at) + '<div class="hist" style="margin-bottom:10px">'; lastK = k; } h += row(b, false); });
     if (lastK) h += '</div>';
   }
+  if (TAB === 'earn') {
+    var st = D.stats || {}, sar = '<small>' + l.sar + '</small>', todayEarn = 0;
+    var paid = all.filter(function(b){ return b.status === 'completed'; }).sort(function(a, b){ return new Date(b.completed_at || b.starts_at) - new Date(a.completed_at || a.starts_at); });
+    paid.forEach(function(b){ if (b.commission != null && dayKey(b.completed_at || b.starts_at) === tk) todayEarn += +b.commission; });
+    h += '<div class="kpis pro-kpis"><div class="kpi"><b>' + Math.round(todayEarn) + sar + '</b><span>' + l.kToday + '</span></div><div class="kpi"><b>' + Math.round(+st.comm_month || 0) + sar + '</b><span>' + l.kMonth + '</span></div><div class="kpi"><b>' + Math.round(+st.comm_all || 0) + sar + '</b><span>' + l.kAll + '</span></div></div>';
+    h += '<p class="note">' + l.earnRule.replace('{p}', +D.comm_pct) + '</p>';
+    if (!paid.length) h += '<p class="lead" style="margin-top:8px">' + l.earnEmpty + '</p>';
+    var lk = '';
+    paid.forEach(function(b){
+      var k = dayKey(b.completed_at || b.starts_at);
+      if (k !== lk) { if (lk) h += '</div>'; h += dayHead(k, b.completed_at || b.starts_at) + '<div class="hist" style="margin-bottom:10px">'; lk = k; }
+      var full = b.full_price != null ? b.full_price : b.price;
+      h += '<div class="hist-i"><div class="hist-r"><div><b>' + esc(svc(b)) + ' · ' + b.duration + ' ' + l.min + '</b><span>' + X.fmtTime(b.completed_at || b.starts_at, lg()) + ' · ' + esc(b.name) + '</span></div><span class="earn-amt">' + (b.commission != null ? '+' + money(b.commission) : '—') + '</span></div>';
+      h += '<div class="chipline" style="margin:8px 0 0"><span class="vchip">' + l.fullPrice + ': ' + (full != null ? money(full) : l.price) + '</span>' + (b.is_free ? '<span class="free-tag">' + l.card + '</span>' : '') + '</div></div>';
+    });
+    if (lk) h += '</div>';
+  }
   if (err) h += '<div class="warn" role="alert" style="margin-top:14px">' + esc(err) + '</div>';
   h += '<p class="note" style="margin-top:22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">' + (lastSync ? l.updated.replace('{t}', X.fmtTime(lastSync.toISOString(), lg())) : '') + '<button type="button" class="ghost" data-refresh="1" style="margin:0">' + l.refresh + '</button></p>';
   app.innerHTML = h;
@@ -282,6 +299,7 @@ function closeNote(){ var back = NOTE && NOTE.back; NOTE = null; document.getEle
 function drawNote(first){
   var el = document.getElementById('sheet'); if (!NOTE) { el.innerHTML = ''; return; }
   var l = L(), b = findB(NOTE.id) || {}, h = '<div class="sheet-bg" data-sheet-bg="1"><div class="sheet' + (first ? ' enter' : '') + '" role="dialog" aria-modal="true" aria-labelledby="shT">';
+  if (b.commission != null) h += '<p class="earn-line">' + l.youEarned.replace('{a}', money(b.commission)) + '</p>';
   h += '<h2 id="shT">' + l.sheetT + '</h2><p class="note" style="margin:0 0 14px">' + esc(b.name || '') + ' · ' + esc(svc(b)) + ' · ' + X.fmtDate(b.starts_at, lg()) + '</p>';
   h += '<p class="sub">' + l.rateClient + '</p><div class="stars" role="group" aria-label="' + l.rateClient + '" style="justify-content:flex-start;margin:0 0 16px">';
   for (var i = 1; i <= 5; i++) h += '<button type="button" class="star' + (i <= NOTE.stars ? ' on' : '') + '" data-nstar="' + i + '" aria-label="' + i + '/5" aria-pressed="' + (i === NOTE.stars) + '">' + STAR + '</button>';
