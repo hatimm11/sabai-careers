@@ -31,7 +31,7 @@
       if (desc) h += '<p style="margin: 0; font-size: 15.5px; color: #6E5D69">' + esc(desc) + '</p>';
       if (fr) h += '<span style="font-size: 14px; color: #546849"><span style="font-weight: 600">' + T.bestFor + '</span> ' + esc(fr) + '</span>';
       h += '<span style="margin-top: 6px; font-size: 14.5px; font-weight: 500; color: #3A2A36">' + T.from + from + T.sar + '</span>';
-      h += '<a class="lnk" href="/book?service=' + encodeURIComponent(r.id) + (LANG === 'en' ? '&amp;lang=en' : '') + '" style="align-self: flex-start; font-size: 15px; font-weight: 500; color: #3A2A36">' + T.book + '</a></article>';
+      h += '<a class="btn btn-primary svc-book" href="/book?service=' + encodeURIComponent(r.id) + (LANG === 'en' ? '&amp;lang=en' : '') + '" style="align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 50px; margin-top: auto; padding: 0 30px; background: #8C5A5B; color: #FFFFFF; font-size: 16px; font-weight: 500; text-decoration: none; border-radius: 2px">' + T.book + '</a></article>';
     });
     list.innerHTML = h;
     // the quick-booking bar offers the same services
