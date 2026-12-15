@@ -163,7 +163,8 @@ function viewBookings(){
     if (b.status === 'cancelled') h += '<div>سبب الإلغاء: <b>' + (REASONS[b.cancel_reason] || 'غير محدد') + '</b></div>';
     var fl = ''; if (b.q_pregnant) fl += '<span class="flag">حامل</span>'; if (b.q_injury) fl += '<span class="flag">إصابة أو ألم</span>'; if (b.q_allergy) fl += '<span class="flag">حساسية زيوت</span>';
     var pr = []; if (b.pref_type) pr.push(X.TYPES[b.pref_type].ar); if (b.pref_pressure != null) pr.push('ضغط ' + X.PRESSURE.ar[b.pref_pressure]); if (b.pref_scent && X.SCENTS[b.pref_scent]) pr.push(X.SCENTS[b.pref_scent].ar);
-    h += '<div>' + (fl || '<span class="muted">لا ملاحظات صحية</span>') + '</div><div>' + (pr.length ? 'التفضيلات: ' + esc(pr.join(' · ')) : '<span class="muted">لم تحدد تفضيلات</span>') + '</div>';
+    if (b.health_note) fl += ' ' + esc(b.health_note);
+    h += '<div>' + (!b.health_at ? '<span class="muted">الأسئلة الصحية: تسألها الأخصائية قبل البدء</span>' : fl || '<span class="muted">لا ملاحظات صحية</span>') + '</div><div>' + (pr.length ? 'التفضيلات: ' + esc(pr.join(' · ')) : '<span class="muted">لم تحدد تفضيلات</span>') + '</div>';
     var r = b.ratings && (Array.isArray(b.ratings) ? b.ratings[0] : b.ratings);
     if (r) h += '<div>تقييم العميلة للجلسة: <b>' + r.stars + '/5</b>' + (r.comment ? ' · ' + esc(r.comment) : '') + '</div>';
     var ns = (A.notes && A.notes[b.customer_phone]) || [];
