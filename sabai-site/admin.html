@@ -129,12 +129,19 @@ function render(){
   if (A.tab === 'settings') h += viewSettings();
   document.getElementById('app').innerHTML = h;
 }
+var REASONS = {changed_mind: 'غيّرت رأيها', elsewhere: 'وجدت مكانًا آخر', price: 'السعر مرتفع', customer: 'ألغتها العميلة', admin: 'ألغتها الإدارة'};
 function viewBookings(){
   var k = A.kpi, h = '<div class="kpis"><div class="kpi"><b>' + k.today + '</b><span>جلسات اليوم</span></div><div class="kpi"' + (k.unassigned ? ' style="border-color:#C0504D"' : '') + '><b>' + k.unassigned + '</b><span>بانتظار تعيين أخصائية</span></div><div class="kpi"><b>' + k.upcoming + '</b><span>حجوزات قادمة</span></div><div class="kpi"><b>' + k.rating + '</b><span>متوسط التقييم (' + k.ratings + ')</span></div></div>';
   h += '<div class="chips">';
   [['upcoming','القادمة'],['today','اليوم'],['completed','المكتملة'],['cancelled','الملغاة'],['all','الكل']].forEach(function(f){ h += '<button type="button" class="chip" data-filter="' + f[0] + '" aria-pressed="' + (A.filter === f[0]) + '">' + f[1] + '</button>'; });
   h += '</div>';
   if (!A.therapists.some(function(t){ return t.active; })) h += '<div class="warn">لا توجد أخصائيات بعد. أضيفي أخصائية من تبويب «الأخصائيات» لتعيين الحجوزات لها.</div>';
+  if (A.filter === 'cancelled' && A.bookings.length) {
+    var rc = {}; A.bookings.forEach(function(x){ var k = x.cancel_reason || 'other'; rc[k] = (rc[k] || 0) + 1; });
+    h += '<div class="card" style="padding-bottom:12px"><h2>أسباب الإلغاء (آخر ' + A.bookings.length + ')</h2><div class="chipline">';
+    Object.keys(rc).sort(function(x, y){ return rc[y] - rc[x]; }).forEach(function(k){ h += '<span class="vchip">' + (REASONS[k] || 'غير محدد') + ': ' + rc[k] + '</span>'; });
+    h += '</div></div>';
+  }
   if (!A.bookings.length) return h + '<p class="lead">لا توجد حجوزات هنا.</p>';
   A.bookings.forEach(function(b){
     var late = b.status === 'new' && (Date.now() - new Date(b.created_at).getTime()) > 15 * 6e4;
@@ -145,6 +152,8 @@ function viewBookings(){
     h += '<div><b>' + esc(b.customer_name) + '</b> · <a href="tel:+966' + esc(b.customer_phone) + '" dir="ltr">0' + esc(b.customer_phone) + '</a></div>';
     h += '<div>' + esc(X.cityName(b.city, 'ar')) + ' · ' + esc(b.district) + ' · ' + esc(b.address) + (b.lat ? ' · <a href="https://www.google.com/maps?q=' + b.lat + ',' + b.lng + '" target="_blank" rel="noopener">الخريطة</a>' : '') + '</div>';
     h += '<div>' + (b.notes ? 'ملاحظة: ' + esc(b.notes) : '<span class="muted">بدون ملاحظات</span>') + '</div>';
+    if (b.prev_starts_at) h += '<div><span class="flag" style="background:#FFF1D6;color:#7A5410">غيّرت العميلة الموعد</span> كان ' + X.fmtShort(b.prev_starts_at, 'ar') + (b.reschedule_count > 1 ? ' · ' + b.reschedule_count + ' مرات' : '') + '</div>';
+    if (b.status === 'cancelled') h += '<div>سبب الإلغاء: <b>' + (REASONS[b.cancel_reason] || 'غير محدد') + '</b></div>';
     var fl = ''; if (b.q_pregnant) fl += '<span class="flag">حامل</span>'; if (b.q_injury) fl += '<span class="flag">إصابة أو ألم</span>'; if (b.q_allergy) fl += '<span class="flag">حساسية زيوت</span>';
     var pr = []; if (b.pref_type) pr.push(X.TYPES[b.pref_type].ar); if (b.pref_pressure != null) pr.push('ضغط ' + X.PRESSURE.ar[b.pref_pressure]); if (b.pref_scent && X.SCENTS[b.pref_scent]) pr.push(X.SCENTS[b.pref_scent].ar);
     h += '<div>' + (fl || '<span class="muted">لا ملاحظات صحية</span>') + '</div><div>' + (pr.length ? 'التفضيلات: ' + esc(pr.join(' · ')) : '<span class="muted">لم تحدد تفضيلات</span>') + '</div>';

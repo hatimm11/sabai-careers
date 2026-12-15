@@ -63,7 +63,8 @@ ar:{title:'احجزي جلستك · ساباي',back:'رجوع',home:'الرئي
  pay:'الدفع عند وصول الأخصائية',payH:'اختاري الطريقة التي تناسبك',payOpts:[['cash','نقدًا'],['transfer','تحويل بنكي']],
  policy:'يصلك رابط متابعة لحجزك، ويمكنك الإلغاء منه مجانًا قبل تحرّك الأخصائية إليكِ.',
  next:'التالي',confirm:'تأكيد الحجز',sending:'جارٍ التأكيد…',
- err:{slot_taken:'هذا الموعد حُجز للتو، اختاري موعدًا آخر.',invalid_time:'هذا الموعد لم يعد متاحًا، اختاري موعدًا آخر.',outside_hours:'هذا الموعد خارج ساعات العمل.',invalid_phone:'رقم الجوال غير صحيح.',too_many:'لديكِ ثلاثة حجوزات قادمة بالفعل. تواصلي معنا لحجز المزيد.',invalid_address:'أكملي بيانات العنوان.',invalid_name:'اكتبي اسمك.',network:'تعذّر الاتصال، تأكدي من الإنترنت وحاولي مرة أخرى.',def:'حدث خطأ، حاولي مرة أخرى.'},
+ rTitle:'تغيير الموعد',rH1:'اختاري الموعد الجديد',rLead:'موعدك الحالي: {t}. الخدمة والعنوان كما هما.',rConfirm:'تأكيد الموعد الجديد',rNoT:'لا يمكن تغيير هذا الموعد',rNoL:'تحرّكت الأخصائية إليكِ أو انتهى الحجز. تواصلي معنا إن احتجتِ مساعدة.',rBack:'العودة لمتابعة الحجز',
+ err:{too_late:'لم يعد بالإمكان تغيير الموعد، تواصلي معنا.',too_many_changes:'غيّرتِ موعد هذا الحجز عدة مرات، تواصلي معنا لتغييره.',same_time:'هذا هو موعدك الحالي، اختاري موعدًا آخر.',slot_taken:'هذا الموعد حُجز للتو، اختاري موعدًا آخر.',invalid_time:'هذا الموعد لم يعد متاحًا، اختاري موعدًا آخر.',outside_hours:'هذا الموعد خارج ساعات العمل.',invalid_phone:'رقم الجوال غير صحيح.',too_many:'لديكِ ثلاثة حجوزات قادمة بالفعل. تواصلي معنا لحجز المزيد.',invalid_address:'أكملي بيانات العنوان.',invalid_name:'اكتبي اسمك.',network:'تعذّر الاتصال، تأكدي من الإنترنت وحاولي مرة أخرى.',def:'حدث خطأ، حاولي مرة أخرى.'},
  week:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],months:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],am:'ص',pm:'م'},
 en:{title:'Book your session · Sabai',back:'Back',home:'Home',langTo:'العربية',stepOf:function(a,b){return 'Step '+a+' of '+b},
  s1:'Choose your service',s1l:'Every session is available in 60, 90 or 120 minutes.',from:'From ',
@@ -77,18 +78,21 @@ en:{title:'Book your session · Sabai',back:'Back',home:'Home',langTo:'العر�
  pay:'Pay when your therapist arrives',payH:'Choose what suits you',payOpts:[['cash','Cash'],['transfer','Bank transfer']],
  policy:'You get a tracking link for your booking, and can cancel free from it before your therapist sets off.',
  next:'Continue',confirm:'Confirm booking',sending:'Confirming…',
- err:{slot_taken:'That time was just taken. Please pick another.',invalid_time:'That time is no longer available. Please pick another.',outside_hours:'That time is outside working hours.',invalid_phone:'The mobile number is not valid.',too_many:'You already have three upcoming bookings. Contact us to book more.',invalid_address:'Please complete your address.',invalid_name:'Please enter your name.',network:'Connection failed. Check your internet and try again.',def:'Something went wrong. Please try again.'},
+ rTitle:'Change time',rH1:'Pick your new time',rLead:'Current time: {t}. Service and address stay the same.',rConfirm:'Confirm new time',rNoT:'This booking can no longer be changed',rNoL:'Your therapist has set off or the booking has ended. Contact us if you need help.',rBack:'Back to your booking',
+ err:{too_late:'This booking can no longer be changed. Please contact us.',too_many_changes:'This booking has been moved several times. Please contact us to change it.',same_time:'That is your current time. Please pick another.',slot_taken:'That time was just taken. Please pick another.',invalid_time:'That time is no longer available. Please pick another.',outside_hours:'That time is outside working hours.',invalid_phone:'The mobile number is not valid.',too_many:'You already have three upcoming bookings. Contact us to book more.',invalid_address:'Please complete your address.',invalid_name:'Please enter your name.',network:'Connection failed. Check your internet and try again.',def:'Something went wrong. Please try again.'},
  week:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],am:'AM',pm:'PM'}
 };
 var L = T[LANG];
 document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr'; document.title = L.title;
 
+// change-time mode: /book?resched=<tracking token> reopens the date and time step for an existing booking
+var RES = (function(){ var r = Q.get('resched'); return r && /^[0-9a-f]{36}$/.test(r) ? {token: r, ref: '', old: null, ok: false, bad: false} : null; })();
 var KEY = 'sabai_book_v2';
 var S = {step:1, service:null, duration:null, date:null, time:null, city:'', district:'', address:'', notes:'', lat:null, lng:null, name:'', phone:'', q1:null, q2:null, q3:null, pay:'cash', rebook:null, me:null};
-try { var sv = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (sv) S = Object.assign(S, sv); } catch (e) {}
+try { var sv = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (sv && !RES) S = Object.assign(S, sv); } catch (e) {}
 var BUSY = {}, sending = false, errMsg = '';
 
-function save(){ try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save(){ if (RES) return; try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 var esc = X.esc;
 function pad(n){ return (n < 10 ? '0' : '') + n; }
 function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -113,7 +117,7 @@ function localSlots(dateStr){
 function busyKey(d){ return d + '|' + S.duration; }
 function loadBusy(d){
   var k = busyKey(d); if (BUSY[k]) return Promise.resolve(BUSY[k]);
-  return X.rpc('public_slots', {p_date: d, p_duration: S.duration}).then(function(r){ BUSY[k] = r || []; return BUSY[k]; }).catch(function(){ BUSY[k] = []; return []; });
+  return (RES ? X.rpc('resched_slots', {p_token: RES.token, p_date: d}) : X.rpc('public_slots', {p_date: d, p_duration: S.duration})).then(function(r){ BUSY[k] = r || []; return BUSY[k]; }).catch(function(){ BUSY[k] = []; return []; });
 }
 function slotsFor(d){ var b = BUSY[busyKey(d)] || []; return localSlots(d).map(function(x){ return {t: x.t, ok: x.ok && b.indexOf(x.t) < 0}; }); }
 function findEarliest(i){
@@ -209,11 +213,15 @@ function reverseGeo(lat, lng){
 
 function render(){
   var app = document.getElementById('app'), h = '', total = 5;
-  document.getElementById('prog').style.width = (S.step / total * 100) + '%';
-  document.getElementById('backLabel').textContent = S.step === 1 ? L.home : L.back;
-  var la = document.getElementById('lang'); la.textContent = L.langTo; la.href = location.pathname + (LANG === 'ar' ? '?lang=en' : '');
+  document.getElementById('prog').style.width = RES ? '60%' : (S.step / total * 100) + '%';
+  document.getElementById('backLabel').textContent = S.step === 1 && !RES ? L.home : L.back;
+  var la = document.getElementById('lang'); la.textContent = L.langTo; la.href = RES ? '/book?resched=' + RES.token + (LANG === 'ar' ? '&lang=en' : '') : location.pathname + (LANG === 'ar' ? '?lang=en' : '');
   document.getElementById('home').href = LANG === 'en' ? '/en' : '/';
-  h += '<p class="step-no">' + L.stepOf(S.step, total) + '</p>';
+  h += '<p class="step-no">' + (RES ? L.rTitle + (RES.ref ? ' · <span dir="ltr">' + esc(RES.ref) + '</span>' : '') : L.stepOf(S.step, total)) + '</p>';
+  if (RES && !RES.ok) {
+    h += RES.ref || RES.bad ? '<h1>' + L.rNoT + '</h1><p class="lead">' + L.rNoL + '</p><a class="btn full" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="/t?k=' + RES.token + (LANG === 'en' ? '&lang=en' : '') + '">' + L.rBack + '</a>' : '<p class="note">' + L.loading + '</p>';
+    app.innerHTML = h; document.getElementById('next').disabled = true; document.getElementById('sum').innerHTML = ''; return;
+  }
   if (S.step === 1) {
     h += '<h1>' + L.s1 + '</h1><p class="lead">' + L.s1l + '</p><div class="list">';
     SVC.forEach(function(x){ h += '<button type="button" class="opt" data-svc="' + x.id + '" ' + pr(x.id, S.service) + '><span class="row"><span class="t">' + svcName(x.id) + '</span><span class="p">' + L.from + fromPrice(x.id) + '</span></span><span class="d">' + x.d[LANG] + '</span></button>'; });
@@ -227,7 +235,8 @@ function render(){
     h += '</div>';
   }
   if (S.step === 3) {
-    h += '<h1>' + L.s3 + '</h1><p class="lead">' + L.s3l + '</p><button type="button" class="ghost" id="earliest">' + L.earliest + '</button><div class="days" role="group">';
+    if (RES && errMsg) h += '<div class="warn" role="alert">' + esc(errMsg) + '</div>';
+    h += '<h1>' + (RES ? L.rH1 : L.s3) + '</h1><p class="lead">' + (RES ? L.rLead.replace('{t}', X.fmtDate(RES.old, LANG) + ' · ' + X.fmtTime(RES.old, LANG)) : L.s3l) + '</p><button type="button" class="ghost" id="earliest">' + L.earliest + '</button><div class="days" role="group">';
     var t = new Date();
     for (var i = 0; i < DAYS_AHEAD; i++) {
       var d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i), ds = ymd(d), any = localSlots(ds).some(function(x){return x.ok});
@@ -279,7 +288,7 @@ function render(){
   }
   app.innerHTML = h;
   var next = document.getElementById('next'), sum = document.getElementById('sum');
-  next.textContent = sending ? L.sending : (S.step === 5 ? L.confirm : L.next);
+  next.textContent = sending ? L.sending : RES ? L.rConfirm : (S.step === 5 ? L.confirm : L.next);
   next.disabled = sending || !valid(S.step);
   var a = S.service ? svcName(S.service) : '', b = [];
   if (S.duration) b.push(S.duration + ' ' + L.min);
@@ -334,6 +343,17 @@ document.getElementById('app').addEventListener('change', function(e){
 });
 document.getElementById('next').addEventListener('click', function(){
   if (sending || !valid(S.step)) return;
+  if (RES) {
+    sending = true; errMsg = ''; rerender();
+    X.rpc('reschedule_booking', {p_token: RES.token, p_starts_at: startsAt(S.date, S.time)})
+    .then(function(){ location.href = '/t?k=' + RES.token + '&moved=1' + (LANG === 'en' ? '&lang=en' : ''); })
+    .catch(function(err){
+      sending = false; errMsg = L.err[err.code] || L.err.def;
+      if (err.code === 'too_late') { RES.ok = false; }
+      delete BUSY[busyKey(S.date)]; S.time = null; render(); loadBusy(S.date).then(rerender); window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+    return;
+  }
   if (S.step < 5) return go(S.step + 1);
   sending = true; errMsg = ''; rerender();
   X.rpc('create_booking', {p: {service_id: S.service, duration: S.duration, starts_at: startsAt(S.date, S.time), name: S.name.trim(), phone: S.phone,
@@ -351,6 +371,7 @@ document.getElementById('next').addEventListener('click', function(){
   });
 });
 document.getElementById('back').addEventListener('click', function(){
+  if (RES) { location.href = '/t?k=' + RES.token + (LANG === 'en' ? '&lang=en' : ''); return; }
   if (S.step === 1) { location.href = LANG === 'en' ? '/en' : '/'; return; }
   go(S.step - 1);
 });
@@ -365,6 +386,16 @@ X.get('services?select=id,price_60,price_90,price_120,active&order=sort').then(f
 
 // pre-fill: from the landing page, a rebook link, or the last booking on this device
 (function(){
+  if (RES) {
+    render();
+    X.rpc('track_booking', {p_token: RES.token}).then(function(o){
+      if (!o) { RES.bad = true; return render(); }
+      RES.ref = o.ref; RES.old = o.starts_at; RES.ok = ['new','assigned','accepted'].indexOf(o.status) > -1;
+      S = Object.assign({}, S, {service: o.service_id, duration: o.duration, date: null, time: null, step: 3});
+      render();
+    }).catch(function(){ RES.bad = true; render(); });
+    return;
+  }
   var last = null; try { last = JSON.parse(localStorage.getItem('sabai_last') || 'null'); } catch (e) {}
   if (last && !S.name && !S.phone) { ['name','phone','city','district','address','notes'].forEach(function(k){ if (last[k]) S[k] = last[k]; }); }
   var s = Q.get('service'), d = parseInt(Q.get('duration'), 10), c = Q.get('city'), day = Q.get('day'), rb = Q.get('rebook');

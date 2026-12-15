@@ -46,7 +46,7 @@ ar:{title:'صفحتي · ساباي',home:'الرئيسية',langTo:'English',lo
  cardT:'بطاقة ساباي',count:'{s} من {e}',gift:'مجانية',cardL:'بعد كل {e} جلسات، تكون جلستك التالية مجانية. يُضاف الختم بعد انتهاء الجلسة.',ready:'جلستك القادمة مجانية',readyL:'تُطبَّق تلقائيًا عند حجزك القادم (حتى {m} دقيقة).',
  book:'احجزي جلسة جديدة',bookFree:'احجزي جلستك المجانية',
  upcoming:'حجوزاتك القادمة',history:'تاريخ جلساتك',noHistory:'تظهر جلساتك هنا بعد انتهائها.',
- track:'تابعي الحجز',rate:'قيّمي الجلسة',again:'احجزيها مرة أخرى',with:'مع {n}',min:'دقيقة',free:'مجانية',done:'جلسة مكتملة',dones:'جلسات مكتملة',auto:'تتحدّث الصفحة تلقائيًا',
+ track:'تابعي الحجز',change:'تغيير الموعد',rate:'قيّمي الجلسة',again:'احجزيها مرة أخرى',with:'مع {n}',min:'دقيقة',free:'مجانية',done:'جلسة مكتملة',dones:'جلسات مكتملة',auto:'تتحدّث الصفحة تلقائيًا',
  st:{new:'بانتظار التأكيد',assigned:'بانتظار التأكيد',accepted:'مؤكد',on_way:'في الطريق إليكِ',arrived:'وصلت الأخصائية',in_session:'الجلسة جارية',completed:'مكتملة',cancelled:'ملغاة'}},
 en:{title:'My page · Sabai',home:'Home',langTo:'العربية',loading:'Loading your page…',notFound:'We could not find this page. Please check the link.',err:'Could not load. Please try again.',
  hi:'Hello {n}',hiAnon:'Welcome',lead:'Your bookings, stamps and session history in one place.',
@@ -55,7 +55,7 @@ en:{title:'My page · Sabai',home:'Home',langTo:'العربية',loading:'Loadin
  cardT:'Sabai card',count:'{s} of {e}',gift:'Free',cardL:'After every {e} sessions, your next one is free. A stamp is added once a session ends.',ready:'Your next session is free',readyL:'Applied automatically to your next booking (up to {m} minutes).',
  book:'Book a new session',bookFree:'Book your free session',
  upcoming:'Upcoming bookings',history:'Your sessions',noHistory:'Your sessions appear here once they are finished.',
- track:'Track booking',rate:'Rate this session',again:'Book it again',with:'with {n}',min:'min',free:'Free',done:'session completed',dones:'sessions completed',auto:'This page updates automatically',
+ track:'Track booking',change:'Change time',rate:'Rate this session',again:'Book it again',with:'with {n}',min:'min',free:'Free',done:'session completed',dones:'sessions completed',auto:'This page updates automatically',
  st:{new:'Awaiting confirmation',assigned:'Awaiting confirmation',accepted:'Confirmed',on_way:'On her way',arrived:'Therapist arrived',in_session:'In session',completed:'Completed',cancelled:'Cancelled'}}
 };
 var L = T[LANG], esc = X.esc, D = null, UI = {copied: false, hint: false, anim: -1}, DEFER = null, timer = null;
@@ -117,7 +117,7 @@ function render(){
     h += '<h2 class="sec-t">' + L.upcoming + '</h2><div class="hist">';
     up.forEach(function(b){
       h += '<div class="hist-i"><div class="hist-r"><div><b>' + esc(svc(b)) + ' · ' + b.duration + ' ' + L.min + '</b><span>' + when(b) + (b.therapist ? ' · ' + L.with.replace('{n}', esc(b.therapist)) : '') + '</span></div><span class="badge b-' + b.status + '">' + L.st[b.status] + '</span></div>';
-      h += '<div class="hist-a">' + (b.is_free ? '<span class="free-tag">' + L.free + '</span>' : '') + '<a href="/t?k=' + encodeURIComponent(b.token) + (LANG === 'en' ? '&lang=en' : '') + '">' + L.track + '</a></div></div>';
+      h += '<div class="hist-a">' + (b.is_free ? '<span class="free-tag">' + L.free + '</span>' : '') + '<a href="/t?k=' + encodeURIComponent(b.token) + (LANG === 'en' ? '&lang=en' : '') + '">' + L.track + '</a>' + (['new','assigned','accepted'].indexOf(b.status) > -1 ? '<a href="/book?resched=' + encodeURIComponent(b.token) + (LANG === 'en' ? '&lang=en' : '') + '">' + L.change + '</a>' : '') + '</div></div>';
     });
     h += '</div>';
   }
