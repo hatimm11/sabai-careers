@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=7">
+<link rel="stylesheet" href="/assets/app.css?v=8">
 </head>
 <body>
 <header class="top">
@@ -23,6 +23,7 @@
 </div>
 </header>
 <main id="app" aria-live="polite"></main>
+<div id="sheet"></div>
 <script src="/assets/sabai.js?v=4"></script>
 <script>
 var X = window.Sabai, Q = new URLSearchParams(location.search), TOKEN = Q.get('k') || '';
@@ -46,7 +47,7 @@ fil:{hi:'Kumusta',bad:'Hindi tama ang link na ito. Makipag-ugnayan sa admin.',mi
  preg:'Buntis',injury:'May pinsala o sakit',allergy:'Allergy sa langis/amoy',prefs:'Kagustuhan ng kliyente',pressure:'Diin',
  pay:'Bayad pagdating',paid:'Bayad na',price:'[PRESYO]',sar:'SAR',free:'Libreng session (Sabai card)',noCharge:'Walang sisingilin',diff:'diperensya lang',
  cancelledNote:'Kinansela ang trabahong ito. Hindi mo na kailangang pumunta.',
- tLeft:'Natitirang oras',tEnds:'Matatapos {t}',tOver:'Tapos na ang oras',tOverL:'Lampas sa oras',refresh:'I-refresh',updated:'Na-update {t}',err:'May mali. Subukang muli.'},
+ sheetT:'Kumusta ang kliyente?',rateClient:'I-rate ang kliyente',noteL:'Mga tala tungkol sa kliyente',notePh:'Hal.: sensitibo ang balikat, gusto ng tahimik, may aso sa bahay',private:'(Ikaw lang ang makakakita ng mga talang ito, sa susunod na mag-book ang kliyenteng ito.)',save:'I-save',later:'Mamaya na',saved:'Na-save ang tala',yourNote:'Ang iyong tala',edit:'I-edit',prevNotes:'Ang iyong mga tala tungkol sa kanya',onlyYou:'ikaw lang ang nakakakita',tLeft:'Natitirang oras',tEnds:'Matatapos {t}',tOver:'Tapos na ang oras',tOverL:'Lampas sa oras',refresh:'I-refresh',updated:'Na-update {t}',err:'May mali. Subukang muli.'},
 en:{hi:'Hello',bad:'This link is not valid. Please contact the admin.',min:'min',
  tabs:{today:'Today',up:'Upcoming',done:'Completed'},
  todayEmpty:'No sessions today.',upEmpty:'No upcoming jobs yet. New ones will appear here.',doneEmpty:'No completed sessions yet.',doneToday:'Finished today',
@@ -65,7 +66,7 @@ en:{hi:'Hello',bad:'This link is not valid. Please contact the admin.',min:'min'
  preg:'Pregnant',injury:'Injury or pain',allergy:'Oil/scent allergy',prefs:'Customer preferences',pressure:'Pressure',
  pay:'Pay on arrival',paid:'Paid',price:'[PRICE]',sar:'SAR',free:'Free session (Sabai card)',noCharge:'Nothing to collect',diff:'extra time only',
  cancelledNote:'This job was cancelled. You do not need to go.',
- tLeft:'Time left',tEnds:'Ends {t}',tOver:'Time is up',tOverL:'Over time',refresh:'Refresh',updated:'Updated {t}',err:'Something went wrong. Try again.'},
+ sheetT:'How was the client?',rateClient:'Rate the client',noteL:'Notes about the client',notePh:'e.g. sensitive shoulders, prefers silence, dog at home',private:'(Only you will see these notes, the next time this client books.)',save:'Save',later:'Later',saved:'Note saved',yourNote:'Your note',edit:'Edit',prevNotes:'Your notes about her',onlyYou:'only you see this',tLeft:'Time left',tEnds:'Ends {t}',tOver:'Time is up',tOverL:'Over time',refresh:'Refresh',updated:'Updated {t}',err:'Something went wrong. Try again.'},
 ar:{hi:'أهلًا',bad:'الرابط غير صحيح، تواصلي مع الإدارة.',min:'دقيقة',
  tabs:{today:'اليوم',up:'القادمة',done:'المكتملة'},
  todayEmpty:'لا توجد جلسات اليوم.',upEmpty:'لا توجد جلسات قادمة، وستظهر الجديدة هنا.',doneEmpty:'لا توجد جلسات مكتملة بعد.',doneToday:'انتهت اليوم',
@@ -84,7 +85,7 @@ ar:{hi:'أهلًا',bad:'الرابط غير صحيح، تواصلي مع الإ
  preg:'حامل',injury:'إصابة أو ألم',allergy:'حساسية زيوت/روائح',prefs:'تفضيلات العميلة',pressure:'الضغط',
  pay:'الدفع عند الوصول',paid:'تم الدفع',price:'[السعر]',sar:'ر.س',free:'جلسة مجانية (بطاقة ساباي)',noCharge:'لا يوجد مبلغ للتحصيل',diff:'فرق المدة فقط',
  cancelledNote:'أُلغيت هذه الجلسة، لا داعي للذهاب.',
- tLeft:'الوقت المتبقي',tEnds:'تنتهي {t}',tOver:'انتهى الوقت',tOverL:'وقت إضافي',refresh:'تحديث',updated:'آخر تحديث {t}',err:'حدث خطأ، حاولي مرة أخرى.'}
+ sheetT:'كيف كانت العميلة؟',rateClient:'قيّمي العميلة',noteL:'ملاحظات عن العميلة',notePh:'مثال: كتفها حساس، تفضّل الهدوء، يوجد قطة في المنزل',private:'(هذه الملاحظات تظهر لكِ فقط في المرة القادمة التي تحجز فيها العميلة)',save:'حفظ',later:'لاحقًا',saved:'حُفظت الملاحظة',yourNote:'ملاحظتك',edit:'تعديل',prevNotes:'ملاحظاتك السابقة عنها',onlyYou:'تظهر لكِ فقط',tLeft:'الوقت المتبقي',tEnds:'تنتهي {t}',tOver:'انتهى الوقت',tOverL:'وقت إضافي',refresh:'تحديث',updated:'آخر تحديث {t}',err:'حدث خطأ، حاولي مرة أخرى.'}
 };
 var D = null, TAB = 'today', busy = false, err = '', ask = null, timer = null, lastSync = null, prevAssigned = null;
 var esc = X.esc;
@@ -163,6 +164,11 @@ function job(b, o){
   if (b.q_allergy) tags += '<span class="flag">' + l.allergy + '</span>';
   h += '<div class="chipline">' + tags + '</div>';
   if (b.last_fb && l.lastFb[b.last_fb]) h += '<p class="fbnote">' + l.lastFb[b.last_fb] + '</p>';
+  if (b.prev_notes && b.prev_notes.length) {
+    h += '<div class="pnotes"><p class="pnotes-h">' + l.prevNotes + ' <span>(' + l.onlyYou + ')</span></p>';
+    b.prev_notes.forEach(function(n){ h += '<p class="pnote">' + (n.stars ? '<b>&#9733; ' + n.stars + '</b> · ' : '') + '<span class="muted">' + X.fmtDate(n.at, lang) + '</span>' + (n.note ? '<br><span dir="auto">' + esc(n.note) + '</span>' : '') + '</p>'; });
+    h += '</div>';
+  }
   if (b.pref_type || b.pref_pressure != null || b.pref_scent) {
     var pr = []; if (b.pref_type) pr.push(X.TYPES[b.pref_type][lang]); if (b.pref_pressure != null) pr.push(l.pressure + ': ' + X.PRESSURE[lang][b.pref_pressure]); if (b.pref_scent && X.SCENTS[b.pref_scent]) pr.push(X.SCENTS[b.pref_scent][lang]);
     h += '<p style="margin:0 0 8px;font-size:14.5px"><b>' + l.prefs + ':</b> ' + esc(pr.join(' · ')) + '</p>';
@@ -189,6 +195,11 @@ function row(b, withDate){
   if (b.fb && l.fb[b.fb]) tags += '<span class="vchip">' + l.fb[b.fb] + '</span>';
   if (b.status === 'completed') tags += free0(b) ? '<span class="free-tag">' + l.free + '</span>' : '<span class="vchip">' + (b.paid ? l.paid : l.pay) + (b.price != null ? ' · ' + money(b.price) : '') + '</span>';
   if (tags) h += '<div class="chipline" style="margin:8px 0 0">' + tags + '</div>';
+  if (b.status === 'completed') {
+    var n = b.my_note;
+    if (n && (n.stars || n.note)) h += '<div class="pnotes" style="margin:10px 0 0"><p class="pnotes-h">' + l.yourNote + ' <span>(' + l.onlyYou + ')</span></p><p class="pnote">' + (n.stars ? '<b>&#9733; ' + n.stars + '</b>' : '') + (n.stars && n.note ? ' · ' : '') + (n.note ? '<span dir="auto">' + esc(n.note) + '</span>' : '') + '</p><button type="button" class="ghost" data-note="' + b.id + '" style="margin:4px 0 0;min-height:36px">' + l.edit + '</button></div>';
+    else h += '<button type="button" class="lnkbtn" data-note="' + b.id + '" style="margin-top:10px">' + l.rateClient + '</button>';
+  }
   // a finished session that was never marked paid can still be fixed today
   if (b.status === 'completed' && !b.paid && !free0(b) && dayKey(b.starts_at) === dayKey(new Date())) h += '<div class="act" style="margin-top:10px"><button type="button" class="btn light" data-act="paid" data-id="' + b.id + '"' + (busy ? ' disabled' : '') + '>' + (b.price != null ? l.paidAmt.replace('{a}', money(b.price)) : l.act.paid) + '</button></div>';
   return h + '</div>';
@@ -256,6 +267,50 @@ function render(){
   tick();
 }
 
+/* private client note: a sheet over the page, kept outside #app so the 30-second refresh leaves it alone */
+var NOTE = null;
+var STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>';
+function findB(id){ return D && D.bookings.filter(function(b){ return b.id === id; })[0]; }
+function openNote(id){
+  var b = findB(id); if (!b) return;
+  NOTE = {id: id, stars: (b.my_note && b.my_note.stars) || 0, text: (b.my_note && b.my_note.note) || '', busy: false, err: '', back: document.activeElement};
+  drawNote(true); document.body.style.overflow = 'hidden';
+  var f = document.querySelector('#sheet .star'); if (f) f.focus();
+}
+function closeNote(){ var back = NOTE && NOTE.back; NOTE = null; document.getElementById('sheet').innerHTML = ''; document.body.style.overflow = ''; if (back && back.focus && document.body.contains(back)) back.focus(); }
+function drawNote(first){
+  var el = document.getElementById('sheet'); if (!NOTE) { el.innerHTML = ''; return; }
+  var l = L(), b = findB(NOTE.id) || {}, h = '<div class="sheet-bg" data-sheet-bg="1"><div class="sheet' + (first ? ' enter' : '') + '" role="dialog" aria-modal="true" aria-labelledby="shT">';
+  h += '<h2 id="shT">' + l.sheetT + '</h2><p class="note" style="margin:0 0 14px">' + esc(b.name || '') + ' · ' + esc(svc(b)) + ' · ' + X.fmtDate(b.starts_at, lg()) + '</p>';
+  h += '<p class="sub">' + l.rateClient + '</p><div class="stars" role="group" aria-label="' + l.rateClient + '" style="justify-content:flex-start;margin:0 0 16px">';
+  for (var i = 1; i <= 5; i++) h += '<button type="button" class="star' + (i <= NOTE.stars ? ' on' : '') + '" data-nstar="' + i + '" aria-label="' + i + '/5" aria-pressed="' + (i === NOTE.stars) + '">' + STAR + '</button>';
+  h += '</div><div class="field" style="margin-bottom:6px"><label for="nt">' + l.noteL + '</label><textarea class="in" id="nt" rows="4" maxlength="1000" dir="auto" placeholder="' + esc(l.notePh) + '">' + esc(NOTE.text) + '</textarea></div>';
+  h += '<p class="private">' + l.private + '</p>';
+  if (NOTE.err) h += '<div class="warn" role="alert" style="margin:0 0 12px">' + esc(NOTE.err) + '</div>';
+  h += '<div class="row-btns"><button type="button" class="btn sm" data-save-note="1"' + (NOTE.busy ? ' disabled' : '') + '>' + l.save + '</button><button type="button" class="btn sm light" data-close-sheet="1">' + l.later + '</button></div></div></div>';
+  el.innerHTML = h;
+}
+function toast(msg){ var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 2200); }
+document.getElementById('sheet').addEventListener('input', function(e){ if (e.target.id === 'nt' && NOTE) NOTE.text = e.target.value; });
+document.getElementById('sheet').addEventListener('click', function(e){
+  if (!NOTE) return;
+  if (e.target.dataset && e.target.dataset.sheetBg) return closeNote();
+  var b = e.target.closest('button'); if (!b || b.disabled) return;
+  e.stopPropagation();
+  if (b.dataset.closeSheet) return closeNote();
+  if (b.dataset.nstar) {
+    NOTE.stars = +b.dataset.nstar === NOTE.stars ? 0 : +b.dataset.nstar;
+    document.querySelectorAll('#sheet [data-nstar]').forEach(function(x){ var v = +x.dataset.nstar; x.classList.toggle('on', v <= NOTE.stars); x.setAttribute('aria-pressed', String(v === NOTE.stars)); });
+    return;
+  }
+  if (b.dataset.saveNote) {
+    NOTE.busy = true; NOTE.err = ''; drawNote();
+    X.rpc('pro_note', {p_token: TOKEN, p_booking: NOTE.id, p_stars: NOTE.stars || null, p_note: NOTE.text}).then(function(r){ arrived(r); closeNote(); toast(L().saved); })
+      .catch(function(){ if (NOTE) { NOTE.busy = false; NOTE.err = L().err; drawNote(); } });
+  }
+});
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && NOTE) closeNote(); });
+
 function arrived(r){
   D = r; lastSync = new Date();
   if (D && !LANG) { LANG = D.lang; setDir(); }
@@ -277,12 +332,14 @@ document.addEventListener('click', function(e){
   if (b.dataset.lang) return setLang(b.dataset.lang);
   if (b.dataset.tab) { TAB = b.dataset.tab; ask = null; render(); window.scrollTo(0, 0); return; }
   if (b.dataset.refresh) { load(); return; }
+  if (b.dataset.note) { openNote(b.dataset.note); return; }
   if (b.dataset.cancelAsk) { ask = null; return render(); }
   if (b.dataset.act) {
     var a = b.dataset.act;
     if ((a === 'decline' || a === 'complete') && !b.dataset.sure) { ask = {id: b.dataset.id, a: a}; return render(); }
     busy = true; err = ''; ask = null; render();
-    X.rpc('pro_action', {p_token: TOKEN, p_booking: b.dataset.id, p_action: a}).then(function(r){ busy = false; arrived(r); }).catch(function(){ busy = false; err = L().err; load(); });
+    var bid = b.dataset.id;
+    X.rpc('pro_action', {p_token: TOKEN, p_booking: bid, p_action: a}).then(function(r){ busy = false; arrived(r); if (a === 'complete') openNote(bid); }).catch(function(){ busy = false; err = L().err; load(); });
   }
 });
 document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible' && D) load(); });

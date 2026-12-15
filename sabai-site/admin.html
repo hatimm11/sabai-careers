@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=7">
+<link rel="stylesheet" href="/assets/app.css?v=8">
 </head>
 <body>
 <header class="top">
@@ -82,7 +82,15 @@ function loadBookings(){
   else if (A.filter === 'completed') q = q.eq('status', 'completed').order('starts_at', {ascending: false}).limit(100);
   else if (A.filter === 'cancelled') q = q.eq('status', 'cancelled').order('starts_at', {ascending: false}).limit(100);
   else q = q.order('created_at', {ascending: false}).limit(200);
-  return q.then(function(r){ A.bookings = r.data || []; });
+  return q.then(function(r){
+    A.bookings = r.data || []; A.notes = {};
+    var phones = A.bookings.map(function(b){ return b.customer_phone; }).filter(function(v, i, a){ return a.indexOf(v) === i; });
+    if (!phones.length) return;
+    // therapists' private notes, linked to the client by mobile number so they follow her to every booking
+    return sb.from('client_notes').select('booking_id, phone, stars, note, updated_at, therapists(name), bookings(ref, starts_at)').in('phone', phones).order('updated_at', {ascending: false}).then(function(n){
+      (n.data || []).forEach(function(x){ if (!x.stars && !x.note) return; (A.notes[x.phone] = A.notes[x.phone] || []).push(x); });
+    });
+  });
 }
 function loadKpi(){
   var b = rdayBounds(0);
@@ -141,7 +149,17 @@ function viewBookings(){
     var pr = []; if (b.pref_type) pr.push(X.TYPES[b.pref_type].ar); if (b.pref_pressure != null) pr.push('ضغط ' + X.PRESSURE.ar[b.pref_pressure]); if (b.pref_scent && X.SCENTS[b.pref_scent]) pr.push(X.SCENTS[b.pref_scent].ar);
     h += '<div>' + (fl || '<span class="muted">لا ملاحظات صحية</span>') + '</div><div>' + (pr.length ? 'التفضيلات: ' + esc(pr.join(' · ')) : '<span class="muted">لم تحدد تفضيلات</span>') + '</div>';
     var r = b.ratings && (Array.isArray(b.ratings) ? b.ratings[0] : b.ratings);
-    if (r) h += '<div>التقييم: <b>' + r.stars + '/5</b>' + (r.comment ? ' · ' + esc(r.comment) : '') + '</div>';
+    if (r) h += '<div>تقييم العميلة للجلسة: <b>' + r.stars + '/5</b>' + (r.comment ? ' · ' + esc(r.comment) : '') + '</div>';
+    var ns = (A.notes && A.notes[b.customer_phone]) || [];
+    if (ns.length) {
+      var rated = ns.filter(function(x){ return x.stars; }), avg = rated.length ? (rated.reduce(function(a, x){ return a + x.stars; }, 0) / rated.length).toFixed(1) : null;
+      h += '<div class="pnotes" style="margin:6px 0 0"><p class="pnotes-h">ملاحظات الأخصائيات عن العميلة <span>(لا تراها العميلة)</span>' + (avg ? ' · &#9733; ' + avg : '') + '</p>';
+      ns.slice(0, 5).forEach(function(x){
+        var own = x.booking_id === b.id, bk = x.bookings || {};
+        h += '<p class="pnote">' + (x.stars ? '<b>&#9733; ' + x.stars + '</b> · ' : '') + esc(x.therapists ? x.therapists.name : '') + ' · <span class="muted">' + (own ? 'هذا الحجز' : (bk.starts_at ? X.fmtDate(bk.starts_at, 'ar') : '') + (bk.ref ? ' · <span dir="ltr">' + esc(bk.ref) + '</span>' : '')) + '</span>' + (x.note ? '<br><span dir="auto">' + esc(x.note) + '</span>' : '') + '</p>';
+      });
+      h += '</div>';
+    }
     h += '</div><div class="bk-a">';
     if (b.status !== 'completed' && b.status !== 'cancelled') {
       h += '<label class="muted" style="font-size:13px" for="th-' + b.id + '">الأخصائية</label><select class="in" id="th-' + b.id + '" data-assign="' + b.id + '"><option value="">بدون تعيين</option>';
