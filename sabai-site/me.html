@@ -46,7 +46,7 @@ ar:{title:'صفحتي · ساباي',home:'الرئيسية',langTo:'English',lo
  cardT:'بطاقة ساباي',count:'{s} من {e}',gift:'مجانية',cardL:'بعد كل {e} جلسات، تكون جلستك التالية مجانية. يُضاف الختم بعد انتهاء الجلسة.',ready:'جلستك القادمة مجانية',readyL:'تُطبَّق تلقائيًا عند حجزك القادم (حتى {m} دقيقة).',
  book:'احجزي جلسة جديدة',bookFree:'احجزي جلستك المجانية',
  upcoming:'حجوزاتك القادمة',history:'تاريخ جلساتك',noHistory:'تظهر جلساتك هنا بعد انتهائها.',
- track:'تابعي الحجز',rate:'قيّمي الجلسة',again:'احجزيها مرة أخرى',with:'مع {n}',min:'دقيقة',free:'مجانية',done:'جلسة مكتملة',dones:'جلسات مكتملة',
+ track:'تابعي الحجز',rate:'قيّمي الجلسة',again:'احجزيها مرة أخرى',with:'مع {n}',min:'دقيقة',free:'مجانية',done:'جلسة مكتملة',dones:'جلسات مكتملة',auto:'تتحدّث الصفحة تلقائيًا',
  st:{new:'بانتظار التأكيد',assigned:'بانتظار التأكيد',accepted:'مؤكد',on_way:'في الطريق إليكِ',arrived:'وصلت الأخصائية',in_session:'الجلسة جارية',completed:'مكتملة',cancelled:'ملغاة'}},
 en:{title:'My page · Sabai',home:'Home',langTo:'العربية',loading:'Loading your page…',notFound:'We could not find this page. Please check the link.',err:'Could not load. Please try again.',
  hi:'Hello {n}',hiAnon:'Welcome',lead:'Your bookings, stamps and session history in one place.',
@@ -55,10 +55,10 @@ en:{title:'My page · Sabai',home:'Home',langTo:'العربية',loading:'Loadin
  cardT:'Sabai card',count:'{s} of {e}',gift:'Free',cardL:'After every {e} sessions, your next one is free. A stamp is added once a session ends.',ready:'Your next session is free',readyL:'Applied automatically to your next booking (up to {m} minutes).',
  book:'Book a new session',bookFree:'Book your free session',
  upcoming:'Upcoming bookings',history:'Your sessions',noHistory:'Your sessions appear here once they are finished.',
- track:'Track booking',rate:'Rate this session',again:'Book it again',with:'with {n}',min:'min',free:'Free',done:'session completed',dones:'sessions completed',
+ track:'Track booking',rate:'Rate this session',again:'Book it again',with:'with {n}',min:'min',free:'Free',done:'session completed',dones:'sessions completed',auto:'This page updates automatically',
  st:{new:'Awaiting confirmation',assigned:'Awaiting confirmation',accepted:'Confirmed',on_way:'On her way',arrived:'Therapist arrived',in_session:'In session',completed:'Completed',cancelled:'Cancelled'}}
 };
-var L = T[LANG], esc = X.esc, D = null, UI = {copied: false, hint: false}, DEFER = null;
+var L = T[LANG], esc = X.esc, D = null, UI = {copied: false, hint: false, anim: -1}, DEFER = null, timer = null;
 document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr'; document.title = L.title;
 document.getElementById('homeLabel').textContent = L.home;
 document.getElementById('homeBack').href = document.getElementById('home').href = LANG === 'en' ? '/en' : '/';
@@ -87,7 +87,7 @@ function card(lo, hasUpcoming){
   h += '<ol class="stamps" style="grid-template-columns:repeat(' + Math.min(e + 1, 6) + ',minmax(0,1fr))">';
   for (var i = 0; i < e; i++) {
     var on = i < s;
-    h += '<li class="' + (on ? 'on' : (hasUpcoming && i === s ? 'next' : '')) + '" style="--r:' + ROT[i % ROT.length] + 'deg"' + (on ? '' : ' aria-label="' + (i + 1) + '"') + '>' + (on ? X.STAMP : (i + 1)) + '</li>';
+    h += '<li class="' + (on ? 'on' + (i === UI.anim ? ' new' : '') : (hasUpcoming && i === s ? 'next' : '')) + '" style="--r:' + ROT[i % ROT.length] + 'deg"' + (on ? '' : ' aria-label="' + (i + 1) + '"') + '>' + (on ? X.STAMP : (i + 1)) + '</li>';
   }
   h += '<li class="gift' + (ready ? ' ready' : '') + '">' + L.gift + '</li></ol>';
   return h + '<p class="note">' + (ready ? L.readyL.replace('{m}', lo.free_max) : L.cardL.replace('{e}', e)) + '</p></section>';
@@ -135,21 +135,42 @@ function render(){
     });
     h += '</div>';
   }
+  h += '<p class="note" style="margin-top:8px">' + L.auto + '</p>';
   app.innerHTML = h;
+  UI.anim = -1;
 }
+function paint(){ var y = window.scrollY; render(); window.scrollTo(0, y); }
 
+// live updates: every 15 s while a booking is in progress, every minute otherwise; paused while the page is hidden
+function schedule(){
+  clearTimeout(timer);
+  if (!D) return;
+  var live = D.bookings.some(function(b){ return b.status !== 'completed' && b.status !== 'cancelled'; });
+  timer = setTimeout(load, live ? 15000 : 60000);
+}
+// a stamp added since she last looked is pressed onto the card
+function stampCheck(){
+  if (!D || !D.loyalty) return;
+  var k = 'sabai_me_stamps_' + TOKEN, s = D.loyalty.stamps, prev = null;
+  try { prev = localStorage.getItem(k); localStorage.setItem(k, String(s)); } catch (e) {}
+  if (prev !== null && s > +prev) UI.anim = s - 1;
+}
 function load(){
+  clearTimeout(timer);
+  if (D && document.hidden) return;
   return X.rpc('my_page', {p_token: TOKEN}).then(function(r){
+    if (!r && D) { schedule(); return; }
     D = r;
     if (D) X.rememberMe(D.phone, TOKEN);
-    render();
-  }).catch(function(){ if (!D) document.getElementById('loading').textContent = L.err; });
+    stampCheck(); paint(); schedule();
+  }).catch(function(){ if (!D) document.getElementById('loading').textContent = L.err; timer = setTimeout(load, 30000); });
 }
+document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible' && D) load(); });
 
 document.getElementById('app').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
   if (b.id === 'copy') {
-    (navigator.clipboard ? navigator.clipboard.writeText(link()) : Promise.reject()).then(function(){ UI.copied = true; render(); setTimeout(function(){ UI.copied = false; render(); }, 2200); }).catch(function(){ window.prompt(L.copy, link()); });
+    (navigator.clipboard ? navigator.clipboard.writeText(link()) : Promise.reject()).then(function(){ UI.copied = true; paint(); setTimeout(function(){ UI.copied = false; paint(); }, 2200); }).catch(function(){ window.prompt(L.copy, link()); });
     return;
   }
   if (b.id === 'addHome') {
