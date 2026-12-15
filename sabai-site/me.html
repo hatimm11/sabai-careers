@@ -71,6 +71,12 @@ var IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform =
 var ROT = [-9, 6, -3, 8, -6, 4, -8, 5, -4, 7];
 function link(){ return location.origin + '/me?k=' + encodeURIComponent(TOKEN) + (LANG === 'en' ? '&lang=en' : ''); }
 function btnLink(href, text, light){ return '<a class="btn full' + (light ? ' light' : '') + '" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="' + href + '">' + text + '</a>'; }
+function countText(n){
+  if (LANG === 'en') return n + ' ' + (n === 1 ? L.done : L.dones);
+  if (n === 1) return 'جلسة واحدة مكتملة';
+  if (n === 2) return 'جلستان مكتملتان';
+  return n + (n <= 10 ? ' جلسات مكتملة' : ' جلسة مكتملة');
+}
 function svc(b){ return LANG === 'ar' ? b.service_ar : b.service_en; }
 function when(b){ return X.fmtDate(b.starts_at, LANG) + ' · ' + X.fmtTime(b.starts_at, LANG); }
 function stars(n){ var s = ''; for (var i = 1; i <= 5; i++) s += '<span aria-hidden="true" style="color:' + (i <= n ? '#8C5A5B' : '#D9C8B2') + '">&#9733;</span>'; return '<span class="hist-stars" aria-label="' + n + '/5">' + s + '</span>'; }
@@ -93,7 +99,7 @@ function render(){
   var up = D.bookings.filter(function(b){ return b.status !== 'completed' && b.status !== 'cancelled'; }).reverse();
   var past = D.bookings.filter(function(b){ return b.status === 'completed' || b.status === 'cancelled'; });
   var doneN = past.filter(function(b){ return b.status === 'completed'; }).length;
-  h += '<h1>' + (D.name ? L.hi.replace('{n}', esc(D.name)) : L.hiAnon) + '</h1><p class="lead">' + L.lead + (doneN ? '<br><span style="color:#546849;font-weight:600">' + doneN + ' ' + (doneN === 1 ? L.done : L.dones) + '</span>' : '') + '</p>';
+  h += '<h1>' + (D.name ? L.hi.replace('{n}', esc(D.name)) : L.hiAnon) + '</h1><p class="lead">' + L.lead + (doneN ? '<br><span style="color:#546849;font-weight:600">' + countText(doneN) + '</span>' : '') + '</p>';
 
   if (!STANDALONE) {
     h += '<div class="card save-card" style="padding-bottom:18px"><h2>' + L.save + '</h2><p class="note" style="margin:0 0 14px">' + L.saveL + '</p><div class="stack" style="margin:0">';
