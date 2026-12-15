@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=3">
+<link rel="stylesheet" href="/assets/app.css?v=4">
 </head>
 <body>
 <header class="top">
@@ -22,7 +22,7 @@
 </div>
 </header>
 <main id="app" aria-live="polite"></main>
-<script src="/assets/sabai.js?v=2"></script>
+<script src="/assets/sabai.js?v=3"></script>
 <script>
 var X = window.Sabai, Q = new URLSearchParams(location.search), TOKEN = Q.get('k') || '';
 var LANG = localStorage.getItem('sabai_pro_lang') || null; if (['fil','en','ar'].indexOf(LANG) < 0) LANG = null;
@@ -30,15 +30,15 @@ var T = {
 fil:{hi:'Kumusta',jobs:'Iyong mga trabaho',none:'Wala pang trabaho ngayon. Lalabas dito ang mga bagong trabaho.',bad:'Hindi tama ang link na ito. Makipag-ugnayan sa admin.',min:'min',
  st:{assigned:'Bagong trabaho, tanggapin muna',accepted:'Tinanggap',on_way:'Papunta na',arrived:'Nakarating na',in_session:'Kasalukuyang session',completed:'Tapos na'},
  act:{accept:'Tanggapin ang trabaho',decline:'Tanggihan',on_way:'Papunta na ako',arrived:'Nakarating na ako',start:'Simulan ang session',complete:'Tapusin ang session',paid:'Natanggap ang bayad'},
- customer:'Kliyente',address:'Address',notes:'Tala',map:'Buksan ang mapa',call:'Tumawag',wa:'WhatsApp',health:'Kalusugan',preg:'Buntis',injury:'May pinsala o sakit',allergy:'Allergy sa langis/amoy',prefs:'Kagustuhan ng kliyente',type:'Uri',pressure:'Diin',scent:'Amoy',pay:'Bayad pagdating',paid:'Bayad na',price:'[PRESYO]',sar:'SAR',today:'Ngayon',updated:'Awtomatikong nag-a-update',err:'May mali. Subukang muli.',confirmDecline:'Tanggihan ang trabahong ito?',yes:'Oo',no:'Hindi'},
+ customer:'Kliyente',address:'Address',notes:'Tala',map:'Buksan ang mapa',call:'Tumawag',wa:'WhatsApp',health:'Kalusugan',preg:'Buntis',injury:'May pinsala o sakit',allergy:'Allergy sa langis/amoy',prefs:'Kagustuhan ng kliyente',type:'Uri',pressure:'Diin',scent:'Amoy',pay:'Bayad pagdating',paid:'Bayad na',price:'[PRESYO]',sar:'SAR',free:'Libreng session (Sabai card)',noCharge:'Walang sisingilin',diff:'diperensya lang',today:'Ngayon',updated:'Awtomatikong nag-a-update',err:'May mali. Subukang muli.',confirmDecline:'Tanggihan ang trabahong ito?',yes:'Oo',no:'Hindi'},
 en:{hi:'Hello',jobs:'Your jobs',none:'No jobs right now. New jobs will appear here.',bad:'This link is not valid. Please contact the admin.',min:'min',
  st:{assigned:'New job, please accept',accepted:'Accepted',on_way:'On the way',arrived:'Arrived',in_session:'In session',completed:'Completed'},
  act:{accept:'Accept job',decline:'Decline',on_way:'I am on my way',arrived:'I have arrived',start:'Start session',complete:'Finish session',paid:'Payment received'},
- customer:'Customer',address:'Address',notes:'Notes',map:'Open map',call:'Call',wa:'WhatsApp',health:'Health',preg:'Pregnant',injury:'Injury or pain',allergy:'Oil/scent allergy',prefs:'Customer preferences',type:'Type',pressure:'Pressure',scent:'Scent',pay:'Pay on arrival',paid:'Paid',price:'[PRICE]',sar:'SAR',today:'Today',updated:'Updates automatically',err:'Something went wrong. Try again.',confirmDecline:'Decline this job?',yes:'Yes',no:'No'},
+ customer:'Customer',address:'Address',notes:'Notes',map:'Open map',call:'Call',wa:'WhatsApp',health:'Health',preg:'Pregnant',injury:'Injury or pain',allergy:'Oil/scent allergy',prefs:'Customer preferences',type:'Type',pressure:'Pressure',scent:'Scent',pay:'Pay on arrival',paid:'Paid',price:'[PRICE]',sar:'SAR',free:'Free session (Sabai card)',noCharge:'Nothing to collect',diff:'extra time only',today:'Today',updated:'Updates automatically',err:'Something went wrong. Try again.',confirmDecline:'Decline this job?',yes:'Yes',no:'No'},
 ar:{hi:'أهلًا',jobs:'جلساتك',none:'لا توجد جلسات الآن، وستظهر الجلسات الجديدة هنا.',bad:'الرابط غير صحيح، تواصلي مع الإدارة.',min:'دقيقة',
  st:{assigned:'جلسة جديدة، بانتظار قبولك',accepted:'مقبولة',on_way:'في الطريق',arrived:'وصلتِ',in_session:'الجلسة جارية',completed:'انتهت'},
  act:{accept:'قبول الجلسة',decline:'اعتذار',on_way:'أنا في الطريق',arrived:'وصلت',start:'بدء الجلسة',complete:'إنهاء الجلسة',paid:'استلمت المبلغ'},
- customer:'العميلة',address:'العنوان',notes:'ملاحظات',map:'فتح الخريطة',call:'اتصال',wa:'واتساب',health:'صحية',preg:'حامل',injury:'إصابة أو ألم',allergy:'حساسية زيوت/روائح',prefs:'تفضيلات العميلة',type:'النوع',pressure:'الضغط',scent:'الرائحة',pay:'الدفع عند الوصول',paid:'تم الدفع',price:'[السعر]',sar:'ر.س',today:'اليوم',updated:'يتحدّث تلقائيًا',err:'حدث خطأ، حاولي مرة أخرى.',confirmDecline:'تأكيد الاعتذار عن الجلسة؟',yes:'نعم',no:'لا'}
+ customer:'العميلة',address:'العنوان',notes:'ملاحظات',map:'فتح الخريطة',call:'اتصال',wa:'واتساب',health:'صحية',preg:'حامل',injury:'إصابة أو ألم',allergy:'حساسية زيوت/روائح',prefs:'تفضيلات العميلة',type:'النوع',pressure:'الضغط',scent:'الرائحة',pay:'الدفع عند الوصول',paid:'تم الدفع',price:'[السعر]',sar:'ر.س',free:'جلسة مجانية (بطاقة ساباي)',noCharge:'لا يوجد مبلغ للتحصيل',diff:'فرق المدة فقط',today:'اليوم',updated:'يتحدّث تلقائيًا',err:'حدث خطأ، حاولي مرة أخرى.',confirmDecline:'تأكيد الاعتذار عن الجلسة؟',yes:'نعم',no:'لا'}
 };
 var D = null, busy = false, err = '', askDecline = null, timer = null;
 var esc = X.esc;
@@ -63,6 +63,7 @@ function render(){
     var maps = b.lat ? 'https://www.google.com/maps?q=' + b.lat + ',' + b.lng : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(b.address + ' ' + b.district + ' ' + X.cityName(b.city, 'ar'));
     h += '<div class="job"><div class="bk-h"><span class="when">' + X.fmtShort(b.starts_at, lang) + '</span><span class="badge b-' + b.status + '">' + (l.st[b.status] || b.status) + '</span></div>';
     h += '<p style="margin:0 0 8px;font-size:16px;font-weight:600">' + esc(svc) + ' · ' + b.duration + ' ' + l.min + '</p>';
+    if (b.is_free) h += '<p style="margin:0 0 8px"><span class="free-tag">' + l.free + '</span></p>';
     if (b.q_pregnant || b.q_injury || b.q_allergy) { h += '<p style="margin:0 0 8px">'; if (b.q_pregnant) h += '<span class="flag">' + l.preg + '</span>'; if (b.q_injury) h += '<span class="flag">' + l.injury + '</span>'; if (b.q_allergy) h += '<span class="flag">' + l.allergy + '</span>'; h += '</p>'; }
     if (b.pref_type || b.pref_pressure != null || b.pref_scent) {
       var pr = []; if (b.pref_type) pr.push(X.TYPES[b.pref_type][lang]); if (b.pref_pressure != null) pr.push(l.pressure + ': ' + X.PRESSURE[lang][b.pref_pressure]); if (b.pref_scent && X.SCENTS[b.pref_scent]) pr.push(X.SCENTS[b.pref_scent][lang]);
@@ -71,7 +72,8 @@ function render(){
     h += '<div class="kv"><span>' + l.customer + '</span><span>' + esc(b.name) + '</span></div>';
     h += '<div class="kv"><span>' + l.address + '</span><span dir="auto">' + esc(X.cityName(b.city, lang)) + ' · ' + esc(b.district) + '<br>' + esc(b.address) + '</span></div>';
     if (b.notes) h += '<div class="kv"><span>' + l.notes + '</span><span dir="auto">' + esc(b.notes) + '</span></div>';
-    h += '<div class="kv"><span>' + (b.paid ? l.paid : l.pay + ' · ' + X.PAY[b.pay_method][lang]) + '</span><span>' + (b.price ? (+b.price) + ' ' + l.sar : l.price) + '</span></div>';
+    var free0 = b.is_free && +b.price === 0;
+    h += '<div class="kv"><span>' + (free0 ? l.free : b.paid ? l.paid : l.pay + ' · ' + X.PAY[b.pay_method][lang]) + '</span><span>' + (free0 ? l.noCharge : (b.price != null ? (+b.price) + ' ' + l.sar + (b.is_free ? ' · ' + l.diff : '') : l.price)) + '</span></div>';
     h += '<div class="row-btns" style="margin-top:12px"><a class="lnkbtn" href="' + maps + '" target="_blank" rel="noopener">' + l.map + '</a><a class="lnkbtn" href="tel:+966' + esc(b.phone) + '">' + l.call + '</a><a class="lnkbtn" href="https://wa.me/966' + esc(b.phone) + '" target="_blank" rel="noopener">' + l.wa + '</a></div>';
     h += '<div class="act">';
     if (askDecline === b.id) {

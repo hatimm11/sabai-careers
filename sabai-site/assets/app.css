@@ -152,3 +152,38 @@ table.t input.in{min-height:42px;width:110px;font-size:14.5px}
 .job .when{font-family:'Alexandria',sans-serif;font-size:20px;font-weight:500}
 .job .act{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .job .act .btn{width:100%}
+/* loyalty stamp card */
+.loyal{background:#FFFFFF;border:1px solid #E6DCCD;border-radius:6px;padding:18px 18px 16px;margin-bottom:22px}
+.loyal-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.loyal-h b{font-family:'Alexandria',sans-serif;font-weight:500;font-size:17px}
+.loyal-h span{font-size:13.5px;font-weight:600;color:#8C5A5B;white-space:nowrap}
+.loyal .note{margin:0}
+.stamps{list-style:none;margin:14px 0 12px;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.stamps li{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px dashed #D9C8B2;color:#B9ADB4;font-size:13px;font-weight:500;font-family:'IBM Plex Sans',sans-serif}
+.stamps li svg{width:100%;height:100%;transform:rotate(var(--r,0deg));opacity:.92}
+.stamps li.on{border:0;color:#8C5A5B}
+.stamps li.next{border-color:#C99A97;background:#FBF3F2;color:#8C5A5B}
+.stamps li.gift{border:1px solid #9CAB8F;background:#E7ECE1;color:#546849;font-family:inherit;font-size:11.5px;font-weight:600;line-height:1.15;text-align:center;padding:2px}
+.stamps li.gift.ready{background:#546849;border-color:#546849;color:#FFFFFF}
+.stamps li.gift.used{background:none;border:0;color:#546849;padding:0}
+.stamps li.new svg{animation:stamp .75s cubic-bezier(.2,.8,.2,1) .25s both}
+@keyframes stamp{0%{transform:scale(1.8) rotate(var(--r,0deg));opacity:0}55%{transform:scale(.9) rotate(var(--r,0deg));opacity:1}100%{transform:scale(1) rotate(var(--r,0deg));opacity:.92}}
+@media (prefers-reduced-motion:reduce){.stamps li.new svg{animation:none}}
+.free-tag{display:inline-block;padding:1px 10px;border-radius:999px;background:#E7ECE1;color:#546849;font-size:13px;font-weight:600}
+.strike{text-decoration:line-through;color:#B9ADB4;font-weight:400;margin-inline-end:8px}
+/* map picker */
+.map-wrap{position:relative;height:280px;margin:0 0 10px;border:1px solid #E6DCCD;border-radius:6px;overflow:hidden;background:#EFE5D8;isolation:isolate}
+.map-wrap .map{position:absolute;inset:0;z-index:0;background:#EFE5D8}
+.map-wrap .leaflet-tile-pane{filter:saturate(.72) sepia(.08)}
+.map-wrap .leaflet-control-attribution{font-size:10px}
+.map-pin{position:absolute;left:50%;top:50%;width:30px;height:42px;margin:-42px 0 0 -15px;z-index:500;pointer-events:none;transition:transform .18s ease}
+.map-pin.lift{transform:translateY(-10px)}
+.map-shadow{position:absolute;left:50%;top:50%;width:12px;height:5px;margin:-2px 0 0 -6px;border-radius:50%;background:rgba(58,42,54,.3);z-index:499;pointer-events:none}
+.map-loc{position:absolute;z-index:600;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;background:#FFFFFF;border:1px solid #D9C8B2;border-radius:999px;font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 2px 8px rgba(58,42,54,.12)}
+.map-loc svg{width:16px;height:16px}
+.map-loc:disabled{opacity:.6}
+.map-loc:focus-visible{outline:2px solid #546849;outline-offset:2px}
+.map-msg{display:flex;align-items:center;gap:6px;margin:0 0 18px;font-size:13.5px;color:#6E5D69}
+.map-msg svg{width:16px;height:16px;flex:0 0 auto}
+.map-msg.ok{color:#546849;font-weight:600}
+.map-fail{position:absolute;inset:0;z-index:700;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font-size:14px;color:#6E5D69;background:#EFE5D8}

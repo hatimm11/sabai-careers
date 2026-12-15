@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=3">
+<link rel="stylesheet" href="/assets/app.css?v=4">
 </head>
 <body>
 <header class="top">
@@ -24,7 +24,7 @@
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/assets/sabai.js?v=2"></script>
+<script src="/assets/sabai.js?v=3"></script>
 <script>
 var X = window.Sabai, sb = supabase.createClient(X.SB.url, X.SB.key);
 var esc = X.esc, ORIGIN = location.origin;
@@ -34,7 +34,7 @@ var ST = {new:'جديد · بانتظار تعيين', assigned:'معيّن · �
 function toast(t){ var el = document.getElementById('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ el.hidden = true; }, 2600); }
 function trackLink(b){ return ORIGIN + '/t?k=' + b.track_token; }
 function proLink(t){ return ORIGIN + '/pro?k=' + t.access_token; }
-function money(v){ return v ? (+v) + ' ر.س' : '[السعر]'; }
+function money(v){ return v != null && v !== '' ? (+v) + ' ر.س' : '[السعر]'; }
 function rdayBounds(offset){
   var now = new Date(Date.now() + 3 * 36e5); now.setUTCHours(0,0,0,0);
   var s = new Date(now.getTime() - 3 * 36e5 + (offset || 0) * 864e5); return [s.toISOString(), new Date(s.getTime() + 864e5).toISOString()];
@@ -132,7 +132,8 @@ function viewBookings(){
     var late = b.status === 'new' && (Date.now() - new Date(b.created_at).getTime()) > 15 * 6e4;
     var th = b.therapists, svc = X.SERVICES[b.service_id] ? X.SERVICES[b.service_id].ar : b.service_id;
     h += '<div class="bk' + (late ? ' late' : '') + '"><div class="bk-h"><span class="when">' + X.fmtShort(b.starts_at, 'ar') + '</span><span><span class="badge b-' + b.status + '">' + ST[b.status] + '</span> <span class="muted" dir="ltr" style="font-size:13px">' + esc(b.ref) + '</span></span></div>';
-    h += '<div class="bk-g"><div><b>' + esc(svc) + '</b> · ' + b.duration + ' دقيقة · ' + money(b.price) + ' · ' + (b.paid ? 'تم الدفع' : 'الدفع عند الوصول (' + X.PAY[b.pay_method].ar + ')') + '</div>';
+    var pz = b.is_free ? (+b.price === 0 ? '<span class="free-tag">مجانية · بطاقة ساباي</span>' : money(b.price) + ' <span class="free-tag">فرق مدة · بطاقة ساباي</span>') : money(b.price);
+    h += '<div class="bk-g"><div><b>' + esc(svc) + '</b> · ' + b.duration + ' دقيقة · ' + pz + ' · ' + (b.is_free && +b.price === 0 ? 'لا يوجد تحصيل' : b.paid ? 'تم الدفع' : 'الدفع عند الوصول (' + X.PAY[b.pay_method].ar + ')') + '</div>';
     h += '<div><b>' + esc(b.customer_name) + '</b> · <a href="tel:+966' + esc(b.customer_phone) + '" dir="ltr">0' + esc(b.customer_phone) + '</a></div>';
     h += '<div>' + esc(X.cityName(b.city, 'ar')) + ' · ' + esc(b.district) + ' · ' + esc(b.address) + (b.lat ? ' · <a href="https://www.google.com/maps?q=' + b.lat + ',' + b.lng + '" target="_blank" rel="noopener">الخريطة</a>' : '') + '</div>';
     h += '<div>' + (b.notes ? 'ملاحظة: ' + esc(b.notes) : '<span class="muted">بدون ملاحظات</span>') + '</div>';
@@ -188,6 +189,11 @@ function viewRatings(){
 function viewSettings(){
   var s = A.settings || {}, h = '<h1>الإعدادات</h1><form id="setForm" class="card" style="padding-bottom:18px;max-width:560px">';
   [['open_hour','أول موعد (ساعة، 24 ساعة)'],['close_hour','آخر موعد (ساعة، 24 ساعة)'],['lead_hours','أقل مدة قبل الموعد (بالساعات)'],['buffer_min','وقت التنقل بين الجلسات (بالدقائق)'],['capacity','الجلسات المتزامنة إذا لم توجد أخصائيات نشطة']].forEach(function(f){ h += '<div class="field"><label for="s-' + f[0] + '">' + f[1] + '</label><input class="in" type="number" min="0" id="s-' + f[0] + '" data-set="' + f[0] + '" value="' + (s[f[0]] == null ? '' : s[f[0]]) + '"></div>'; });
+  h += '<h2 style="margin-top:10px">بطاقة ساباي (الأختام)</h2><p class="note" style="margin:0 0 12px">يُضاف الختم بعد أن تنهي الأخصائية الجلسة، وتُطبَّق الجلسة المجانية تلقائيًا على الحجز التالي بنفس رقم الجوال.</p>';
+  h += '<div class="field"><label for="s-loyalty_every">عدد الجلسات قبل الجلسة المجانية</label><input class="in" type="number" min="2" max="10" id="s-loyalty_every" data-set="loyalty_every" value="' + (s.loyalty_every == null ? 5 : s.loyalty_every) + '"></div>';
+  h += '<div class="field"><label for="s-loyalty_free_max">الجلسة المجانية تغطي حتى</label><select class="in" id="s-loyalty_free_max" data-set="loyalty_free_max">';
+  [60, 90, 120].forEach(function(m){ h += '<option value="' + m + '"' + (+s.loyalty_free_max === m ? ' selected' : '') + '>' + m + ' دقيقة</option>'; });
+  h += '</select><span class="h">إذا اختارت العميلة مدة أطول تدفع الفرق فقط.</span></div>';
   return h + '<button class="btn" type="submit">حفظ الإعدادات</button></form>';
 }
 
