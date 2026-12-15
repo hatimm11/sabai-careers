@@ -220,3 +220,14 @@ table.t input.in{min-height:42px;width:110px;font-size:14.5px}
 .pro-kpis .kpi b{font-size:22px;white-space:nowrap}
 .pro-kpis .kpi b small{font-family:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;font-size:12px;font-weight:600;margin-inline-start:4px;color:#6E5D69}
 .pro-kpis .kpi span{display:block;line-height:1.4}
+/* session countdown */
+.timer{margin:4px 0 14px;padding:14px 16px;border-radius:6px;background:#F4E6E4;border:1px solid #C99A97}
+.timer-top{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;color:#6E5D69}
+.timer-n{font-family:'Alexandria',sans-serif;font-size:46px;font-weight:500;line-height:1.15;letter-spacing:1px;color:#3A2A36;margin:4px 0 10px;font-variant-numeric:tabular-nums;text-align:center}
+.timer-bar{height:6px;border-radius:3px;background:rgba(140,90,91,.18);overflow:hidden}
+.timer-bar span{display:block;height:100%;width:0;background:#8C5A5B;border-radius:3px;transition:width 1s linear}
+.timer.soon{background:#FFF1D6;border-color:#E0C27A}
+.timer.soon .timer-bar span{background:#B07A12}
+.timer.over{background:#FBEAEA;border-color:#C98A8A}
+.timer.over .timer-n,.timer.over .timer-l{color:#A23B3B}
+.timer.over .timer-bar span{background:#A23B3B}

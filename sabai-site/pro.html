@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=6">
+<link rel="stylesheet" href="/assets/app.css?v=7">
 </head>
 <body>
 <header class="top">
@@ -46,7 +46,7 @@ fil:{hi:'Kumusta',bad:'Hindi tama ang link na ito. Makipag-ugnayan sa admin.',mi
  preg:'Buntis',injury:'May pinsala o sakit',allergy:'Allergy sa langis/amoy',prefs:'Kagustuhan ng kliyente',pressure:'Diin',
  pay:'Bayad pagdating',paid:'Bayad na',price:'[PRESYO]',sar:'SAR',free:'Libreng session (Sabai card)',noCharge:'Walang sisingilin',diff:'diperensya lang',
  cancelledNote:'Kinansela ang trabahong ito. Hindi mo na kailangang pumunta.',
- refresh:'I-refresh',updated:'Na-update {t}',err:'May mali. Subukang muli.'},
+ tLeft:'Natitirang oras',tEnds:'Matatapos {t}',tOver:'Tapos na ang oras',tOverL:'Lampas sa oras',refresh:'I-refresh',updated:'Na-update {t}',err:'May mali. Subukang muli.'},
 en:{hi:'Hello',bad:'This link is not valid. Please contact the admin.',min:'min',
  tabs:{today:'Today',up:'Upcoming',done:'Completed'},
  todayEmpty:'No sessions today.',upEmpty:'No upcoming jobs yet. New ones will appear here.',doneEmpty:'No completed sessions yet.',doneToday:'Finished today',
@@ -65,7 +65,7 @@ en:{hi:'Hello',bad:'This link is not valid. Please contact the admin.',min:'min'
  preg:'Pregnant',injury:'Injury or pain',allergy:'Oil/scent allergy',prefs:'Customer preferences',pressure:'Pressure',
  pay:'Pay on arrival',paid:'Paid',price:'[PRICE]',sar:'SAR',free:'Free session (Sabai card)',noCharge:'Nothing to collect',diff:'extra time only',
  cancelledNote:'This job was cancelled. You do not need to go.',
- refresh:'Refresh',updated:'Updated {t}',err:'Something went wrong. Try again.'},
+ tLeft:'Time left',tEnds:'Ends {t}',tOver:'Time is up',tOverL:'Over time',refresh:'Refresh',updated:'Updated {t}',err:'Something went wrong. Try again.'},
 ar:{hi:'أهلًا',bad:'الرابط غير صحيح، تواصلي مع الإدارة.',min:'دقيقة',
  tabs:{today:'اليوم',up:'القادمة',done:'المكتملة'},
  todayEmpty:'لا توجد جلسات اليوم.',upEmpty:'لا توجد جلسات قادمة، وستظهر الجديدة هنا.',doneEmpty:'لا توجد جلسات مكتملة بعد.',doneToday:'انتهت اليوم',
@@ -84,7 +84,7 @@ ar:{hi:'أهلًا',bad:'الرابط غير صحيح، تواصلي مع الإ
  preg:'حامل',injury:'إصابة أو ألم',allergy:'حساسية زيوت/روائح',prefs:'تفضيلات العميلة',pressure:'الضغط',
  pay:'الدفع عند الوصول',paid:'تم الدفع',price:'[السعر]',sar:'ر.س',free:'جلسة مجانية (بطاقة ساباي)',noCharge:'لا يوجد مبلغ للتحصيل',diff:'فرق المدة فقط',
  cancelledNote:'أُلغيت هذه الجلسة، لا داعي للذهاب.',
- refresh:'تحديث',updated:'آخر تحديث {t}',err:'حدث خطأ، حاولي مرة أخرى.'}
+ tLeft:'الوقت المتبقي',tEnds:'تنتهي {t}',tOver:'انتهى الوقت',tOverL:'وقت إضافي',refresh:'تحديث',updated:'آخر تحديث {t}',err:'حدث خطأ، حاولي مرة أخرى.'}
 };
 var D = null, TAB = 'today', busy = false, err = '', ask = null, timer = null, lastSync = null, prevAssigned = null;
 var esc = X.esc;
@@ -122,6 +122,27 @@ function waText(b){
   return base;
 }
 
+/* session countdown: runs from the moment she taps "start", for the booked duration */
+var BUZZ = {};
+function left(b){ return new Date(b.started_at).getTime() + b.duration * 6e4 - Date.now(); }
+function mmss(ms){ var t = Math.floor(Math.abs(ms) / 1000), m = Math.floor(t / 60), s = t % 60; return (ms < 0 ? '+' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+function clock(b){ return mmss(Math.max(left(b), left(b) < 0 ? left(b) : 0)); }
+function buzz(id, kind, pattern){ var k = id + kind; if (BUZZ[k]) return; BUZZ[k] = 1; if (navigator.vibrate && !document.hidden) { try { navigator.vibrate(pattern); } catch (e) {} } }
+function tick(){
+  var l = L();
+  document.querySelectorAll('.timer').forEach(function(el){
+    var b = {started_at: el.dataset.start, duration: +el.dataset.dur}, ms = left(b), total = b.duration * 6e4;
+    el.querySelector('.timer-n').textContent = mmss(ms);
+    el.querySelector('.timer-bar span').style.width = Math.min(100, Math.max(0, (1 - ms / total) * 100)) + '%';
+    el.classList.toggle('soon', ms > 0 && ms <= 5 * 6e4);
+    el.classList.toggle('over', ms <= 0);
+    el.querySelector('.timer-l').textContent = ms <= 0 ? l.tOver : l.tLeft;
+    if (ms <= 5 * 6e4 && ms > 0) buzz(el.dataset.id, 'soon', [150]);
+    if (ms <= 0 && ms > -6e4) buzz(el.dataset.id, 'end', [300, 150, 300, 150, 300]);
+  });
+}
+setInterval(tick, 1000);
+
 function job(b, o){
   var l = L(), lang = lg(), h = '';
   var maps = b.lat ? 'https://www.google.com/maps/search/?api=1&query=' + b.lat + ',' + b.lng : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(b.address + ' ' + b.district + ' ' + X.cityName(b.city, 'ar'));
@@ -130,6 +151,10 @@ function job(b, o){
   h += '<div class="bk-h"><span class="when">' + X.fmtTime(b.starts_at, lang) + '</span><span class="badge b-' + b.status + '">' + (l.st[b.status] || b.status) + '</span></div>';
   h += '<p class="job-t">' + esc(svc(b)) + ' · ' + b.duration + ' ' + l.min + '</p>';
   if (b.status === 'cancelled') return h + '<p class="note" style="margin:0">' + l.cancelledNote + '</p></div>';
+  if (b.status === 'in_session' && b.started_at) {
+    var endIso = new Date(new Date(b.started_at).getTime() + b.duration * 6e4).toISOString();
+    h += '<div class="timer" data-id="' + b.id + '" data-start="' + esc(b.started_at) + '" data-dur="' + b.duration + '" role="timer" aria-live="off"><div class="timer-top"><span class="timer-l">' + l.tLeft + '</span><span>' + l.tEnds.replace('{t}', X.fmtTime(endIso, lang)) + '</span></div><div class="timer-n" dir="ltr">' + clock(b) + '</div><div class="timer-bar"><span></span></div></div>';
+  }
   var tags = '';
   if (b.is_free) tags += '<span class="free-tag">' + l.free + '</span>';
   tags += '<span class="vchip">' + (+b.visits ? l.visitN.replace('{n}', +b.visits + 1) : l.firstVisit) + '</span>';
@@ -228,6 +253,7 @@ function render(){
   if (err) h += '<div class="warn" role="alert" style="margin-top:14px">' + esc(err) + '</div>';
   h += '<p class="note" style="margin-top:22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">' + (lastSync ? l.updated.replace('{t}', X.fmtTime(lastSync.toISOString(), lg())) : '') + '<button type="button" class="ghost" data-refresh="1" style="margin:0">' + l.refresh + '</button></p>';
   app.innerHTML = h;
+  tick();
 }
 
 function arrived(r){
