@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th" dir="ltr">
+<html lang="fil" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,9 +10,8 @@
 <link rel="icon" type="image/png" href="/assets/lotus.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
 <link rel="stylesheet" href="/assets/app.css">
-<style>html[lang="th"] body{font-family:'IBM Plex Sans Thai','IBM Plex Sans','IBM Plex Sans Arabic',sans-serif}</style>
 </head>
 <body>
 <header class="top">
@@ -26,12 +25,12 @@
 <script src="/assets/sabai.js"></script>
 <script>
 var X = window.Sabai, Q = new URLSearchParams(location.search), TOKEN = Q.get('k') || '';
-var LANG = localStorage.getItem('sabai_pro_lang') || null;
+var LANG = localStorage.getItem('sabai_pro_lang') || null; if (['fil','en','ar'].indexOf(LANG) < 0) LANG = null;
 var T = {
-th:{hi:'สวัสดี',jobs:'งานของคุณ',none:'ยังไม่มีงานตอนนี้ งานใหม่จะแสดงที่นี่',bad:'ลิงก์ไม่ถูกต้อง กรุณาติดต่อผู้ดูแล',min:'นาที',
- st:{assigned:'งานใหม่ รอรับงาน',accepted:'รับงานแล้ว',on_way:'กำลังเดินทาง',arrived:'ถึงแล้ว',in_session:'กำลังนวด',completed:'เสร็จแล้ว'},
- act:{accept:'รับงาน',decline:'ปฏิเสธงาน',on_way:'ฉันกำลังเดินทาง',arrived:'ฉันถึงแล้ว',start:'เริ่มนวด',complete:'นวดเสร็จแล้ว',paid:'รับเงินแล้ว'},
- customer:'ลูกค้า',address:'ที่อยู่',notes:'หมายเหตุ',map:'เปิดแผนที่',call:'โทร',wa:'WhatsApp',health:'สุขภาพ',preg:'ตั้งครรภ์',injury:'มีอาการบาดเจ็บ/ปวด',allergy:'แพ้น้ำมัน/กลิ่น',prefs:'ความต้องการของลูกค้า',type:'ประเภท',pressure:'แรงกด',scent:'กลิ่น',pay:'ชำระเงินเมื่อถึง',paid:'ชำระแล้ว',price:'[ราคา]',sar:'SAR',today:'วันนี้',updated:'อัปเดตอัตโนมัติ',err:'เกิดข้อผิดพลาด ลองอีกครั้ง',confirmDecline:'ยืนยันการปฏิเสธงาน?',yes:'ยืนยัน',no:'ยกเลิก'},
+fil:{hi:'Kumusta',jobs:'Iyong mga trabaho',none:'Wala pang trabaho ngayon. Lalabas dito ang mga bagong trabaho.',bad:'Hindi tama ang link na ito. Makipag-ugnayan sa admin.',min:'min',
+ st:{assigned:'Bagong trabaho, tanggapin muna',accepted:'Tinanggap',on_way:'Papunta na',arrived:'Nakarating na',in_session:'Kasalukuyang session',completed:'Tapos na'},
+ act:{accept:'Tanggapin ang trabaho',decline:'Tanggihan',on_way:'Papunta na ako',arrived:'Nakarating na ako',start:'Simulan ang session',complete:'Tapusin ang session',paid:'Natanggap ang bayad'},
+ customer:'Kliyente',address:'Address',notes:'Tala',map:'Buksan ang mapa',call:'Tumawag',wa:'WhatsApp',health:'Kalusugan',preg:'Buntis',injury:'May pinsala o sakit',allergy:'Allergy sa langis/amoy',prefs:'Kagustuhan ng kliyente',type:'Uri',pressure:'Diin',scent:'Amoy',pay:'Bayad pagdating',paid:'Bayad na',price:'[PRESYO]',sar:'SAR',today:'Ngayon',updated:'Awtomatikong nag-a-update',err:'May mali. Subukang muli.',confirmDecline:'Tanggihan ang trabahong ito?',yes:'Oo',no:'Hindi'},
 en:{hi:'Hello',jobs:'Your jobs',none:'No jobs right now. New jobs will appear here.',bad:'This link is not valid. Please contact the admin.',min:'min',
  st:{assigned:'New job, please accept',accepted:'Accepted',on_way:'On the way',arrived:'Arrived',in_session:'In session',completed:'Completed'},
  act:{accept:'Accept job',decline:'Decline',on_way:'I am on my way',arrived:'I have arrived',start:'Start session',complete:'Finish session',paid:'Payment received'},
@@ -43,10 +42,10 @@ ar:{hi:'أهلًا',jobs:'جلساتك',none:'لا توجد جلسات الآن�
 };
 var D = null, busy = false, err = '', askDecline = null, timer = null;
 var esc = X.esc;
-function L(){ return T[LANG || 'th']; }
+function L(){ return T[LANG || 'fil']; }
 function setLang(l){ LANG = l; try { localStorage.setItem('sabai_pro_lang', l); } catch (e) {} document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'; render(); }
 function langs(){
-  var h = ''; [['th','ไทย'],['en','EN'],['ar','ع']].forEach(function(x){ h += '<button type="button" data-lang="' + x[0] + '" style="background:none;border:0;cursor:pointer;font:inherit;font-size:14px;min-height:44px;padding:0 4px;' + (LANG === x[0] ? 'font-weight:700;text-decoration:underline;text-underline-offset:6px' : 'color:#6E5D69') + '">' + x[1] + '</button>'; });
+  var h = ''; [['fil','Filipino'],['en','EN'],['ar','ع']].forEach(function(x){ h += '<button type="button" data-lang="' + x[0] + '" style="background:none;border:0;cursor:pointer;font:inherit;font-size:14px;min-height:44px;padding:0 4px;' + (LANG === x[0] ? 'font-weight:700;text-decoration:underline;text-underline-offset:6px' : 'color:#6E5D69') + '">' + x[1] + '</button>'; });
   document.getElementById('langs').innerHTML = h;
 }
 function nextActs(b){
@@ -60,7 +59,7 @@ function render(){
   h += '<h1>' + l.jobs + '</h1><p class="note">' + l.updated + '</p>';
   if (!D.bookings.length) h += '<p class="lead" style="margin-top:20px">' + l.none + '</p>';
   D.bookings.forEach(function(b){
-    var lang = LANG || 'th', svc = X.SERVICES[b.service_id] ? X.SERVICES[b.service_id][lang] : b.service_en;
+    var lang = LANG || 'fil', svc = X.SERVICES[b.service_id] ? X.SERVICES[b.service_id][lang] : b.service_en;
     var maps = b.lat ? 'https://www.google.com/maps?q=' + b.lat + ',' + b.lng : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(b.address + ' ' + b.district + ' ' + X.cityName(b.city, 'ar'));
     h += '<div class="job"><div class="bk-h"><span class="when">' + X.fmtShort(b.starts_at, lang) + '</span><span class="badge b-' + b.status + '">' + (l.st[b.status] || b.status) + '</span></div>';
     h += '<p style="margin:0 0 8px;font-size:16px;font-weight:600">' + esc(svc) + ' · ' + b.duration + ' ' + l.min + '</p>';
