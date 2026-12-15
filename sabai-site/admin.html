@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=16">
+<link rel="stylesheet" href="/assets/app.css?v=17">
 </head>
 <body>
 <header class="top">
@@ -116,6 +116,7 @@ function loadAll(){
   if (A.tab === 'settings') p.push(loadSettings());
   if (A.tab === 'ratings') p.push(loadRatings());
   if (A.tab === 'perf') p.push(loadStats());
+  if (A.tab === 'promos') p.push(loadPromos());
   if (A.tab === 'therapists' && A.profile) p.push(loadProfile());
   return Promise.all(p).then(render).then(function(){ clearTimeout(timer); timer = setTimeout(function(){ if (!document.querySelector('input:focus,textarea:focus,select:focus') && !A.profDirty) loadAll(); else timer = setTimeout(loadAll, 30000); }, 30000); });
 }
@@ -123,11 +124,12 @@ function loadAll(){
 /* ---------- views ---------- */
 function render(){
   var h = '<div class="tabs" role="tablist">';
-  [['bookings','الحجوزات'],['therapists','الأخصائيات'],['perf','الأداء والعمولات'],['services','الخدمات والأسعار'],['ratings','التقييمات'],['settings','الإعدادات']].forEach(function(t){ h += '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (A.tab === t[0]) + '">' + t[1] + '</button>'; });
+  [['bookings','الحجوزات'],['therapists','الأخصائيات'],['perf','الأداء والعمولات'],['promos','أكواد الخصم'],['services','الخدمات والأسعار'],['ratings','التقييمات'],['settings','الإعدادات']].forEach(function(t){ h += '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (A.tab === t[0]) + '">' + t[1] + '</button>'; });
   h += '</div>';
   if (A.tab === 'bookings') h += viewBookings();
   if (A.tab === 'therapists') h += A.profile ? viewProfile() : viewTherapists();
   if (A.tab === 'perf') h += viewPerf();
+  if (A.tab === 'promos') h += viewPromos();
   if (A.tab === 'services') h += viewServices();
   if (A.tab === 'ratings') h += viewRatings();
   if (A.tab === 'settings') h += viewSettings();
@@ -151,8 +153,9 @@ function viewBookings(){
     var late = b.status === 'new' && (Date.now() - new Date(b.created_at).getTime()) > 15 * 6e4;
     var th = b.therapists, svc = X.SERVICES[b.service_id] ? X.SERVICES[b.service_id].ar : b.service_id;
     h += '<div class="bk' + (late ? ' late' : '') + '"><div class="bk-h"><span class="when">' + X.fmtShort(b.starts_at, 'ar') + '</span><span><span class="badge b-' + b.status + '">' + ST[b.status] + '</span> <span class="muted" dir="ltr" style="font-size:13px">' + esc(b.ref) + '</span></span></div>';
+    var pzc = b.promo_code ? ' <span class="vchip" dir="ltr">' + esc(b.promo_code) + (b.discount != null ? ' −' + (+b.discount) : '') + '</span>' : '';
     var pz = b.is_free ? (+b.price === 0 ? '<span class="free-tag">مجانية · بطاقة ساباي</span>' : money(b.price) + ' <span class="free-tag">فرق مدة · بطاقة ساباي</span>') : money(b.price);
-    h += '<div class="bk-g"><div><b>' + esc(svc) + '</b> · ' + b.duration + ' دقيقة · ' + pz + ' · ' + (b.is_free && +b.price === 0 ? 'لا يوجد تحصيل' : b.paid ? 'تم الدفع' : 'الدفع عند الوصول (' + X.PAY[b.pay_method].ar + ')') + '</div>';
+    h += '<div class="bk-g"><div><b>' + esc(svc) + '</b> · ' + b.duration + ' دقيقة · ' + pz + pzc + ' · ' + (b.is_free && +b.price === 0 ? 'لا يوجد تحصيل' : b.paid ? 'تم الدفع' : 'الدفع عند الوصول (' + X.PAY[b.pay_method].ar + ')') + '</div>';
     h += '<div><b>' + esc(b.customer_name) + '</b> · <a href="tel:+966' + esc(b.customer_phone) + '" dir="ltr">0' + esc(b.customer_phone) + '</a></div>';
     h += '<div>' + esc(X.cityName(b.city, 'ar')) + ' · ' + esc(b.district) + ' · ' + esc(b.address) + (b.lat ? ' · <a href="https://www.google.com/maps?q=' + b.lat + ',' + b.lng + '" target="_blank" rel="noopener">الخريطة</a>' : '') + '</div>';
     h += '<div>' + (b.notes ? 'ملاحظة: ' + esc(b.notes) : '<span class="muted">بدون ملاحظات</span>') + '</div>';
@@ -293,6 +296,39 @@ function viewProfile(){
   }
   return h;
 }
+function loadPromos(){
+  return Promise.all([sb.from('promo_codes').select('*').order('created_at', {ascending: false}), sb.from('bookings').select('promo_code, discount, status').not('promo_code', 'is', null)]).then(function(r){
+    A.promos = r[0].data || []; A.promoUse = {};
+    (r[1].data || []).forEach(function(b){ if (b.status === 'cancelled') return; var u = A.promoUse[b.promo_code] = A.promoUse[b.promo_code] || {n: 0, sum: 0}; u.n++; u.sum += +b.discount || 0; });
+  });
+}
+function viewPromos(){
+  var h = '<h1>أكواد الخصم</h1><p class="lead">تكتب العميلة الكود في آخر خطوة من الحجز. الخصم من سعر الجلسة، ولا يُجمع مع الجلسة المجانية من بطاقة ساباي، وعمولة الأخصائية تبقى على السعر الكامل.</p>';
+  h += '<form id="promoForm" class="card" style="padding-bottom:18px"><h2>كود جديد</h2><div class="bk-g" style="margin:0">';
+  h += '<div class="field"><label for="pc-code">الكود <span class="h">· حروف إنجليزية وأرقام</span></label><input class="in" id="pc-code" required maxlength="20" dir="ltr" autocapitalize="characters" placeholder="WELCOME20" style="text-transform:uppercase"></div>';
+  h += '<div class="field"><label for="pc-kind">نوع الخصم</label><select class="in" id="pc-kind"><option value="pct">نسبة مئوية ٪</option><option value="amount">مبلغ ثابت (ر.س)</option></select></div>';
+  h += '<div class="field"><label for="pc-value">قيمة الخصم</label><input class="in" id="pc-value" type="number" min="1" step="1" inputmode="numeric" required placeholder="20"></div>';
+  h += '<div class="field"><label for="pc-from">يبدأ <span class="h">· اختياري</span></label><input class="in" id="pc-from" type="date"></div>';
+  h += '<div class="field"><label for="pc-to">ينتهي <span class="h">· اختياري، آخر يوم يعمل فيه</span></label><input class="in" id="pc-to" type="date"></div>';
+  h += '<div class="field"><label for="pc-max">أقصى عدد استخدامات <span class="h">· فارغ = بلا حد</span></label><input class="in" id="pc-max" type="number" min="1" step="1" inputmode="numeric"></div>';
+  h += '<div class="field"><label for="pc-per">لكل عميلة <span class="h">· مرات لنفس الجوال</span></label><input class="in" id="pc-per" type="number" min="1" step="1" inputmode="numeric" value="1"></div>';
+  h += '<div class="field"><label for="pc-note">ملاحظة داخلية <span class="h">· اختياري</span></label><input class="in" id="pc-note" maxlength="200" placeholder="مثال: حملة اليوم الوطني"></div>';
+  h += '</div><p class="sub" style="margin:4px 0 8px">الخدمات المشمولة <span class="muted" style="font-weight:400">· بدون اختيار = كل الخدمات</span></p><div class="chipline" style="margin-bottom:14px">';
+  Object.keys(X.SERVICES).forEach(function(k){ h += '<label class="vchip" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:6px 12px"><input type="checkbox" class="pc-svc" value="' + k + '"> ' + X.SERVICES[k].ar + '</label>'; });
+  h += '</div><label style="display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:14.5px;font-weight:600"><input type="checkbox" id="pc-first"> للعميلات الجديدات فقط (أول حجز)</label><button class="btn" type="submit">إضافة الكود</button></form>';
+  var P = A.promos || [];
+  if (!P.length) return h + '<p class="lead">لا توجد أكواد بعد.</p>';
+  h += '<div class="tblwrap"><table class="t"><thead><tr><th>الكود</th><th>الخصم</th><th>الخدمات</th><th>المدة</th><th>الاستخدام</th><th>إجمالي الخصم</th><th>شروط</th><th>مفعّل</th></tr></thead><tbody>';
+  var now = Date.now();
+  P.forEach(function(c){
+    var u = (A.promoUse || {})[c.code] || {n: 0, sum: 0}, ended = c.ends_at && new Date(c.ends_at).getTime() < now;
+    var conds = []; if (c.first_time_only) conds.push('جديدات فقط'); if (c.per_phone) conds.push(c.per_phone + ' لكل عميلة'); if (c.note) conds.push(esc(c.note));
+    h += '<tr' + (c.active && !ended ? '' : ' class="muted"') + '><td dir="ltr"><b>' + esc(c.code) + '</b></td><td>' + (c.kind === 'pct' ? +c.value + '٪' : +c.value + ' ر.س') + '</td><td>' + (c.services && c.services.length ? c.services.map(function(k){ return X.SERVICES[k] ? X.SERVICES[k].ar : k; }).join('، ') : 'كل الخدمات') + '</td>';
+    h += '<td>' + (c.starts_at ? X.fmtDate(c.starts_at, 'ar') : 'من الآن') + ' ← ' + (c.ends_at ? X.fmtDate(new Date(new Date(c.ends_at).getTime() - 1).toISOString(), 'ar') : 'مفتوح') + (ended ? ' <span class="badge b-cancelled" style="text-decoration:none">منتهٍ</span>' : '') + '</td>';
+    h += '<td>' + u.n + (c.max_uses ? ' / ' + c.max_uses : '') + '</td><td>' + sar(u.sum) + '</td><td>' + (conds.join(' · ') || '—') + '</td><td><input type="checkbox" data-promo-active="' + esc(c.code) + '"' + (c.active ? ' checked' : '') + ' aria-label="مفعّل"></td></tr>';
+  });
+  return h + '</tbody></table></div>';
+}
 function viewSettings(){
   var s = A.settings || {}, h = '<h1>الإعدادات</h1><form id="setForm" class="card" style="padding-bottom:18px;max-width:560px">';
   [['open_hour','أول موعد (ساعة، 24 ساعة)'],['close_hour','آخر موعد (ساعة، 24 ساعة)'],['lead_hours','أقل مدة قبل الموعد (بالساعات)'],['buffer_min','وقت التنقل بين الجلسات (بالدقائق)'],['commission_pct','نسبة عمولة الأخصائية الافتراضية (٪)'],['capacity','الجلسات المتزامنة إذا لم توجد أخصائيات نشطة']].forEach(function(f){ h += '<div class="field"><label for="s-' + f[0] + '">' + f[1] + '</label><input class="in" type="number" min="0" id="s-' + f[0] + '" data-set="' + f[0] + '" value="' + (s[f[0]] == null ? '' : s[f[0]]) + '"></div>'; });
@@ -337,9 +373,25 @@ document.getElementById('app').addEventListener('change', function(e){
   if (t.dataset.assign) return sb.from('bookings').update({therapist_id: t.value || null}).eq('id', t.dataset.assign).then(done);
   if (t.dataset.status && t.value) return sb.from('bookings').update({status: t.value}).eq('id', t.dataset.status).then(done);
   if (t.dataset.active) return sb.from('therapists').update({active: t.checked}).eq('id', t.dataset.active).then(done);
+  if (t.dataset.promoActive) return sb.from('promo_codes').update({active: t.checked}).eq('code', t.dataset.promoActive).then(done);
   if (t.dataset.comm) { var v = t.value === '' ? null : Math.max(0, Math.min(100, +t.value)); return sb.from('therapists').update({commission_pct: v}).eq('id', t.dataset.comm).then(done); }
 });
 document.addEventListener('submit', function(e){
+  if (e.target.id === 'promoForm') {
+    e.preventDefault();
+    var code = document.getElementById('pc-code').value.trim().toUpperCase(), kind = document.getElementById('pc-kind').value, val = +document.getElementById('pc-value').value;
+    if (!/^[A-Z0-9_-]{3,20}$/.test(code)) return toast('الكود من 3 إلى 20 حرفًا إنجليزيًا أو رقمًا');
+    if (!(val > 0) || (kind === 'pct' && val > 100)) return toast('قيمة الخصم غير صحيحة');
+    var from = document.getElementById('pc-from').value, to = document.getElementById('pc-to').value, mx = document.getElementById('pc-max').value, per = document.getElementById('pc-per').value;
+    var svcs = Array.prototype.map.call(document.querySelectorAll('.pc-svc:checked'), function(x){ return x.value; });
+    var row = {code: code, kind: kind, value: val, services: svcs.length ? svcs : null,
+      starts_at: from ? from + 'T00:00:00+03:00' : null,
+      // the end date is inclusive: the code works until midnight at the end of that day (Riyadh)
+      ends_at: to ? new Date(new Date(to + 'T00:00:00+03:00').getTime() + 864e5).toISOString() : null,
+      max_uses: mx ? +mx : null, per_phone: per ? +per : null, first_time_only: document.getElementById('pc-first').checked,
+      note: document.getElementById('pc-note').value.trim() || null};
+    return sb.from('promo_codes').insert(row).then(function(r){ if (r.error && /duplicate|unique/i.test(r.error.message)) { toast('هذا الكود موجود من قبل'); return; } done(r); });
+  }
   if (e.target.id === 'profForm') {
     e.preventDefault();
     var nm = document.getElementById('pf-name').value.trim(); if (!nm) return toast('اكتبي اسم الأخصائية');

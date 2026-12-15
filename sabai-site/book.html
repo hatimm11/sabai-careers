@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=16">
+<link rel="stylesheet" href="/assets/app.css?v=17">
 </head>
 <body class="has-bgv">
 <div class="bgv" aria-hidden="true"><video id="bgv" muted playsinline loop autoplay preload="auto" disablepictureinpicture disableremoteplayback poster="/assets/book-bg.jpg"><source src="/assets/book-bg.mp4" type="video/mp4"></video></div>
@@ -70,7 +70,7 @@ ar:{title:'احجزي جلستك · ساباي',back:'رجوع',home:'الرئي
  s5:'بياناتك وتأكيد الحجز',s5l:'خطوة أخيرة، والدفع عند الوصول.',name:'الاسم',namePh:'الاسم كما تحبين أن نناديك',phone:'رقم الجوال',phoneH:'للتواصل بخصوص حجزك',phoneErr:'أدخلي رقم جوال سعودي صحيح يبدأ بـ 5',
  health:'أسئلة صحية قصيرة',q1:'هل أنتِ حامل؟',q2:'هل لديكِ إصابة أو ألم في منطقة معينة؟',q3:'هل لديكِ حساسية من الزيوت أو الروائح؟',yes:'نعم',no:'لا',
  pregWarn:'ننصح بمساج الحامل لأنه مصمّم لهذه الفترة.',switchPre:'التحويل إلى مساج الحامل',
- summary:'ملخص الحجز',free:'مجانية',diffPre:'الفرق ',freeBanner:'جلستك هذه مجانية من بطاقة ساباي، حتى {m} دقيقة.',freeRow:'بطاقة ساباي',service:'الخدمة',duration:'المدة',when:'الموعد',where:'العنوان',total:'الإجمالي شامل الضريبة',price:'[السعر]',sar:'ر.س',
+ summary:'ملخص الحجز',promoAsk:'لديكِ كود خصم؟',promoPh:'اكتبي الكود',promoApply:'تطبيق',promoRemove:'إزالة',promoRow:'خصم {c}',promoErr:{invalid:'الكود غير صحيح.',not_started:'هذا الكود لم يبدأ بعد.',expired:'انتهت صلاحية هذا الكود.',not_for_service:'هذا الكود لا يشمل هذه الخدمة.',used_up:'انتهى عدد استخدامات هذا الكود.',already_used:'استخدمتِ هذا الكود من قبل.',first_time_only:'هذا الكود للعميلات الجديدات فقط.',free_session:'جلستك هذه مجانية من بطاقة ساباي، فلا حاجة لكود.',network:'تعذّر التحقق من الكود، حاولي مرة أخرى.'},free:'مجانية',diffPre:'الفرق ',freeBanner:'جلستك هذه مجانية من بطاقة ساباي، حتى {m} دقيقة.',freeRow:'بطاقة ساباي',service:'الخدمة',duration:'المدة',when:'الموعد',where:'العنوان',total:'الإجمالي شامل الضريبة',price:'[السعر]',sar:'ر.س',
  pay:'الدفع عند وصول الأخصائية',payH:'اختاري الطريقة التي تناسبك',payOpts:[['cash','نقدًا'],['transfer','تحويل بنكي']],
  policy:'يصلك رابط متابعة لحجزك، ويمكنك الإلغاء منه مجانًا قبل تحرّك الأخصائية إليكِ.',
  next:'التالي',confirm:'تأكيد الحجز',sending:'جارٍ التأكيد…',
@@ -85,7 +85,7 @@ en:{title:'Book your session · Sabai',back:'Back',home:'Home',langTo:'العر�
  s5:'Your details',s5l:'One last step. You pay on arrival.',name:'Name',namePh:'What should we call you?',phone:'Mobile number',phoneH:'So we can reach you about your booking',phoneErr:'Enter a valid Saudi mobile number starting with 5',
  health:'A few health questions',q1:'Are you pregnant?',q2:'Any injury or pain in a specific area?',q3:'Any allergy to oils or scents?',yes:'Yes',no:'No',
  pregWarn:'We recommend prenatal massage, designed for pregnancy.',switchPre:'Switch to prenatal massage',
- summary:'Booking summary',free:'Free',diffPre:'Extra ',freeBanner:'This session is free with your Sabai card, up to {m} minutes.',freeRow:'Sabai card',service:'Service',duration:'Duration',when:'Date & time',where:'Address',total:'Total incl. VAT',price:'[PRICE]',sar:'SAR',
+ summary:'Booking summary',promoAsk:'Have a discount code?',promoPh:'Enter the code',promoApply:'Apply',promoRemove:'Remove',promoRow:'Discount {c}',promoErr:{invalid:'That code is not valid.',not_started:'This code is not active yet.',expired:'This code has expired.',not_for_service:'This code does not cover this service.',used_up:'This code has been fully used.',already_used:'You have already used this code.',first_time_only:'This code is for new clients only.',free_session:'This session is already free with your Sabai card.',network:'Could not check the code. Please try again.'},free:'Free',diffPre:'Extra ',freeBanner:'This session is free with your Sabai card, up to {m} minutes.',freeRow:'Sabai card',service:'Service',duration:'Duration',when:'Date & time',where:'Address',total:'Total incl. VAT',price:'[PRICE]',sar:'SAR',
  pay:'Pay when your therapist arrives',payH:'Choose what suits you',payOpts:[['cash','Cash'],['transfer','Bank transfer']],
  policy:'You get a tracking link for your booking, and can cancel free from it before your therapist sets off.',
  next:'Continue',confirm:'Confirm booking',sending:'Confirming…',
@@ -158,7 +158,22 @@ var FREE = null;
 function normPhone(p){ return String(p || '').replace(/\D/g, '').replace(/^(966|0)/, ''); }
 function setFree(o){ if (!o || !o.loyalty) return false; FREE = {phone: o.phone, ready: !!o.loyalty.ready, max: o.loyalty.free_max || 60}; return true; }
 function isFree(){ return !!(FREE && FREE.ready && normPhone(S.phone) === FREE.phone); }
+// discount code: checked on the server for this service, length and mobile number
+var PROMO = null, UI_PROMO = {open: false, text: '', busy: false, err: ''};
+function promoKey(){ return [S.service, S.duration, normPhone(S.phone)].join('|'); }
+function promoValid(){ return !!(PROMO && PROMO.ok && PROMO.key === promoKey() && !isFree()); }
+function applyPromo(code){
+  code = String(code || '').trim().toUpperCase(); if (!code) return;
+  UI_PROMO.busy = true; UI_PROMO.err = ''; UI_PROMO.text = code; rerender();
+  X.rpc('check_promo', {p_code: code, p_service: S.service, p_duration: S.duration, p_phone: S.phone || ''}).then(function(r){
+    UI_PROMO.busy = false;
+    if (r && r.ok) { PROMO = Object.assign({key: promoKey()}, r); S.promo = r.code; UI_PROMO.open = false; }
+    else { PROMO = null; S.promo = ''; UI_PROMO.err = L.promoErr[r && r.error] || L.promoErr.invalid; }
+    rerender();
+  }).catch(function(){ UI_PROMO.busy = false; UI_PROMO.err = L.promoErr.network; rerender(); });
+}
 function priceShow(id, d){
+  if (promoValid() && PROMO.total != null && S.service === id && S.duration === d) return money(PROMO.total);
   if (!isFree()) return price(id, d);
   if (d <= FREE.max) return L.free;
   var p = PRICES[id] || {};
@@ -340,7 +355,17 @@ function render(){
     h += '<div class="kv"><span>' + L.when + '</span><span>' + fmtDate(S.date) + ' · ' + fmtTime(S.time) + '</span></div>';
     h += '<div class="kv"><span>' + L.where + '</span><span>' + esc(S.district) + '، ' + X.cityName(S.city, LANG) + '</span></div>';
     if (isFree()) h += '<div class="kv"><span>' + L.freeRow + '</span><span class="free-tag">' + L.free + '</span></div>';
+    var pv = promoValid();
+    if (pv) h += '<div class="kv"><span>' + L.promoRow.replace('{c}', '<b dir="ltr">' + esc(PROMO.code) + '</b>') + '</span><span style="color:#546849">' + (PROMO.discount != null ? '−' + money(PROMO.discount) : '') + '</span></div>';
     h += '<div class="kv total"><span>' + L.total + '</span><span>' + priceShow(S.service, S.duration) + '</span></div></div>';
+    if (!isFree()) {
+      if (pv) h += '<p class="promo-ok">' + L.promoRow.replace('{c}', '<b dir="ltr">' + esc(PROMO.code) + '</b>') + ' <button type="button" class="ghost" id="promoOff" style="margin:0 8px">' + L.promoRemove + '</button></p>';
+      else if (!UI_PROMO.open) h += '<p style="margin:-8px 0 18px"><button type="button" class="ghost" id="promoOpen" style="margin:0">' + L.promoAsk + '</button></p>';
+      else {
+        h += '<div class="promo-row"><input class="in" id="promoIn" maxlength="20" autocapitalize="characters" autocomplete="off" spellcheck="false" dir="ltr" placeholder="' + L.promoPh + '" value="' + esc(UI_PROMO.text) + '"><button type="button" class="btn sm" id="promoGo"' + (UI_PROMO.busy ? ' disabled' : '') + '>' + L.promoApply + '</button></div>';
+        if (UI_PROMO.err) h += '<p class="err" role="alert" style="margin:-10px 0 16px">' + esc(UI_PROMO.err) + '</p>';
+      }
+    }
     h += '<p class="sub" style="margin-bottom:4px">' + L.pay + '</p><p class="note" style="margin-bottom:10px">' + L.payH + '</p><div class="grid3" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:18px">';
     L.payOpts.forEach(function(o){ h += '<button type="button" class="chip" data-pay="' + o[0] + '" ' + pr(o[0], S.pay) + '>' + o[1] + '</button>'; });
     h += '</div><p class="note">' + L.policy + '</p>';
@@ -350,6 +375,7 @@ function render(){
   var next = document.getElementById('next');
   next.textContent = sending ? L.sending : RES ? L.rConfirm : (S.step === 5 ? L.confirm : L.next);
   syncNext(); updateSum();
+  if (S.step === 5 && S.promo && !UI_PROMO.busy && !promoValid() && !UI_PROMO.err && !isFree()) applyPromo(S.promo);
   save();
   if (S.step === 4) ensureMap();
 }
@@ -382,6 +408,9 @@ document.getElementById('app').addEventListener('click', function(e){
   if (b.dataset.q) { S[b.dataset.q] = b.dataset.v; }
   if (b.id === 'toPrenatal') { S.service = 'prenatal'; }
   if (b.dataset.pay) { S.pay = b.dataset.pay; }
+  if (b.id === 'promoOpen') { UI_PROMO.open = true; UI_PROMO.err = ''; rerender(); var pi = document.getElementById('promoIn'); if (pi) pi.focus(); return; }
+  if (b.id === 'promoGo') { var pin = document.getElementById('promoIn'); applyPromo(pin ? pin.value : ''); return; }
+  if (b.id === 'promoOff') { PROMO = null; S.promo = ''; UI_PROMO = {open: false, text: '', busy: false, err: ''}; }
   if (b.id === 'savePin') {
     if (MAP) setPin(MAP.getCenter());
     if (!S.lat) { mapMsg(L.mapH); return; }
@@ -416,7 +445,9 @@ document.getElementById('app').addEventListener('click', function(e){
   }
   rerender();
 });
+document.getElementById('app').addEventListener('keydown', function(e){ if (e.target.id === 'promoIn' && e.key === 'Enter') { e.preventDefault(); applyPromo(e.target.value); } });
 document.getElementById('app').addEventListener('input', function(e){
+  if (e.target.id === 'promoIn') { UI_PROMO.text = e.target.value.toUpperCase(); return; }
   var k = e.target.dataset.k; if (!k) return; var v = e.target.value;
   if (k === 'district' || k === 'address') TYPED[k] = true;
   if (k === 'phone') { v = v.replace(/\D/g, ''); e.target.value = v; document.getElementById('phoneErr').hidden = !(v.length >= 9 && !phoneOk(v)); }
@@ -448,7 +479,7 @@ document.getElementById('next').addEventListener('click', function(){
   sending = true; errMsg = ''; rerender();
   X.rpc('create_booking', {p: {service_id: S.service, duration: S.duration, starts_at: startsAt(S.date, S.time), name: S.name.trim(), phone: S.phone,
     city: S.city, district: S.district.trim(), address: S.address.trim(), notes: S.notes.trim(), lat: S.lat, lng: S.lng,
-    q_pregnant: S.q1 === 'yes', q_injury: S.q2 === 'yes', q_allergy: S.q3 === 'yes', pay_method: S.pay, rebook: S.rebook, me: (S.me && normPhone(S.phone) === S.mePhone ? S.me : X.meFor(S.phone))}})
+    q_pregnant: S.q1 === 'yes', q_injury: S.q2 === 'yes', q_allergy: S.q3 === 'yes', pay_method: S.pay, rebook: S.rebook, promo: promoValid() ? PROMO.code : '', me: (S.me && normPhone(S.phone) === S.mePhone ? S.me : X.meFor(S.phone))}})
   .then(function(r){
     X.rememberMe(S.phone, r.me);
     try { sessionStorage.removeItem(KEY); localStorage.setItem('sabai_last', JSON.stringify({name: S.name, phone: S.phone, city: S.city, district: S.district, address: S.address, notes: S.notes, lat: S.lat, lng: S.lng, token: r.token})); } catch (e) {}
@@ -456,6 +487,7 @@ document.getElementById('next').addEventListener('click', function(){
   })
   .catch(function(err){
     sending = false; errMsg = L.err[err.code] || L.err.def;
+    if (err.code && err.code.indexOf('promo_') === 0) { PROMO = null; S.promo = ''; UI_PROMO = {open: true, text: '', busy: false, err: L.promoErr[err.code.slice(6)] || L.promoErr.invalid}; errMsg = ''; rerender(); return; }
     if (err.code === 'slot_taken' || err.code === 'invalid_time' || err.code === 'outside_hours') { delete BUSY[busyKey(S.date)]; S.time = null; S.step = 3; render(); loadBusy(S.date).then(rerender); var a = document.getElementById('app'); a.insertAdjacentHTML('afterbegin', '<div class="warn" role="alert">' + esc(errMsg) + '</div>'); return; }
     rerender();
   });
