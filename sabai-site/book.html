@@ -175,7 +175,7 @@ function ensureMap(){
       MAPEL = document.createElement('div'); MAPEL.className = 'map'; MAPEL.dir = 'ltr';
       slot.insertBefore(MAPEL, slot.firstChild);
       var v = startView();
-      MAP = lf.map(MAPEL, {center: v[0], zoom: v[1], scrollWheelZoom: false});
+      MAP = lf.map(MAPEL, {center: v[0], zoom: v[1], minZoom: 5, scrollWheelZoom: false, inertiaMaxSpeed: 900, maxBounds: [[15.5, 33.5], [33, 56.5]], maxBoundsViscosity: 0.9});
       MAP.attributionControl.setPrefix(false);
       lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; OpenStreetMap', referrerPolicy: 'strict-origin-when-cross-origin'}).addTo(MAP);
       MAP.on('movestart', function(){ if (!MAP_PROG) liftPin(true); });
