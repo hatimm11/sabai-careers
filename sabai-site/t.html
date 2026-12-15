@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>متابعة الحجز · ساباي</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FBF7F2">
+<meta property="og:type" content="website">
+<meta property="og:title" content="متابعة حجزك · ساباي">
+<meta property="og:description" content="تابعي حالة جلستك لحظة بلحظة.">
+<meta property="og:image" content="https://sabai-pink.vercel.app/assets/og-ar.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/assets/lotus.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<header class="top">
+<div class="top-in">
+<a class="back" id="homeBack" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="homeLabel"></span></a>
+<a class="brand" id="home" href="/" aria-label="Sabai"><img src="/assets/lotus.png" alt=""><img src="/assets/wordmark.png" alt="Sabai" style="height:19px"></a>
+<a class="lang" id="lang" href="#"></a>
+</div>
+</header>
+<main id="app" aria-live="polite"><p class="muted" id="loading"></p></main>
+
+<script src="/assets/sabai.js"></script>
+<script>
+var X = window.Sabai, Q = new URLSearchParams(location.search), TOKEN = Q.get('k') || '', LANG = Q.get('lang') === 'en' ? 'en' : 'ar', JUST = Q.get('new') === '1';
+var T = {
+ar:{title:'متابعة الحجز · ساباي',home:'الرئيسية',langTo:'English',loading:'جارٍ تحميل حجزك…',notFound:'لم نجد هذا الحجز. تأكدي من الرابط.',
+ booking:'حجز رقم',justBooked:'تم استلام حجزك. احفظي هذا الرابط لتتابعي حجزك منه.',
+ st:{wait:['استلمنا حجزك','نؤكد لكِ الأخصائية قريبًا، وتظهر هنا مباشرة.'],accepted:['تم تأكيد حجزك','أخصائيتك {n} ستكون عندك في الموعد.'],on_way:['{n} في الطريق إليكِ','جهّزي مكانًا هادئًا للجلسة.'],arrived:['{n} وصلت','أخصائيتك عند بابك الآن.'],in_session:['استمتعي بجلستك','نتمنى لكِ وقتًا مريحًا.'],cancelled:['تم إلغاء الحجز','لم يُخصم منكِ أي مبلغ.']},
+ tl:['استلام الحجز','تأكيد الأخصائية','في الطريق إليكِ','وصلت الأخصائية','بدأت الجلسة','انتهت الجلسة'],
+ details:'تفاصيل الحجز',service:'الخدمة',when:'الموعد',where:'العنوان',therapist:'الأخصائية',payOn:'الدفع عند الوصول',paid:'تم الدفع',total:'الإجمالي',price:'[السعر]',sar:'ر.س',min:'دقيقة',
+ save:'احفظي رابط المتابعة',copy:'نسخ',copied:'تم النسخ',share:'إرسال الرابط لنفسك',ics:'أضيفي الموعد إلى التقويم',
+ custom:'خصّصي جلستك',customH:'اختاري نوع الجلسة ودرجة الضغط والرائحة، أو اتركيها للأخصائية لتسألك عند وصولها.',type:'نوع الجلسة',pressure:'درجة الضغط',scent:'الرائحة',savePrefs:'حفظ التفضيلات',saved:'حفظنا تفضيلاتك، وستراها أخصائيتك قبل الموعد.',
+ cancel:'إلغاء الحجز',cancelQ:'هل تريدين إلغاء هذا الحجز؟',cancelYes:'نعم، ألغي الحجز',keep:'لا، أبقيه',
+ rateT:'كيف كانت جلستك؟',rateL:'تقييمك يساعدنا ويحفظ تفضيلاتك لجلستك القادمة.',pressFb:'الضغط كان',fb:[['lighter','أقوى مما أردت'],['right','مناسبًا'],['firmer','أخف مما أردت']],comment:'ملاحظة (اختياري)',send:'إرسال التقييم',
+ thanksT:'شكرًا لتقييمك',thanksL:'سعدنا بخدمتك، ونتطلع لرؤيتك مجددًا.',rebook:'احجزي جلستك القادمة',rebookSame:'نفس الخدمة والعنوان، اختاري الموعد فقط',other:'اختاري خدمة أخرى',bookAgain:'احجزي من جديد',err:'حدث خطأ، حاولي مرة أخرى.',updated:'يتحدّث تلقائيًا'},
+en:{title:'Track your booking · Sabai',home:'Home',langTo:'العربية',loading:'Loading your booking…',notFound:'We could not find this booking. Please check the link.',
+ booking:'Booking',justBooked:'We received your booking. Save this link to track it.',
+ st:{wait:['We received your booking','We will confirm your therapist shortly, and she will appear here.'],accepted:['Your booking is confirmed','{n} will be with you at your appointment.'],on_way:['{n} is on her way','Prepare a quiet space for your session.'],arrived:['{n} has arrived','Your therapist is at your door.'],in_session:['Enjoy your session','We hope you have a restful time.'],cancelled:['Booking cancelled','You have not been charged.']},
+ tl:['Booking received','Therapist confirmed','On her way','Therapist arrived','Session started','Session finished'],
+ details:'Booking details',service:'Service',when:'Date & time',where:'Address',therapist:'Therapist',payOn:'Pay on arrival',paid:'Paid',total:'Total',price:'[PRICE]',sar:'SAR',min:'minutes',
+ save:'Save your tracking link',copy:'Copy',copied:'Copied',share:'Send the link to yourself',ics:'Add to calendar',
+ custom:'Tailor your session',customH:'Choose session type, pressure and scent, or let your therapist ask when she arrives.',type:'Session type',pressure:'Pressure',scent:'Scent',savePrefs:'Save preferences',saved:'Saved. Your therapist will see them before the appointment.',
+ cancel:'Cancel booking',cancelQ:'Do you want to cancel this booking?',cancelYes:'Yes, cancel it',keep:'No, keep it',
+ rateT:'How was your session?',rateL:'Your rating helps us and saves your preferences for next time.',pressFb:'The pressure was',fb:[['lighter','Firmer than I liked'],['right','Just right'],['firmer','Lighter than I liked']],comment:'Note (optional)',send:'Send rating',
+ thanksT:'Thank you for your rating',thanksL:'It was a pleasure. We look forward to seeing you again.',rebook:'Book your next session',rebookSame:'Same service and address, just pick a time',other:'Choose another service',bookAgain:'Book again',err:'Something went wrong. Please try again.',updated:'Updates automatically'}
+};
+var L = T[LANG];
+document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr'; document.title = L.title;
+document.getElementById('homeLabel').textContent = L.home;
+document.getElementById('homeBack').href = document.getElementById('home').href = LANG === 'en' ? '/en' : '/';
+var la = document.getElementById('lang'); la.textContent = L.langTo;
+la.href = '/t?k=' + encodeURIComponent(TOKEN) + (LANG === 'ar' ? '&lang=en' : '');
+document.getElementById('loading').textContent = L.loading;
+if (JUST) history.replaceState(null, '', '/t?k=' + encodeURIComponent(TOKEN) + (LANG === 'en' ? '&lang=en' : ''));
+
+var B = null, UI = {prefsOpen: false, confirmCancel: false, prefs: null, savedPrefs: false, stars: 0, fb: null, comment: '', busy: false, err: '', copied: false}, timer = null;
+var esc = X.esc;
+function n(s){ return s.replace('{n}', esc(B.therapist || (LANG === 'ar' ? 'أخصائيتك' : 'Your therapist'))); }
+function money(v){ return v ? (+v).toLocaleString(LANG === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US') + ' ' + L.sar : L.price + ' ' + L.sar; }
+function star(i){ return '<button type="button" class="star' + (i <= UI.stars ? ' on' : '') + '" data-star="' + i + '" aria-label="' + i + '/5" aria-pressed="' + (i === UI.stars) + '"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button>'; }
+function link(){ return location.origin + '/t?k=' + encodeURIComponent(TOKEN) + (LANG === 'en' ? '&lang=en' : ''); }
+
+function render(){
+  var app = document.getElementById('app'), h = '';
+  if (!B) { app.innerHTML = '<p class="lead" style="margin-top:20px">' + L.notFound + '</p><a class="btn full" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="/book' + (LANG === 'en' ? '?lang=en' : '') + '">' + L.bookAgain + '</a>'; return; }
+  var svc = LANG === 'ar' ? B.service_ar : B.service_en, when = X.fmtDate(B.starts_at, LANG) + ' · ' + X.fmtTime(B.starts_at, LANG);
+  var done = B.status === 'completed';
+  h += '<p class="step-no">' + L.booking + ' <span dir="ltr">' + esc(B.ref) + '</span></p>';
+  if (JUST && !done && B.status !== 'cancelled') h += '<div class="banner">' + L.justBooked + '</div>';
+
+  if (done && !B.rating) {
+    h += '<div class="done" style="padding-top:4px"><h1>' + L.rateT + '</h1><p class="lead">' + L.rateL + '</p><div class="stars" role="group" aria-label="' + L.rateT + '">';
+    for (var i = 1; i <= 5; i++) h += star(i);
+    h += '</div></div><p class="sub">' + L.pressFb + '</p><div class="grid3" style="margin-bottom:18px">';
+    L.fb.forEach(function(f){ h += '<button type="button" class="chip" data-fb="' + f[0] + '" aria-pressed="' + (UI.fb === f[0]) + '">' + f[1] + '</button>'; });
+    h += '</div><div class="field"><label for="cm">' + L.comment + '</label><textarea class="in" id="cm" maxlength="1000" rows="3">' + esc(UI.comment) + '</textarea></div>';
+    if (UI.err) h += '<div class="warn" role="alert">' + esc(UI.err) + '</div>';
+    h += '<button type="button" class="btn full" id="sendRate"' + (UI.stars && !UI.busy ? '' : ' disabled') + '>' + L.send + '</button>';
+    app.innerHTML = h; return;
+  }
+  if (done && B.rating) {
+    h += '<div class="done"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="30" stroke="#546849" stroke-width="2"/><path d="M20 33l8 8 16-17" stroke="#546849" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>' + L.thanksT + '</h1><p class="lead">' + L.thanksL + '</p></div>';
+    h += '<div class="card"><h2>' + L.rebook + '</h2><div class="kv"><span>' + L.service + '</span><span>' + esc(svc) + ' · ' + B.duration + ' ' + L.min + '</span></div><div class="kv"><span>' + L.where + '</span><span>' + esc(B.district) + '، ' + esc(X.cityName(B.city, LANG)) + '</span></div><p class="note" style="margin:10px 0 14px">' + L.rebookSame + '</p></div>';
+    h += '<div class="stack" style="margin-top:0"><a class="btn full" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="/book?rebook=' + encodeURIComponent(TOKEN) + (LANG === 'en' ? '&lang=en' : '') + '">' + L.rebook + '</a><a class="btn full light" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="/book' + (LANG === 'en' ? '?lang=en' : '') + '">' + L.other + '</a></div>';
+    app.innerHTML = h; return;
+  }
+  // live status
+  var key = B.status === 'new' || B.status === 'assigned' ? 'wait' : B.status;
+  var st = L.st[key] || L.st.wait;
+  h += '<h1>' + n(st[0]) + '</h1><p class="lead">' + n(st[1]) + '</p>';
+  if (B.status === 'cancelled') {
+    h += '<a class="btn full" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="/book' + (LANG === 'en' ? '?lang=en' : '') + '">' + L.bookAgain + '</a>';
+    app.innerHTML = h; return;
+  }
+  var idx = {new:0, assigned:0, accepted:1, on_way:2, arrived:3, in_session:4}[B.status] || 0;
+  var times = [B.created_at, B.accepted_at, B.on_way_at, B.arrived_at, B.started_at, B.completed_at];
+  h += '<ol class="tl">';
+  L.tl.forEach(function(lbl, i){
+    var cls = i < idx ? 'done' : i === idx ? (i === 0 && idx === 0 ? 'done' : 'now') : 'todo';
+    if (i === 0) cls = 'done';
+    var label = i === 1 && B.therapist && idx >= 1 ? lbl + ' · ' + esc(B.therapist) : lbl;
+    h += '<li class="' + cls + '"><span class="dot"></span><span class="lbl">' + label + '</span>' + (times[i] && i <= idx ? '<span class="tm">' + X.fmtTime(times[i], LANG) + '</span>' : '') + '</li>';
+  });
+  h += '</ol>';
+  h += '<div class="card"><h2>' + L.details + '</h2>';
+  h += '<div class="kv"><span>' + L.service + '</span><span>' + esc(svc) + ' · ' + B.duration + ' ' + L.min + '</span></div>';
+  h += '<div class="kv"><span>' + L.when + '</span><span>' + when + '</span></div>';
+  h += '<div class="kv"><span>' + L.where + '</span><span>' + esc(B.district) + '، ' + esc(X.cityName(B.city, LANG)) + '</span></div>';
+  if (B.therapist && idx >= 1) h += '<div class="kv"><span>' + L.therapist + '</span><span>' + esc(B.therapist) + '</span></div>';
+  h += '<div class="kv total"><span>' + (B.paid ? L.paid : L.payOn + ' · ' + X.PAY[B.pay_method][LANG]) + '</span><span>' + money(B.price) + '</span></div></div>';
+
+  var early = ['new','assigned','accepted'].indexOf(B.status) > -1;
+  if (early) {
+    h += '<p class="sub">' + L.save + '</p><div class="linkrow"><input class="in" readonly value="' + esc(link()) + '" aria-label="' + L.save + '"><button type="button" class="btn sm light" id="copy">' + (UI.copied ? L.copied : L.copy) + '</button></div>';
+    h += '<div class="stack" style="margin-top:14px"><button type="button" class="btn full light" id="share">' + L.share + '</button><button type="button" class="btn full light" id="ics">' + L.ics + '</button><button type="button" class="btn full" id="customBtn" aria-expanded="' + UI.prefsOpen + '">' + L.custom + '</button></div>';
+    if (UI.prefsOpen) {
+      var P = UI.prefs;
+      h += '<div class="prefs"><p class="note">' + L.customH + '</p><p class="sub">' + L.type + '</p><div class="grid3" style="grid-template-columns:repeat(2,minmax(0,1fr))">';
+      ['relax','thera'].forEach(function(t){ h += '<button type="button" class="chip" data-pt="' + t + '" aria-pressed="' + (P.type === t) + '">' + X.TYPES[t][LANG] + '</button>'; });
+      h += '</div><p class="sub">' + L.pressure + '</p><div class="scale">';
+      X.PRESSURE[LANG].forEach(function(p, i){ h += '<button type="button" class="chip" data-pp="' + i + '" aria-pressed="' + (P.pressure === i) + '"' + (B.q_pregnant && i > 2 ? ' disabled' : '') + '>' + p + '</button>'; });
+      h += '</div><p class="sub">' + L.scent + '</p><div class="grid3" style="grid-template-columns:repeat(2,minmax(0,1fr))">';
+      Object.keys(X.SCENTS).forEach(function(k){ var sc = X.SCENTS[k]; if (B.q_allergy && k !== 'none') return; if (sc.season !== 'all' && sc.season !== X.season()) return; h += '<button type="button" class="chip" data-ps="' + k + '" aria-pressed="' + (P.scent === k) + '">' + sc[LANG] + '</button>'; });
+      h += '</div><button type="button" class="btn full" id="savePrefs" style="margin-top:20px">' + L.savePrefs + '</button>' + (UI.savedPrefs ? '<p class="ok">' + L.saved + '</p>' : '') + '</div>';
+    }
+    if (!UI.confirmCancel) h += '<p style="margin:22px 0 0"><button type="button" class="ghost danger" id="cancel">' + L.cancel + '</button></p>';
+    else h += '<div class="warn" style="margin-top:22px">' + L.cancelQ + '<div class="row-btns" style="margin-top:10px"><button type="button" class="btn sm" id="cancelYes">' + L.cancelYes + '</button><button type="button" class="btn sm light" id="cancelNo">' + L.keep + '</button></div></div>';
+  }
+  if (UI.err) h += '<div class="warn" role="alert" style="margin-top:16px">' + esc(UI.err) + '</div>';
+  h += '<p class="note" style="margin-top:22px">' + L.updated + '</p>';
+  app.innerHTML = h;
+}
+
+function load(){
+  return X.rpc('track_booking', {p_token: TOKEN}).then(function(r){
+    B = r;
+    if (B && !UI.prefs) UI.prefs = {type: B.prefs.type, pressure: B.prefs.pressure, scent: B.prefs.scent};
+    render();
+    clearTimeout(timer);
+    if (B && B.status !== 'cancelled' && B.status !== 'completed' && !UI.prefsOpen) timer = setTimeout(load, 15000);
+    else if (B && UI.prefsOpen) timer = setTimeout(load, 30000);
+  }).catch(function(){ if (!B) { document.getElementById('loading').textContent = L.err; } timer = setTimeout(load, 20000); });
+}
+
+document.getElementById('app').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b || b.disabled) return;
+  UI.err = '';
+  if (b.dataset.star) { UI.stars = +b.dataset.star; }
+  else if (b.dataset.fb) { UI.fb = b.dataset.fb; }
+  else if (b.id === 'sendRate') {
+    UI.busy = true; UI.comment = (document.getElementById('cm') || {}).value || '';
+    X.rpc('rate_booking', {p_token: TOKEN, p_stars: UI.stars, p_pressure: UI.fb, p_comment: UI.comment}).then(function(){ UI.busy = false; return load(); }).catch(function(){ UI.busy = false; UI.err = L.err; render(); });
+  }
+  else if (b.id === 'copy') { (navigator.clipboard ? navigator.clipboard.writeText(link()) : Promise.reject()).then(function(){ UI.copied = true; render(); setTimeout(function(){ UI.copied = false; render(); }, 2000); }).catch(function(){}); return; }
+  else if (b.id === 'share') {
+    var txt = (LANG === 'ar' ? 'رابط متابعة حجزي في ساباي: ' : 'My Sabai booking: ') + link();
+    if (navigator.share) { navigator.share({title: 'Sabai', text: txt, url: link()}).catch(function(){}); } else { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener'); }
+    return;
+  }
+  else if (b.id === 'ics') { X.ics({ref: B.ref, starts_at: B.starts_at, duration: B.duration, title: (LANG === 'ar' ? 'جلسة مساج · ساباي' : 'Massage session · Sabai'), desc: link()}); return; }
+  else if (b.id === 'customBtn') { UI.prefsOpen = !UI.prefsOpen; UI.savedPrefs = false; }
+  else if (b.dataset.pt) { UI.prefs.type = b.dataset.pt; UI.savedPrefs = false; }
+  else if (b.dataset.pp) { UI.prefs.pressure = +b.dataset.pp; UI.savedPrefs = false; }
+  else if (b.dataset.ps) { UI.prefs.scent = b.dataset.ps; UI.savedPrefs = false; }
+  else if (b.id === 'savePrefs') {
+    X.rpc('set_prefs', {p_token: TOKEN, p_type: UI.prefs.type || null, p_pressure: UI.prefs.pressure == null ? null : UI.prefs.pressure, p_scent: UI.prefs.scent || null}).then(function(ok){ UI.savedPrefs = !!ok; if (!ok) UI.err = L.err; render(); }).catch(function(){ UI.err = L.err; render(); });
+    return;
+  }
+  else if (b.id === 'cancel') { UI.confirmCancel = true; }
+  else if (b.id === 'cancelNo') { UI.confirmCancel = false; }
+  else if (b.id === 'cancelYes') { X.rpc('cancel_booking', {p_token: TOKEN}).then(function(){ UI.confirmCancel = false; return load(); }).catch(function(){ UI.err = L.err; render(); }); return; }
+  var y = window.scrollY; render(); window.scrollTo(0, y);
+});
+document.getElementById('app').addEventListener('input', function(e){ if (e.target.id === 'cm') UI.comment = e.target.value; });
+if (!TOKEN) { B = null; render(); } else load();
+</script>
+</body>
+</html>

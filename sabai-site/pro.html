@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="th" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sabai Pro</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FBF7F2">
+<link rel="icon" type="image/png" href="/assets/lotus.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="/assets/app.css">
+<style>html[lang="th"] body{font-family:'IBM Plex Sans Thai','IBM Plex Sans','IBM Plex Sans Arabic',sans-serif}</style>
+</head>
+<body>
+<header class="top">
+<div class="top-in">
+<span class="muted" id="hello" style="font-size:14px;font-weight:600"></span>
+<span class="brand"><img src="/assets/lotus.png" alt=""><img src="/assets/wordmark.png" alt="Sabai" style="height:19px"></span>
+<span class="lang" style="gap:12px" id="langs"></span>
+</div>
+</header>
+<main id="app" aria-live="polite"></main>
+<script src="/assets/sabai.js"></script>
+<script>
+var X = window.Sabai, Q = new URLSearchParams(location.search), TOKEN = Q.get('k') || '';
+var LANG = localStorage.getItem('sabai_pro_lang') || null;
+var T = {
+th:{hi:'สวัสดี',jobs:'งานของคุณ',none:'ยังไม่มีงานตอนนี้ งานใหม่จะแสดงที่นี่',bad:'ลิงก์ไม่ถูกต้อง กรุณาติดต่อผู้ดูแล',min:'นาที',
+ st:{assigned:'งานใหม่ รอรับงาน',accepted:'รับงานแล้ว',on_way:'กำลังเดินทาง',arrived:'ถึงแล้ว',in_session:'กำลังนวด',completed:'เสร็จแล้ว'},
+ act:{accept:'รับงาน',decline:'ปฏิเสธงาน',on_way:'ฉันกำลังเดินทาง',arrived:'ฉันถึงแล้ว',start:'เริ่มนวด',complete:'นวดเสร็จแล้ว',paid:'รับเงินแล้ว'},
+ customer:'ลูกค้า',address:'ที่อยู่',notes:'หมายเหตุ',map:'เปิดแผนที่',call:'โทร',wa:'WhatsApp',health:'สุขภาพ',preg:'ตั้งครรภ์',injury:'มีอาการบาดเจ็บ/ปวด',allergy:'แพ้น้ำมัน/กลิ่น',prefs:'ความต้องการของลูกค้า',type:'ประเภท',pressure:'แรงกด',scent:'กลิ่น',pay:'ชำระเงินเมื่อถึง',paid:'ชำระแล้ว',price:'[ราคา]',sar:'SAR',today:'วันนี้',updated:'อัปเดตอัตโนมัติ',err:'เกิดข้อผิดพลาด ลองอีกครั้ง',confirmDecline:'ยืนยันการปฏิเสธงาน?',yes:'ยืนยัน',no:'ยกเลิก'},
+en:{hi:'Hello',jobs:'Your jobs',none:'No jobs right now. New jobs will appear here.',bad:'This link is not valid. Please contact the admin.',min:'min',
+ st:{assigned:'New job, please accept',accepted:'Accepted',on_way:'On the way',arrived:'Arrived',in_session:'In session',completed:'Completed'},
+ act:{accept:'Accept job',decline:'Decline',on_way:'I am on my way',arrived:'I have arrived',start:'Start session',complete:'Finish session',paid:'Payment received'},
+ customer:'Customer',address:'Address',notes:'Notes',map:'Open map',call:'Call',wa:'WhatsApp',health:'Health',preg:'Pregnant',injury:'Injury or pain',allergy:'Oil/scent allergy',prefs:'Customer preferences',type:'Type',pressure:'Pressure',scent:'Scent',pay:'Pay on arrival',paid:'Paid',price:'[PRICE]',sar:'SAR',today:'Today',updated:'Updates automatically',err:'Something went wrong. Try again.',confirmDecline:'Decline this job?',yes:'Yes',no:'No'},
+ar:{hi:'أهلًا',jobs:'جلساتك',none:'لا توجد جلسات الآن، وستظهر الجلسات الجديدة هنا.',bad:'الرابط غير صحيح، تواصلي مع الإدارة.',min:'دقيقة',
+ st:{assigned:'جلسة جديدة، بانتظار قبولك',accepted:'مقبولة',on_way:'في الطريق',arrived:'وصلتِ',in_session:'الجلسة جارية',completed:'انتهت'},
+ act:{accept:'قبول الجلسة',decline:'اعتذار',on_way:'أنا في الطريق',arrived:'وصلت',start:'بدء الجلسة',complete:'إنهاء الجلسة',paid:'استلمت المبلغ'},
+ customer:'العميلة',address:'العنوان',notes:'ملاحظات',map:'فتح الخريطة',call:'اتصال',wa:'واتساب',health:'صحية',preg:'حامل',injury:'إصابة أو ألم',allergy:'حساسية زيوت/روائح',prefs:'تفضيلات العميلة',type:'النوع',pressure:'الضغط',scent:'الرائحة',pay:'الدفع عند الوصول',paid:'تم الدفع',price:'[السعر]',sar:'ر.س',today:'اليوم',updated:'يتحدّث تلقائيًا',err:'حدث خطأ، حاولي مرة أخرى.',confirmDecline:'تأكيد الاعتذار عن الجلسة؟',yes:'نعم',no:'لا'}
+};
+var D = null, busy = false, err = '', askDecline = null, timer = null;
+var esc = X.esc;
+function L(){ return T[LANG || 'th']; }
+function setLang(l){ LANG = l; try { localStorage.setItem('sabai_pro_lang', l); } catch (e) {} document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'; render(); }
+function langs(){
+  var h = ''; [['th','ไทย'],['en','EN'],['ar','ع']].forEach(function(x){ h += '<button type="button" data-lang="' + x[0] + '" style="background:none;border:0;cursor:pointer;font:inherit;font-size:14px;min-height:44px;padding:0 4px;' + (LANG === x[0] ? 'font-weight:700;text-decoration:underline;text-underline-offset:6px' : 'color:#6E5D69') + '">' + x[1] + '</button>'; });
+  document.getElementById('langs').innerHTML = h;
+}
+function nextActs(b){
+  return {assigned:['accept','decline'], accepted:['on_way','decline'], on_way:['arrived'], arrived:['start'], in_session:['complete']}[b.status] || [];
+}
+function render(){
+  langs();
+  var l = L(), app = document.getElementById('app'), h = '';
+  if (!D) { app.innerHTML = '<p class="lead" style="margin-top:24px">' + l.bad + '</p>'; return; }
+  document.getElementById('hello').textContent = l.hi + ' ' + D.name.split(' ')[0];
+  h += '<h1>' + l.jobs + '</h1><p class="note">' + l.updated + '</p>';
+  if (!D.bookings.length) h += '<p class="lead" style="margin-top:20px">' + l.none + '</p>';
+  D.bookings.forEach(function(b){
+    var lang = LANG || 'th', svc = X.SERVICES[b.service_id] ? X.SERVICES[b.service_id][lang] : b.service_en;
+    var maps = b.lat ? 'https://www.google.com/maps?q=' + b.lat + ',' + b.lng : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(b.address + ' ' + b.district + ' ' + X.cityName(b.city, 'ar'));
+    h += '<div class="job"><div class="bk-h"><span class="when">' + X.fmtShort(b.starts_at, lang) + '</span><span class="badge b-' + b.status + '">' + (l.st[b.status] || b.status) + '</span></div>';
+    h += '<p style="margin:0 0 8px;font-size:16px;font-weight:600">' + esc(svc) + ' · ' + b.duration + ' ' + l.min + '</p>';
+    if (b.q_pregnant || b.q_injury || b.q_allergy) { h += '<p style="margin:0 0 8px">'; if (b.q_pregnant) h += '<span class="flag">' + l.preg + '</span>'; if (b.q_injury) h += '<span class="flag">' + l.injury + '</span>'; if (b.q_allergy) h += '<span class="flag">' + l.allergy + '</span>'; h += '</p>'; }
+    if (b.pref_type || b.pref_pressure != null || b.pref_scent) {
+      var pr = []; if (b.pref_type) pr.push(X.TYPES[b.pref_type][lang]); if (b.pref_pressure != null) pr.push(l.pressure + ': ' + X.PRESSURE[lang][b.pref_pressure]); if (b.pref_scent && X.SCENTS[b.pref_scent]) pr.push(X.SCENTS[b.pref_scent][lang]);
+      h += '<p style="margin:0 0 8px;font-size:14.5px"><b>' + l.prefs + ':</b> ' + esc(pr.join(' · ')) + '</p>';
+    }
+    h += '<div class="kv"><span>' + l.customer + '</span><span>' + esc(b.name) + '</span></div>';
+    h += '<div class="kv"><span>' + l.address + '</span><span dir="auto">' + esc(X.cityName(b.city, lang)) + ' · ' + esc(b.district) + '<br>' + esc(b.address) + '</span></div>';
+    if (b.notes) h += '<div class="kv"><span>' + l.notes + '</span><span dir="auto">' + esc(b.notes) + '</span></div>';
+    h += '<div class="kv"><span>' + (b.paid ? l.paid : l.pay + ' · ' + X.PAY[b.pay_method][lang]) + '</span><span>' + (b.price ? (+b.price) + ' ' + l.sar : l.price) + '</span></div>';
+    h += '<div class="row-btns" style="margin-top:12px"><a class="lnkbtn" href="' + maps + '" target="_blank" rel="noopener">' + l.map + '</a><a class="lnkbtn" href="tel:+966' + esc(b.phone) + '">' + l.call + '</a><a class="lnkbtn" href="https://wa.me/966' + esc(b.phone) + '" target="_blank" rel="noopener">' + l.wa + '</a></div>';
+    h += '<div class="act">';
+    if (askDecline === b.id) {
+      h += '<div class="warn" style="margin:0">' + l.confirmDecline + '<div class="row-btns" style="margin-top:10px"><button type="button" class="btn sm" data-act="decline" data-id="' + b.id + '" data-sure="1">' + l.yes + '</button><button type="button" class="btn sm light" data-cancel-ask="1">' + l.no + '</button></div></div>';
+    } else nextActs(b).forEach(function(a){ h += '<button type="button" class="btn' + (a === 'decline' ? ' light' : '') + '" data-act="' + a + '" data-id="' + b.id + '"' + (busy ? ' disabled' : '') + '>' + l.act[a] + '</button>'; });
+    if (!b.paid && ['arrived','in_session','completed'].indexOf(b.status) > -1) h += '<button type="button" class="btn light" data-act="paid" data-id="' + b.id + '"' + (busy ? ' disabled' : '') + '>' + l.act.paid + '</button>';
+    h += '</div></div>';
+  });
+  if (err) h += '<div class="warn" role="alert">' + esc(err) + '</div>';
+  app.innerHTML = h;
+}
+function load(){
+  return X.rpc('pro_list', {p_token: TOKEN}).then(function(r){
+    D = r; if (D && !LANG) { LANG = D.lang; document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr'; }
+    render(); clearTimeout(timer); if (D) timer = setTimeout(load, 30000);
+  }).catch(function(){ err = L().err; render(); clearTimeout(timer); timer = setTimeout(load, 30000); });
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.lang) return setLang(b.dataset.lang);
+  if (b.dataset.cancelAsk) { askDecline = null; return render(); }
+  if (b.dataset.act) {
+    if (b.dataset.act === 'decline' && !b.dataset.sure) { askDecline = b.dataset.id; return render(); }
+    busy = true; err = ''; askDecline = null; render();
+    X.rpc('pro_action', {p_token: TOKEN, p_booking: b.dataset.id, p_action: b.dataset.act}).then(function(r){ busy = false; D = r; render(); }).catch(function(){ busy = false; err = L().err; load(); });
+  }
+});
+if (LANG) { document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr'; }
+if (!TOKEN) render(); else load();
+</script>
+</body>
+</html>

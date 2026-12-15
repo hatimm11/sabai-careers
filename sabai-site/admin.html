@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة الإدارة · ساباي</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="/assets/lotus.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<header class="top">
+<div class="top-in" style="max-width:1100px">
+<span class="muted" style="font-size:14px;font-weight:600">لوحة الإدارة</span>
+<span class="brand"><img src="/assets/lotus.png" alt=""><img src="/assets/wordmark.png" alt="Sabai" style="height:19px"></span>
+<button class="lang" id="logout" type="button" hidden style="background:none;border:0;cursor:pointer;font:inherit">خروج</button>
+</div>
+</header>
+<main id="app" class="wide" style="max-width:1100px"></main>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/assets/sabai.js"></script>
+<script>
+var X = window.Sabai, sb = supabase.createClient(X.SB.url, X.SB.key);
+var esc = X.esc, ORIGIN = location.origin;
+var A = {view: 'login', tab: 'bookings', filter: 'upcoming', mode: 'in', msg: '', bookings: [], therapists: [], services: [], settings: null, ratings: [], kpi: {}, confirm: null}, timer = null;
+var ST = {new:'جديد · بانتظار تعيين', assigned:'معيّن · بانتظار قبول الأخصائية', accepted:'مقبول', on_way:'في الطريق', arrived:'وصلت', in_session:'الجلسة جارية', completed:'مكتمل', cancelled:'ملغي'};
+
+function toast(t){ var el = document.getElementById('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ el.hidden = true; }, 2600); }
+function trackLink(b){ return ORIGIN + '/t?k=' + b.track_token; }
+function proLink(t){ return ORIGIN + '/pro?k=' + t.access_token; }
+function money(v){ return v ? (+v) + ' ر.س' : '[السعر]'; }
+function rdayBounds(offset){
+  var now = new Date(Date.now() + 3 * 36e5); now.setUTCHours(0,0,0,0);
+  var s = new Date(now.getTime() - 3 * 36e5 + (offset || 0) * 864e5); return [s.toISOString(), new Date(s.getTime() + 864e5).toISOString()];
+}
+
+/* ---------- auth ---------- */
+function renderLogin(){
+  var h = '<h1 style="margin-top:12px">' + (A.mode === 'in' ? 'تسجيل الدخول' : 'إنشاء حساب مدير') + '</h1>';
+  h += '<p class="lead">' + (A.mode === 'in' ? 'للمديرين فقط.' : 'أول حساب يُنشأ يصبح مدير المنصة. بعدها تُضاف الصلاحيات من قاعدة البيانات.') + '</p>';
+  h += '<form id="auth" style="max-width:420px"><div class="field"><label for="em">البريد الإلكتروني</label><input class="in" id="em" type="email" autocomplete="email" required dir="ltr"></div>';
+  h += '<div class="field"><label for="pw">كلمة المرور</label><input class="in" id="pw" type="password" autocomplete="' + (A.mode === 'in' ? 'current-password' : 'new-password') + '" minlength="8" required dir="ltr"></div>';
+  if (A.msg) h += '<div class="warn" role="alert">' + esc(A.msg) + '</div>';
+  h += '<button class="btn full" type="submit">' + (A.mode === 'in' ? 'دخول' : 'إنشاء الحساب') + '</button></form>';
+  h += '<p style="margin-top:14px"><button type="button" class="ghost" id="swap">' + (A.mode === 'in' ? 'أول مرة؟ أنشئ حساب المدير' : 'لديك حساب؟ سجّل الدخول') + '</button></p>';
+  document.getElementById('app').innerHTML = h;
+}
+document.addEventListener('submit', function(e){
+  if (e.target.id !== 'auth') return; e.preventDefault();
+  var em = document.getElementById('em').value.trim(), pw = document.getElementById('pw').value;
+  A.msg = '';
+  var p = A.mode === 'in' ? sb.auth.signInWithPassword({email: em, password: pw}) : sb.auth.signUp({email: em, password: pw, options: {emailRedirectTo: ORIGIN + '/admin'}});
+  p.then(function(r){
+    if (r.error) { A.msg = r.error.message === 'Invalid login credentials' ? 'البريد أو كلمة المرور غير صحيحة.' : r.error.message; return renderLogin(); }
+    if (A.mode === 'up' && !r.data.session) { A.mode = 'in'; A.msg = 'أرسلنا رابط تأكيد إلى بريدك. افتحه ثم سجّل الدخول هنا.'; return renderLogin(); }
+    boot();
+  });
+});
+function boot(){
+  sb.auth.getSession().then(function(r){
+    if (!r.data.session) { A.view = 'login'; document.getElementById('logout').hidden = true; return renderLogin(); }
+    document.getElementById('logout').hidden = false;
+    sb.rpc('claim_first_admin').then(function(res){
+      if (!res.data) { document.getElementById('app').innerHTML = '<p class="lead" style="margin-top:24px">هذا الحساب ليس له صلاحية الإدارة.</p>'; return; }
+      A.view = 'app'; loadAll();
+    });
+  });
+}
+document.getElementById('logout').addEventListener('click', function(){ sb.auth.signOut().then(function(){ location.reload(); }); });
+
+/* ---------- data ---------- */
+function loadBookings(){
+  var q = sb.from('bookings').select('*, therapists(id,name,phone,access_token,lang), ratings(stars,pressure_fb,comment)');
+  if (A.filter === 'upcoming') q = q.not('status', 'in', '(completed,cancelled)').order('starts_at', {ascending: true});
+  else if (A.filter === 'today') { var b = rdayBounds(0); q = q.gte('starts_at', b[0]).lt('starts_at', b[1]).order('starts_at', {ascending: true}); }
+  else if (A.filter === 'completed') q = q.eq('status', 'completed').order('starts_at', {ascending: false}).limit(100);
+  else if (A.filter === 'cancelled') q = q.eq('status', 'cancelled').order('starts_at', {ascending: false}).limit(100);
+  else q = q.order('created_at', {ascending: false}).limit(200);
+  return q.then(function(r){ A.bookings = r.data || []; });
+}
+function loadKpi(){
+  var b = rdayBounds(0);
+  return Promise.all([
+    sb.from('bookings').select('id', {count: 'exact', head: true}).gte('starts_at', b[0]).lt('starts_at', b[1]).neq('status', 'cancelled'),
+    sb.from('bookings').select('id', {count: 'exact', head: true}).eq('status', 'new'),
+    sb.from('bookings').select('id', {count: 'exact', head: true}).not('status', 'in', '(completed,cancelled)'),
+    sb.from('ratings').select('stars')
+  ]).then(function(r){
+    var st = r[3].data || [];
+    A.kpi = {today: r[0].count || 0, unassigned: r[1].count || 0, upcoming: r[2].count || 0, rating: st.length ? (st.reduce(function(a, x){ return a + x.stars; }, 0) / st.length).toFixed(1) : '—', ratings: st.length};
+  });
+}
+function loadTherapists(){ return sb.from('therapists').select('*').order('created_at').then(function(r){ A.therapists = r.data || []; }); }
+function loadServices(){ return sb.from('services').select('*').order('sort').then(function(r){ A.services = r.data || []; }); }
+function loadSettings(){ return sb.from('settings').select('*').eq('id', 1).single().then(function(r){ A.settings = r.data; }); }
+function loadRatings(){ return sb.from('ratings').select('*, bookings(ref, customer_name, service_id, starts_at, therapists(name))').order('created_at', {ascending: false}).limit(100).then(function(r){ A.ratings = r.data || []; }); }
+function loadAll(){
+  var p = [loadTherapists(), loadKpi()];
+  if (A.tab === 'bookings') p.push(loadBookings());
+  if (A.tab === 'services') p.push(loadServices());
+  if (A.tab === 'settings') p.push(loadSettings());
+  if (A.tab === 'ratings') p.push(loadRatings());
+  return Promise.all(p).then(render).then(function(){ clearTimeout(timer); timer = setTimeout(function(){ if (!document.querySelector('input:focus,textarea:focus,select:focus')) loadAll(); else timer = setTimeout(loadAll, 30000); }, 30000); });
+}
+
+/* ---------- views ---------- */
+function render(){
+  var h = '<div class="tabs" role="tablist">';
+  [['bookings','الحجوزات'],['therapists','الأخصائيات'],['services','الخدمات والأسعار'],['ratings','التقييمات'],['settings','الإعدادات']].forEach(function(t){ h += '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (A.tab === t[0]) + '">' + t[1] + '</button>'; });
+  h += '</div>';
+  if (A.tab === 'bookings') h += viewBookings();
+  if (A.tab === 'therapists') h += viewTherapists();
+  if (A.tab === 'services') h += viewServices();
+  if (A.tab === 'ratings') h += viewRatings();
+  if (A.tab === 'settings') h += viewSettings();
+  document.getElementById('app').innerHTML = h;
+}
+function viewBookings(){
+  var k = A.kpi, h = '<div class="kpis"><div class="kpi"><b>' + k.today + '</b><span>جلسات اليوم</span></div><div class="kpi"' + (k.unassigned ? ' style="border-color:#C0504D"' : '') + '><b>' + k.unassigned + '</b><span>بانتظار تعيين أخصائية</span></div><div class="kpi"><b>' + k.upcoming + '</b><span>حجوزات قادمة</span></div><div class="kpi"><b>' + k.rating + '</b><span>متوسط التقييم (' + k.ratings + ')</span></div></div>';
+  h += '<div class="chips">';
+  [['upcoming','القادمة'],['today','اليوم'],['completed','المكتملة'],['cancelled','الملغاة'],['all','الكل']].forEach(function(f){ h += '<button type="button" class="chip" data-filter="' + f[0] + '" aria-pressed="' + (A.filter === f[0]) + '">' + f[1] + '</button>'; });
+  h += '</div>';
+  if (!A.therapists.some(function(t){ return t.active; })) h += '<div class="warn">لا توجد أخصائيات بعد. أضيفي أخصائية من تبويب «الأخصائيات» لتعيين الحجوزات لها.</div>';
+  if (!A.bookings.length) return h + '<p class="lead">لا توجد حجوزات هنا.</p>';
+  A.bookings.forEach(function(b){
+    var late = b.status === 'new' && (Date.now() - new Date(b.created_at).getTime()) > 15 * 6e4;
+    var th = b.therapists, svc = X.SERVICES[b.service_id] ? X.SERVICES[b.service_id].ar : b.service_id;
+    h += '<div class="bk' + (late ? ' late' : '') + '"><div class="bk-h"><span class="when">' + X.fmtShort(b.starts_at, 'ar') + '</span><span><span class="badge b-' + b.status + '">' + ST[b.status] + '</span> <span class="muted" dir="ltr" style="font-size:13px">' + esc(b.ref) + '</span></span></div>';
+    h += '<div class="bk-g"><div><b>' + esc(svc) + '</b> · ' + b.duration + ' دقيقة · ' + money(b.price) + ' · ' + (b.paid ? 'تم الدفع' : 'الدفع عند الوصول (' + X.PAY[b.pay_method].ar + ')') + '</div>';
+    h += '<div><b>' + esc(b.customer_name) + '</b> · <a href="tel:+966' + esc(b.customer_phone) + '" dir="ltr">0' + esc(b.customer_phone) + '</a></div>';
+    h += '<div>' + esc(X.cityName(b.city, 'ar')) + ' · ' + esc(b.district) + ' · ' + esc(b.address) + (b.lat ? ' · <a href="https://www.google.com/maps?q=' + b.lat + ',' + b.lng + '" target="_blank" rel="noopener">الخريطة</a>' : '') + '</div>';
+    h += '<div>' + (b.notes ? 'ملاحظة: ' + esc(b.notes) : '<span class="muted">بدون ملاحظات</span>') + '</div>';
+    var fl = ''; if (b.q_pregnant) fl += '<span class="flag">حامل</span>'; if (b.q_injury) fl += '<span class="flag">إصابة أو ألم</span>'; if (b.q_allergy) fl += '<span class="flag">حساسية زيوت</span>';
+    var pr = []; if (b.pref_type) pr.push(X.TYPES[b.pref_type].ar); if (b.pref_pressure != null) pr.push('ضغط ' + X.PRESSURE.ar[b.pref_pressure]); if (b.pref_scent && X.SCENTS[b.pref_scent]) pr.push(X.SCENTS[b.pref_scent].ar);
+    h += '<div>' + (fl || '<span class="muted">لا ملاحظات صحية</span>') + '</div><div>' + (pr.length ? 'التفضيلات: ' + esc(pr.join(' · ')) : '<span class="muted">لم تحدد تفضيلات</span>') + '</div>';
+    var r = b.ratings && (Array.isArray(b.ratings) ? b.ratings[0] : b.ratings);
+    if (r) h += '<div>التقييم: <b>' + r.stars + '/5</b>' + (r.comment ? ' · ' + esc(r.comment) : '') + '</div>';
+    h += '</div><div class="bk-a">';
+    if (b.status !== 'completed' && b.status !== 'cancelled') {
+      h += '<label class="muted" style="font-size:13px" for="th-' + b.id + '">الأخصائية</label><select class="in" id="th-' + b.id + '" data-assign="' + b.id + '"><option value="">بدون تعيين</option>';
+      A.therapists.filter(function(t){ return t.active || t.id === b.therapist_id; }).forEach(function(t){ h += '<option value="' + t.id + '"' + (t.id === b.therapist_id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; });
+      h += '</select><select class="in" data-status="' + b.id + '" aria-label="تغيير الحالة"><option value="">تغيير الحالة…</option>';
+      ['accepted','on_way','arrived','in_session','completed'].forEach(function(s){ if (s !== b.status) h += '<option value="' + s + '">' + ST[s] + '</option>'; });
+      h += '</select>';
+    }
+    h += '<button type="button" class="lnkbtn" data-copy="' + esc(trackLink(b)) + '">نسخ رابط المتابعة</button>';
+    h += '<a class="lnkbtn" target="_blank" rel="noopener" href="' + esc(X.wa(b.customer_phone, 'أهلًا ' + b.customer_name.split(' ')[0] + '، تم استلام حجزك في ساباي (' + svc + '، ' + X.fmtShort(b.starts_at, 'ar') + '). تابعي حجزك من هنا: ' + trackLink(b))) + '">واتساب للعميلة</a>';
+    if (th && th.phone) h += '<a class="lnkbtn" target="_blank" rel="noopener" href="' + esc(X.wa(th.phone, (th.lang === 'th' ? 'Sabai: มีงานใหม่ ' : th.lang === 'ar' ? 'ساباي: جلسة جديدة ' : 'Sabai: new job ') + b.ref + ' · ' + X.fmtShort(b.starts_at, th.lang) + ' · ' + proLink(th))) + '">واتساب للأخصائية</a>';
+    if (!b.paid && b.status !== 'cancelled') h += '<button type="button" class="lnkbtn" data-paid="' + b.id + '">تم الدفع</button>';
+    if (b.status !== 'completed' && b.status !== 'cancelled') h += (A.confirm === b.id ? '<button type="button" class="lnkbtn danger" data-cancel="' + b.id + '" data-sure="1">تأكيد الإلغاء</button><button type="button" class="lnkbtn" data-unconfirm="1">تراجع</button>' : '<button type="button" class="lnkbtn danger" data-cancel="' + b.id + '">إلغاء الحجز</button>');
+    h += '</div></div>';
+  });
+  return h;
+}
+function viewTherapists(){
+  var h = '<h1>الأخصائيات</h1><p class="lead">لكل أخصائية رابط خاص تفتح منه جلساتها وتحدّث حالتها. عدد الأخصائيات النشطات يحدد عدد الحجوزات الممكنة في نفس الوقت.</p>';
+  h += '<form id="addTh" class="card" style="padding-bottom:18px"><h2>إضافة أخصائية</h2><div class="bk-g" style="margin:0"><div class="field"><label for="tn">الاسم</label><input class="in" id="tn" required maxlength="80"></div><div class="field"><label for="tp">الجوال (واتساب)</label><input class="in" id="tp" inputmode="tel" dir="ltr" placeholder="05XXXXXXXX"></div><div class="field"><label for="tl">لغة الواجهة</label><select class="in" id="tl"><option value="th">ไทย التايلندية</option><option value="en">English</option><option value="ar">العربية</option></select></div></div><button class="btn" type="submit">إضافة</button></form>';
+  if (!A.therapists.length) return h + '<p class="lead">لا توجد أخصائيات بعد.</p>';
+  h += '<div class="tblwrap"><table class="t"><thead><tr><th>الاسم</th><th>الجوال</th><th>اللغة</th><th>نشطة</th><th>رابطها</th></tr></thead><tbody>';
+  A.therapists.forEach(function(t){
+    h += '<tr><td>' + esc(t.name) + '</td><td dir="ltr">' + esc(t.phone || '—') + '</td><td>' + {th:'ไทย',en:'EN',ar:'ع'}[t.lang] + '</td><td><input type="checkbox" data-active="' + t.id + '"' + (t.active ? ' checked' : '') + ' aria-label="نشطة"></td><td style="white-space:nowrap"><button type="button" class="lnkbtn" data-copy="' + esc(proLink(t)) + '">نسخ الرابط</button> ' + (t.phone ? '<a class="lnkbtn" target="_blank" rel="noopener" href="' + esc(X.wa(t.phone, (t.lang === 'th' ? 'ลิงก์งานของคุณที่ Sabai: ' : t.lang === 'ar' ? 'رابط جلساتك في ساباي: ' : 'Your Sabai jobs link: ') + proLink(t))) + '">إرسال</a>' : '') + '</td></tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+function viewServices(){
+  var h = '<h1>الخدمات والأسعار</h1><p class="lead">الأسعار بالريال شاملة الضريبة. الخانة الفارغة تظهر للعميلة «[السعر]».</p><div class="tblwrap"><table class="t"><thead><tr><th>الخدمة</th><th>60 دقيقة</th><th>90 دقيقة</th><th>120 دقيقة</th><th>متاحة</th><th></th></tr></thead><tbody>';
+  A.services.forEach(function(s){
+    h += '<tr data-svc-row="' + s.id + '"><td>' + esc(s.name_ar) + '</td>';
+    ['price_60','price_90','price_120'].forEach(function(k){ h += '<td><input class="in" type="number" min="0" step="1" inputmode="numeric" data-f="' + k + '" value="' + (s[k] == null ? '' : +s[k]) + '" aria-label="' + k + '"></td>'; });
+    h += '<td><input type="checkbox" data-f="active"' + (s.active ? ' checked' : '') + ' aria-label="متاحة"></td><td><button type="button" class="btn sm" data-save-svc="' + s.id + '">حفظ</button></td></tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+function viewRatings(){
+  var h = '<h1>التقييمات</h1>';
+  if (!A.ratings.length) return h + '<p class="lead">لا توجد تقييمات بعد.</p>';
+  var fb = {lighter:'أرادت ضغطًا أخف', right:'الضغط مناسب', firmer:'أرادت ضغطًا أقوى'};
+  h += '<div class="tblwrap"><table class="t"><thead><tr><th>التاريخ</th><th>الحجز</th><th>العميلة</th><th>الأخصائية</th><th>التقييم</th><th>الضغط</th><th>ملاحظة</th></tr></thead><tbody>';
+  A.ratings.forEach(function(r){ var b = r.bookings || {}; h += '<tr><td>' + X.fmtShort(r.created_at, 'ar') + '</td><td dir="ltr">' + esc(b.ref) + '</td><td>' + esc(b.customer_name) + '</td><td>' + esc(b.therapists ? b.therapists.name : '—') + '</td><td><b>' + r.stars + '/5</b></td><td>' + (fb[r.pressure_fb] || '—') + '</td><td>' + esc(r.comment || '') + '</td></tr>'; });
+  return h + '</tbody></table></div>';
+}
+function viewSettings(){
+  var s = A.settings || {}, h = '<h1>الإعدادات</h1><form id="setForm" class="card" style="padding-bottom:18px;max-width:560px">';
+  [['open_hour','أول موعد (ساعة، 24 ساعة)'],['close_hour','آخر موعد (ساعة، 24 ساعة)'],['lead_hours','أقل مدة قبل الموعد (بالساعات)'],['buffer_min','وقت التنقل بين الجلسات (بالدقائق)'],['capacity','الجلسات المتزامنة إذا لم توجد أخصائيات نشطة']].forEach(function(f){ h += '<div class="field"><label for="s-' + f[0] + '">' + f[1] + '</label><input class="in" type="number" min="0" id="s-' + f[0] + '" data-set="' + f[0] + '" value="' + (s[f[0]] == null ? '' : s[f[0]]) + '"></div>'; });
+  return h + '<button class="btn" type="submit">حفظ الإعدادات</button></form>';
+}
+
+/* ---------- actions ---------- */
+document.getElementById('app').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b || A.view !== 'app') return;
+  if (b.dataset.tab) { A.tab = b.dataset.tab; A.confirm = null; return loadAll(); }
+  if (b.dataset.filter) { A.filter = b.dataset.filter; return loadAll(); }
+  if (b.dataset.copy) { navigator.clipboard.writeText(b.dataset.copy).then(function(){ toast('تم نسخ الرابط'); }); return; }
+  if (b.dataset.paid) return sb.from('bookings').update({paid: true}).eq('id', b.dataset.paid).then(done);
+  if (b.dataset.unconfirm) { A.confirm = null; return render(); }
+  if (b.dataset.cancel) { if (!b.dataset.sure) { A.confirm = b.dataset.cancel; return render(); } A.confirm = null; return sb.from('bookings').update({status: 'cancelled', cancel_reason: 'admin'}).eq('id', b.dataset.cancel).then(done); }
+  if (b.dataset.saveSvc) {
+    var row = document.querySelector('[data-svc-row="' + b.dataset.saveSvc + '"]'), up = {};
+    row.querySelectorAll('[data-f]').forEach(function(i){ up[i.dataset.f] = i.type === 'checkbox' ? i.checked : (i.value === '' ? null : +i.value); });
+    return sb.from('services').update(up).eq('id', b.dataset.saveSvc).then(done);
+  }
+});
+document.addEventListener('click', function(e){ var b = e.target.closest('#swap'); if (b && A.view !== 'app') { A.mode = A.mode === 'in' ? 'up' : 'in'; A.msg = ''; renderLogin(); } });
+document.getElementById('app').addEventListener('change', function(e){
+  var t = e.target;
+  if (t.dataset.assign) return sb.from('bookings').update({therapist_id: t.value || null}).eq('id', t.dataset.assign).then(done);
+  if (t.dataset.status && t.value) return sb.from('bookings').update({status: t.value}).eq('id', t.dataset.status).then(done);
+  if (t.dataset.active) return sb.from('therapists').update({active: t.checked}).eq('id', t.dataset.active).then(done);
+});
+document.addEventListener('submit', function(e){
+  if (e.target.id === 'addTh') {
+    e.preventDefault();
+    var ph = document.getElementById('tp').value.replace(/\D/g, '').replace(/^966/, '').replace(/^0/, '');
+    sb.from('therapists').insert({name: document.getElementById('tn').value.trim(), phone: ph || null, lang: document.getElementById('tl').value}).then(done);
+  }
+  if (e.target.id === 'setForm') {
+    e.preventDefault(); var up = {};
+    document.querySelectorAll('[data-set]').forEach(function(i){ if (i.value !== '') up[i.dataset.set] = +i.value; });
+    sb.from('settings').update(up).eq('id', 1).then(done);
+  }
+});
+function done(r){ if (r && r.error) { toast('تعذّر الحفظ: ' + r.error.message); } else toast('تم الحفظ'); loadAll(); }
+
+sb.auth.onAuthStateChange(function(ev){ if (ev === 'SIGNED_OUT') { A.view = 'login'; renderLogin(); } });
+boot();
+</script>
+</body>
+</html>
