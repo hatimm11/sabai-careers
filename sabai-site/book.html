@@ -141,6 +141,19 @@ function localSlots(dateStr){
   return out;
 }
 function busyKey(d){ return d + '|' + S.duration; }
+// booked times for all days and lengths in one request, fetched early so the date step opens with them ready
+var RANGE = null;
+function prefetchSlots(){
+  if (RES) return Promise.resolve();
+  if (RANGE && Date.now() - RANGE.ts < 60000) return RANGE.p;
+  var p = X.rpc('public_slots_range', {p_from: ymd(new Date()), p_days: DAYS_AHEAD}).then(function(r){
+    if (!r) return;
+    Object.keys(r).forEach(function(dur){ Object.keys(r[dur] || {}).forEach(function(d){ BUSY[d + '|' + dur] = r[dur][d] || []; }); });
+    if (S.step === 3) rerender();
+  }).catch(function(){ RANGE = null; });
+  RANGE = {ts: Date.now(), p: p};
+  return p;
+}
 function loadBusy(d){
   var k = busyKey(d); if (BUSY[k]) return Promise.resolve(BUSY[k]);
   return (RES ? X.rpc('resched_slots', {p_token: RES.token, p_date: d}) : X.rpc('public_slots', {p_date: d, p_duration: S.duration})).then(function(r){ BUSY[k] = r || []; return BUSY[k]; }).catch(function(){ BUSY[k] = []; return []; });
@@ -446,6 +459,7 @@ function rerender(){ var y = window.scrollY; render(); window.scrollTo(0, y); }
 function go(n){
   S.step = n; errMsg = ''; render(); window.scrollTo({top: 0, behavior: 'smooth'});
   var h1 = document.querySelector('main h1'); if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({preventScroll: true}); }
+  if (n >= 2 && n <= 3) prefetchSlots();
   if (n === 3 && S.date) loadBusy(S.date).then(rerender);
 }
 
@@ -551,6 +565,7 @@ function goBack(){
 document.getElementById('back').addEventListener('click', goBack);
 document.getElementById('barBack').addEventListener('click', goBack);
 
+prefetchSlots();
 X.rpc('public_settings').then(function(c){ if (c) { LEAD_HOURS = c.lead_hours; OPEN = c.open_hour; CLOSE = c.close_hour; rerender(); } }).catch(function(){});
 // prices from the database
 X.get('services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_url,video_url,price_30,price_45,price_60,active,sort,category_id,service_categories(id,name_ar,name_en,sort,active)&active=eq.true&order=sort').then(function(rows){
