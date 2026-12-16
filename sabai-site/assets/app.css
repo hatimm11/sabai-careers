@@ -366,3 +366,7 @@ body.bar-on main{padding-bottom:190px}
 .s3 .grid3{gap:8px}
 .s3 .chip{min-height:46px}
 .brand img.brand-logo{height:34px}
+/* the earliest free time, pointed at until she taps it */
+.chip.hint,body.has-bgv .chip.hint{border-color:#8C5A5B;background:#F4E6E4;color:#8C5A5B;box-shadow:0 0 0 2px #8C5A5B;animation:hintPulse 1.6s ease-in-out infinite}
+@keyframes hintPulse{0%,100%{box-shadow:0 0 0 2px #8C5A5B}50%{box-shadow:0 0 0 6px rgba(140,90,91,.35)}}
+@media (prefers-reduced-motion:reduce){.chip.hint,body.has-bgv .chip.hint{animation:none}}

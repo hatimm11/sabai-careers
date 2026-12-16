@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=25">
+<link rel="stylesheet" href="/assets/app.css?v=26">
 </head>
 <body class="has-bgv">
 <div class="bgv" aria-hidden="true"><video id="bgv" muted playsinline loop autoplay preload="auto" disablepictureinpicture disableremoteplayback poster="/assets/book-bg.jpg"><source src="/assets/book-bg.mp4" type="video/mp4"></video></div>
@@ -147,6 +147,16 @@ function loadBusy(d){
   return (RES ? X.rpc('resched_slots', {p_token: RES.token, p_date: d}) : X.rpc('public_slots', {p_date: d, p_duration: S.duration})).then(function(r){ BUSY[k] = r || []; return BUSY[k]; }).catch(function(){ BUSY[k] = []; return []; });
 }
 function slotsFor(d){ var b = BUSY[busyKey(d)] || []; return localSlots(d).map(function(x){ return {t: x.t, ok: x.ok && b.indexOf(x.t) < 0}; }); }
+// "earliest" opens that day and points at the time; the customer taps it herself
+var HINT = null;
+function showEarliest(r){
+  if (r) { S.date = r[0]; S.time = null; HINT = {d: r[0], t: r[1]}; }
+  rerender();
+  if (!HINT) return;
+  var day = document.querySelector('.day[data-day="' + HINT.d + '"]'); if (day) day.scrollIntoView({block: 'nearest', inline: 'center', behavior: 'smooth'});
+  var c = document.querySelector('.chip[data-time="' + HINT.t + '"]');
+  if (c) setTimeout(function(){ c.scrollIntoView({block: 'center', behavior: 'smooth'}); c.focus({preventScroll: true}); }, 120);
+}
 function findEarliest(i){
   i = i || 0; if (i >= DAYS_AHEAD) return Promise.resolve(null);
   var t = new Date(), d = ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() + i));
@@ -367,7 +377,7 @@ function render(){
       else {
         var sl = slotsFor(S.date);
         if (!sl.some(function(x){return x.ok})) h += '<p class="note">' + L.noSlots + '</p>';
-        else { h += '<div class="grid3">'; sl.forEach(function(x){ h += '<button type="button" class="chip" data-time="' + x.t + '" ' + pr(x.t, S.time) + (x.ok ? '' : ' disabled') + '>' + fmtTime(x.t) + '</button>'; }); h += '</div>'; }
+        else { h += '<div class="grid3">'; sl.forEach(function(x){ h += '<button type="button" class="chip' + (HINT && HINT.d === S.date && HINT.t === x.t && !S.time ? ' hint' : '') + '" data-time="' + x.t + '" ' + pr(x.t, S.time) + (x.ok ? '' : ' disabled') + '>' + fmtTime(x.t) + '</button>'; }); h += '</div>'; }
       }
     }
     h += '</div>';
@@ -446,7 +456,7 @@ document.getElementById('app').addEventListener('click', function(e){
   if (b.dataset.dur) { S.duration = +b.dataset.dur; S.time = null; return go(3); }
   if (b.dataset.day) { S.date = b.dataset.day; S.time = null; rerender(); loadBusy(S.date).then(rerender); return; }
   if (b.dataset.time) { S.time = b.dataset.time; if (!RES) { save(); return go(4); } }
-  if (b.id === 'earliest') { b.disabled = true; findEarliest().then(function(r){ if (r) { S.date = r[0]; S.time = r[1]; } rerender(); }); return; }
+  if (b.id === 'earliest') { b.disabled = true; findEarliest().then(showEarliest); return; }
   if (b.dataset.q) { S[b.dataset.q] = b.dataset.v; }
   if (b.dataset.pay) { S.pay = b.dataset.pay; }
   if (b.id === 'promoOpen') { UI_PROMO.open = true; UI_PROMO.err = ''; rerender(); var pi = document.getElementById('promoIn'); if (pi) pi.focus(); return; }
@@ -605,7 +615,7 @@ X.get('services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_ur
   if (DURS.indexOf(d) > -1 && S.service) { S.duration = d; S.step = 3; }
   if (X.CITIES.some(function(x){ return x[0] === c; })) S.city = c;
   if (S.step === 3 && (day === 'today' || day === 'tomorrow')) { var dd = new Date(); if (day === 'tomorrow') dd.setDate(dd.getDate() + 1); S.date = ymd(dd); S.time = null; render(); loadBusy(S.date).then(rerender); return; }
-  if (S.step === 3 && day === 'earliest') { render(); findEarliest().then(function(r){ if (r) { S.date = r[0]; S.time = r[1]; } rerender(); }); return; }
+  if (S.step === 3 && day === 'earliest') { render(); findEarliest().then(showEarliest); return; }
   render();
 })();
 </script>
