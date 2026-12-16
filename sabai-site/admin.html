@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=26">
+<link rel="stylesheet" href="/assets/app.css?v=28">
 </head>
 <body>
 <header class="top">
@@ -110,8 +110,10 @@ function loadCats(){ return sb.from('service_categories').select('*').order('sor
 function loadStats(){ return Promise.all([sb.rpc('admin_therapist_stats'), sb.from('settings').select('commission_pct').eq('id', 1).single()]).then(function(r){ A.stats = r[0].data || []; A.defPct = r[1].data ? +r[1].data.commission_pct : 30; }); }
 function loadSettings(){ return sb.from('settings').select('*').eq('id', 1).single().then(function(r){ A.settings = r.data; }); }
 function loadRatings(){ return sb.from('ratings').select('*, bookings(ref, customer_name, service_id, starts_at, therapists(name))').order('created_at', {ascending: false}).limit(100).then(function(r){ A.ratings = r.data || []; }); }
+function loadStops(){ return sb.from('booking_blocks').select('*, therapists(name)').or('ends_at.is.null,ends_at.gt.' + new Date().toISOString()).order('starts_at').then(function(r){ A.stops = r.data || []; }); }
 function loadAll(){
-  var p = [loadTherapists(), loadKpi(), loadServices(), loadCats()];
+  var p = [loadTherapists(), loadKpi(), loadServices(), loadCats(), loadStops()];
+  if (A.tab === 'stops' && !A.settings) p.push(loadSettings());
   if (A.tab === 'bookings') p.push(loadBookings());
   if (A.tab === 'settings') p.push(loadSettings());
   if (A.tab === 'ratings') p.push(loadRatings());
@@ -124,8 +126,11 @@ function loadAll(){
 /* ---------- views ---------- */
 function render(){
   var h = '<div class="tabs" role="tablist">';
-  [['bookings','الحجوزات'],['therapists','الأخصائيات'],['perf','الأداء والعمولات'],['promos','أكواد الخصم'],['services','الخدمات والأسعار'],['ratings','التقييمات'],['settings','الإعدادات']].forEach(function(t){ h += '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (A.tab === t[0]) + '">' + t[1] + '</button>'; });
+  [['bookings','الحجوزات'],['stops','إيقاف الحجز'],['therapists','الأخصائيات'],['perf','الأداء والعمولات'],['promos','أكواد الخصم'],['services','الخدمات والأسعار'],['ratings','التقييمات'],['settings','الإعدادات']].forEach(function(t){ h += '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (A.tab === t[0]) + '">' + t[1] + '</button>'; });
   h += '</div>';
+  var gs = stopNow();
+  if (gs && A.tab !== 'stops') h += '<div class="warn" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span><b>الحجز متوقف الآن</b> لكل الأخصائيات ' + stopUntil(gs) + '.</span><button type="button" class="btn sm light" data-tab="stops">إدارة الإيقاف</button></div>';
+  if (A.tab === 'stops') h += viewStops();
   if (A.tab === 'bookings') h += viewBookings();
   if (A.tab === 'therapists') h += A.profile ? viewProfile() : viewTherapists();
   if (A.tab === 'perf') h += viewPerf();
@@ -415,6 +420,52 @@ function viewPromos(){
   });
   return h + '</tbody></table></div>';
 }
+/* ---------- pausing bookings ---------- */
+var DAYS_AR = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function riyadhDay(offset){ var d = new Date(Date.now() + 3 * 36e5 + (offset || 0) * 864e5); return d.toISOString().slice(0, 10); }
+function rAt(day, h){ return day + 'T' + (h < 10 ? '0' : '') + h + ':00:00+03:00'; }
+function nextDay(day){ var d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); }
+function hourAr(h){ return h === 24 || h === 0 ? '12 ص' : (h % 12 || 12) + (h < 12 ? ' ص' : ' م'); }
+function whenAr(iso){ return X.fmtDate(iso, 'ar') + ' · ' + X.fmtTime(iso, 'ar'); }
+function stopNow(){ var n = Date.now(); return (A.stops || []).filter(function(k){ return !k.therapist_id && new Date(k.starts_at).getTime() <= n && (!k.ends_at || new Date(k.ends_at).getTime() > n); })[0]; }
+function stopUntil(k){ return k.ends_at ? 'حتى ' + whenAr(k.ends_at) : 'حتى تعيدي تشغيله'; }
+function viewStops(){
+  var s = A.settings || {}, op = s.open_hour == null ? 10 : +s.open_hour, cl = s.close_hour == null ? 22 : +s.close_hour;
+  var h = '<h1>إيقاف الحجز</h1><p class="lead">أوقفي استقبال الحجوزات الجديدة لكل الأخصائيات أو لأخصائية وحدة. الأوقات الموقوفة تختفي من صفحة الحجز، والحجوزات الموجودة ما تتأثر.</p>';
+  var gs = stopNow();
+  if (gs) h += '<div class="warn" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span><b>الحجز متوقف الآن</b> لكل الأخصائيات ' + stopUntil(gs) + '.</span><button type="button" class="btn sm" data-unstop="' + gs.id + '">إعادة تشغيل الحجز</button></div>';
+  h += '<div class="card"><h2>إيقاف سريع لكل الأخصائيات</h2><div class="row-btns"><button type="button" class="btn" data-stop="today">إيقاف بقية اليوم</button><button type="button" class="btn light" data-stop="open">إيقاف حتى إشعار آخر</button></div></div>';
+  h += '<form id="stopForm" class="card" style="padding-bottom:18px"><h2>إيقاف مخصّص</h2><div class="bk-g" style="margin:0">';
+  h += '<div class="field"><label for="st-who">يشمل</label><select class="in" id="st-who"><option value="">كل الأخصائيات</option>';
+  (A.therapists || []).filter(function(t){ return t.active; }).forEach(function(t){ h += '<option value="' + t.id + '">' + esc(t.name) + '</option>'; });
+  h += '</select></div>';
+  h += '<div class="field"><label for="st-mode">المدة</label><select class="in" id="st-mode"><option value="hours">ساعات محددة</option><option value="day">يوم كامل</option><option value="open">من الآن حتى إشعار آخر</option></select></div>';
+  h += '<div class="field st-d"><label for="st-date">اليوم</label><input class="in" id="st-date" type="date" value="' + riyadhDay(0) + '" min="' + riyadhDay(0) + '"></div>';
+  h += '<div class="field st-h"><label for="st-from">من الساعة</label><select class="in" id="st-from">';
+  for (var i = 0; i < 24; i++) h += '<option value="' + i + '"' + (i === op ? ' selected' : '') + '>' + hourAr(i) + '</option>';
+  h += '</select></div><div class="field st-h"><label for="st-to">إلى الساعة</label><select class="in" id="st-to">';
+  for (var j = 1; j <= 24; j++) h += '<option value="' + j + '"' + (j === Math.min(cl + 1, 24) ? ' selected' : '') + '>' + hourAr(j) + (j === 24 ? ' (منتصف الليل)' : '') + '</option>';
+  h += '</select></div><div class="field"><label for="st-note">ملاحظة داخلية <span class="h">· اختياري</span></label><input class="in" id="st-note" maxlength="200" placeholder="مثال: إجازة، صيانة، ضغط حجوزات"></div></div>';
+  h += '<button class="btn" type="submit">إيقاف الحجز</button></form>';
+  var L = A.stops || [];
+  h += '<h2>الإيقافات الحالية والقادمة</h2>';
+  if (!L.length) h += '<p class="lead">لا يوجد إيقاف، الحجز شغال.</p>';
+  else {
+    h += '<div class="tblwrap"><table class="t"><thead><tr><th>يشمل</th><th>من</th><th>إلى</th><th>ملاحظة</th><th></th></tr></thead><tbody>';
+    L.forEach(function(k){ h += '<tr><td><b>' + (k.therapist_id ? esc(k.therapists ? k.therapists.name : '—') : 'كل الأخصائيات') + '</b></td><td>' + whenAr(k.starts_at) + '</td><td>' + (k.ends_at ? whenAr(k.ends_at) : 'حتى إشعار آخر') + '</td><td>' + (k.note ? esc(k.note) : '—') + '</td><td><button type="button" class="btn sm light" data-unstop="' + k.id + '">إلغاء الإيقاف</button></td></tr>'; });
+    h += '</tbody></table></div>';
+  }
+  // each therapist sets her own weekly hours from her page
+  h += '<h2 style="margin-top:26px">ساعات عمل الأخصائيات</h2><p class="note" style="margin:0 0 10px">تحددها كل أخصائية من صفحتها (تبويب «مواعيدي»). ما تنحجز لها جلسات خارجها.</p>';
+  h += '<div class="tblwrap"><table class="t"><thead><tr><th>الأخصائية</th>' + DAYS_AR.map(function(d){ return '<th>' + d + '</th>'; }).join('') + '</tr></thead><tbody>';
+  (A.therapists || []).filter(function(t){ return t.active; }).forEach(function(t){
+    h += '<tr><td><b>' + esc(t.name) + '</b></td>';
+    for (var d = 0; d < 7; d++) { var v = t.schedule ? t.schedule[String(d)] : undefined; h += '<td>' + (!t.schedule ? '<span class="muted">أي وقت</span>' : v ? hourAr(v[0]) + ' – ' + hourAr(v[1]) : '<span class="muted">إجازة</span>') + '</td>'; }
+    h += '</tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+function addStop(row){ sb.from('booking_blocks').insert(row).then(function(r){ if (r.error) toast('تعذّر الإيقاف: ' + r.error.message); else toast('تم إيقاف الحجز'); loadAll(); }); }
 function viewSettings(){
   var s = A.settings || {}, h = '<h1>الإعدادات</h1><form id="setForm" class="card" style="padding-bottom:18px;max-width:560px">';
   [['open_hour','أول موعد (ساعة، 24 ساعة)'],['close_hour','آخر موعد (ساعة، 24 ساعة)'],['lead_hours','أقل مدة قبل الموعد (بالساعات)'],['buffer_min','وقت التنقل بين الجلسات (بالدقائق)'],['commission_pct','نسبة عمولة الأخصائية الافتراضية (٪)'],['capacity','الجلسات المتزامنة إذا لم توجد أخصائيات نشطة']].forEach(function(f){ h += '<div class="field"><label for="s-' + f[0] + '">' + f[1] + '</label><input class="in" type="number" min="0" id="s-' + f[0] + '" data-set="' + f[0] + '" value="' + (s[f[0]] == null ? '' : s[f[0]]) + '"></div>'; });
@@ -442,6 +493,9 @@ document.getElementById('app').addEventListener('click', function(e){
   }
   if (b.dataset.keepToken) { A.confirmToken = false; return render(); }
   if (b.dataset.filter) { A.filter = b.dataset.filter; return loadAll(); }
+  if (b.dataset.stop === 'today') return addStop({therapist_id: null, starts_at: new Date().toISOString(), ends_at: rAt(nextDay(riyadhDay(0)), 0), note: 'إيقاف بقية اليوم'});
+  if (b.dataset.stop === 'open') return addStop({therapist_id: null, starts_at: new Date().toISOString(), ends_at: null, note: 'حتى إشعار آخر'});
+  if (b.dataset.unstop) return sb.from('booking_blocks').delete().eq('id', b.dataset.unstop).then(function(r){ if (r.error) toast('تعذّر: ' + r.error.message); else toast('رجع الحجز يشتغل'); loadAll(); });
   if (b.dataset.copy) { navigator.clipboard.writeText(b.dataset.copy).then(function(){ toast('تم نسخ الرابط'); }); return; }
   if (b.dataset.paid) return sb.from('bookings').update({paid: true}).eq('id', b.dataset.paid).then(done);
   if (b.dataset.unconfirm) { A.confirm = null; return render(); }
@@ -462,6 +516,7 @@ document.getElementById('app').addEventListener('change', function(e){
   if (t.dataset.status && t.value) return sb.from('bookings').update({status: t.value}).eq('id', t.dataset.status).then(done);
   if (t.dataset.active) return sb.from('therapists').update({active: t.checked}).eq('id', t.dataset.active).then(done);
   if (t.id === 'svc-file' && t.files && t.files[0]) return uploadCover(t.files[0]);
+  if (t.id === 'st-mode') { var md = t.value; document.querySelectorAll('#stopForm .st-h').forEach(function(x){ x.hidden = md !== 'hours'; }); document.querySelectorAll('#stopForm .st-d').forEach(function(x){ x.hidden = md === 'open'; }); return; }
   if (t.dataset.promoActive) return sb.from('promo_codes').update({active: t.checked}).eq('code', t.dataset.promoActive).then(done);
   if (t.dataset.comm) { var v = t.value === '' ? null : Math.max(0, Math.min(100, +t.value)); return sb.from('therapists').update({commission_pct: v}).eq('id', t.dataset.comm).then(done); }
 });
@@ -512,6 +567,20 @@ document.addEventListener('submit', function(e){
     e.preventDefault();
     var ph = document.getElementById('tp').value.replace(/\D/g, '').replace(/^966/, '').replace(/^0/, '');
     sb.from('therapists').insert({name: document.getElementById('tn').value.trim(), phone: ph || null, lang: document.getElementById('tl').value}).then(done);
+  }
+  if (e.target.id === 'stopForm') {
+    e.preventDefault();
+    var md = document.getElementById('st-mode').value, who = document.getElementById('st-who').value || null, day = document.getElementById('st-date').value || riyadhDay(0);
+    var note = document.getElementById('st-note').value.trim() || null, row = {therapist_id: who, note: note};
+    if (md === 'open') { row.starts_at = new Date().toISOString(); row.ends_at = null; }
+    else if (md === 'day') { row.starts_at = rAt(day, 0); row.ends_at = rAt(nextDay(day), 0); }
+    else {
+      var f = +document.getElementById('st-from').value, to = +document.getElementById('st-to').value;
+      if (to <= f) { toast('ساعة النهاية لازم تكون بعد ساعة البداية'); return; }
+      row.starts_at = rAt(day, f); row.ends_at = to === 24 ? rAt(nextDay(day), 0) : rAt(day, to);
+    }
+    if (row.ends_at && new Date(row.ends_at).getTime() <= Date.now()) { toast('هذا الوقت انتهى'); return; }
+    return addStop(row);
   }
   if (e.target.id === 'setForm') {
     e.preventDefault(); var up = {};

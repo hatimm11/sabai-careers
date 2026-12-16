@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=26">
+<link rel="stylesheet" href="/assets/app.css?v=28">
 </head>
 <body>
 <header class="top">
@@ -30,7 +30,7 @@ var X = window.Sabai, Q = new URLSearchParams(location.search), TOKEN = Q.get('k
 var LANG = localStorage.getItem('sabai_pro_lang') || null; if (['fil','en','ar'].indexOf(LANG) < 0) LANG = null;
 var T = {
 fil:{hi:'Kumusta',bad:'Hindi tama ang link na ito. Makipag-ugnayan sa admin.',min:'min',
- tabs:{today:'Ngayon',up:'Darating',done:'Tapos na',earn:'Kita ko'},kToday:'Kita ngayon',kMonth:'Ngayong buwan',kAll:'Kabuuan',earnRule:'Ang kita mo ay {p}% ng buong presyo ng bawat natapos na session.',fullPrice:'Buong presyo',earnEmpty:'Lalabas dito ang kita mo pagkatapos ng bawat session.',youEarned:'Kinita mo sa session na ito: {a}',card:'Sabai card',
+ tabs:{today:'Ngayon',up:'Darating',done:'Tapos na',earn:'Kita ko',hours:'Oras ko'},kToday:'Kita ngayon',kMonth:'Ngayong buwan',kAll:'Kabuuan',earnRule:'Ang kita mo ay {p}% ng buong presyo ng bawat natapos na session.',fullPrice:'Buong presyo',earnEmpty:'Lalabas dito ang kita mo pagkatapos ng bawat session.',youEarned:'Kinita mo sa session na ito: {a}',card:'Sabai card',
  todayEmpty:'Walang session ngayong araw.',upEmpty:'Wala pang paparating na trabaho. Lalabas dito ang mga bago.',doneEmpty:'Wala pang natapos na session.',doneToday:'Tapos na ngayong araw',
  st:{assigned:'Bagong trabaho, tanggapin muna',accepted:'Tinanggap',on_way:'Papunta na',arrived:'Nakarating na',in_session:'Kasalukuyang session',completed:'Tapos na',cancelled:'Kinansela'},
  act:{accept:'Tanggapin ang trabaho',decline:'Tanggihan',on_way:'Papunta na ako',arrived:'Nakarating na ako',start:'Simulan ang session',complete:'Tapusin ang session',paid:'Natanggap ang bayad'},
@@ -47,9 +47,9 @@ fil:{hi:'Kumusta',bad:'Hindi tama ang link na ito. Makipag-ugnayan sa admin.',mi
  preg:'Buntis',injury:'May pinsala o sakit',allergy:'Allergy sa langis/amoy',prefs:'Kagustuhan ng kliyente',pressure:'Diin',
  pay:'Bayad pagdating',paid:'Bayad na',price:'[PRESYO]',sar:'SAR',free:'Libreng session (Sabai card)',noCharge:'Walang sisingilin',diff:'diperensya lang',
  cancelledNote:'Kinansela ang trabahong ito. Hindi mo na kailangang pumunta.',
- moved:'Binago ng kliyente ang oras · dati {t}',sheetT:'Kumusta ang kliyente?',rateClient:'I-rate ang kliyente',noteL:'Mga tala tungkol sa kliyente',notePh:'Hal.: sensitibo ang balikat, gusto ng tahimik, may aso sa bahay',private:'(Ikaw lang ang makakakita ng mga talang ito, sa susunod na mag-book ang kliyenteng ito.)',save:'I-save',later:'Mamaya na',saved:'Na-save ang tala',yourNote:'Ang iyong tala',edit:'I-edit',prevNotes:'Ang iyong mga tala tungkol sa kanya',onlyYou:'ikaw lang ang nakakakita',tLeft:'Natitirang oras',tEnds:'Matatapos {t}',tOver:'Tapos na ang oras',tOverL:'Lampas sa oras',refresh:'I-refresh',updated:'Na-update {t}',err:'May mali. Subukang muli.',hT:'Bago magsimula',hSub:'Tanungin ang kliyente at itala ang sagot niya:',hq1:'Buntis ka ba?',hq2:'May pinsala o sakit ka ba sa isang bahagi ng katawan?',hq3:'May allergy ka ba sa langis o amoy?',hTip1:'Buntis: gumamit ng nakatagilid na posisyon at mahinang diin. Kung hindi sigurado, kontakin ang admin.',hTip2:'Itanong kung saan masakit, iwasan ang diin doon, at isulat sa ibaba.',hTip3:'Gumamit ng langis na walang amoy.',hNote:'Detalye',hNoteH:'opsyonal',hNotePh:'Hal.: masakit ang ibabang likod, allergic sa lavender',hStart:'Simulan ang session',hCancel:'Kanselahin',hNoteL:'Tala sa kalusugan'},
+ moved:'Binago ng kliyente ang oras · dati {t}',sheetT:'Kumusta ang kliyente?',rateClient:'I-rate ang kliyente',noteL:'Mga tala tungkol sa kliyente',notePh:'Hal.: sensitibo ang balikat, gusto ng tahimik, may aso sa bahay',private:'(Ikaw lang ang makakakita ng mga talang ito, sa susunod na mag-book ang kliyenteng ito.)',save:'I-save',later:'Mamaya na',saved:'Na-save ang tala',yourNote:'Ang iyong tala',edit:'I-edit',prevNotes:'Ang iyong mga tala tungkol sa kanya',onlyYou:'ikaw lang ang nakakakita',tLeft:'Natitirang oras',tEnds:'Matatapos {t}',tOver:'Tapos na ang oras',tOverL:'Lampas sa oras',refresh:'I-refresh',updated:'Na-update {t}',err:'May mali. Subukang muli.',hT:'Bago magsimula',hSub:'Tanungin ang kliyente at itala ang sagot niya:',hq1:'Buntis ka ba?',hq2:'May pinsala o sakit ka ba sa isang bahagi ng katawan?',hq3:'May allergy ka ba sa langis o amoy?',hTip1:'Buntis: gumamit ng nakatagilid na posisyon at mahinang diin. Kung hindi sigurado, kontakin ang admin.',hTip2:'Itanong kung saan masakit, iwasan ang diin doon, at isulat sa ibaba.',hTip3:'Gumamit ng langis na walang amoy.',hNote:'Detalye',hNoteH:'opsyonal',hNotePh:'Hal.: masakit ang ibabang likod, allergic sa lavender',hStart:'Simulan ang session',hCancel:'Kanselahin',hNoteL:'Tala sa kalusugan',hrsLead:'Piliin ang mga araw at oras na kaya mong magtrabaho. Walang booking para sa iyo sa labas ng mga ito.',hrsDays:['Linggo','Lunes','Martes','Miyerkules','Huwebes','Biyernes','Sabado'],hrsOff:'Day off',hrsFrom:'Mula',hrsTo:'Hanggang',hrsSave:'I-save ang oras ko',hrsSaved:'Na-save ang oras mo',hrsBad:'Dapat mas huli ang "Hanggang" kaysa sa "Mula".',stopAll:'Naka-pause ang lahat ng booking',stopMe:'Naka-pause ang mga booking mo',stopUntil:'hanggang {t}',stopOpen:'hanggang sa susunod na abiso',stopFrom:'mula {t}'},
 en:{hi:'Hello',bad:'This link is not valid. Please contact the admin.',min:'min',
- tabs:{today:'Today',up:'Upcoming',done:'Completed',earn:'Earnings'},kToday:'Today',kMonth:'This month',kAll:'All time',earnRule:'You earn {p}% of the full price of every completed session.',fullPrice:'Full price',earnEmpty:'Your earnings appear here after each session.',youEarned:'You earned {a} from this session',card:'Sabai card',
+ tabs:{today:'Today',up:'Upcoming',done:'Completed',earn:'Earnings',hours:'My hours'},kToday:'Today',kMonth:'This month',kAll:'All time',earnRule:'You earn {p}% of the full price of every completed session.',fullPrice:'Full price',earnEmpty:'Your earnings appear here after each session.',youEarned:'You earned {a} from this session',card:'Sabai card',
  todayEmpty:'No sessions today.',upEmpty:'No upcoming jobs yet. New ones will appear here.',doneEmpty:'No completed sessions yet.',doneToday:'Finished today',
  st:{assigned:'New job, please accept',accepted:'Accepted',on_way:'On the way',arrived:'Arrived',in_session:'In session',completed:'Completed',cancelled:'Cancelled'},
  act:{accept:'Accept job',decline:'Decline',on_way:'I am on my way',arrived:'I have arrived',start:'Start session',complete:'Finish session',paid:'Payment received'},
@@ -66,9 +66,9 @@ en:{hi:'Hello',bad:'This link is not valid. Please contact the admin.',min:'min'
  preg:'Pregnant',injury:'Injury or pain',allergy:'Oil/scent allergy',prefs:'Customer preferences',pressure:'Pressure',
  pay:'Pay on arrival',paid:'Paid',price:'[PRICE]',sar:'SAR',free:'Free session (Sabai card)',noCharge:'Nothing to collect',diff:'extra time only',
  cancelledNote:'This job was cancelled. You do not need to go.',
- moved:'Client changed the time · was {t}',sheetT:'How was the client?',rateClient:'Rate the client',noteL:'Notes about the client',notePh:'e.g. sensitive shoulders, prefers silence, dog at home',private:'(Only you will see these notes, the next time this client books.)',save:'Save',later:'Later',saved:'Note saved',yourNote:'Your note',edit:'Edit',prevNotes:'Your notes about her',onlyYou:'only you see this',tLeft:'Time left',tEnds:'Ends {t}',tOver:'Time is up',tOverL:'Over time',refresh:'Refresh',updated:'Updated {t}',err:'Something went wrong. Try again.',hT:'Before you start',hSub:'Ask the client and record her answers:',hq1:'Are you pregnant?',hq2:'Any injury or pain in a specific area?',hq3:'Any allergy to oils or scents?',hTip1:'Pregnant: use side-lying positions and gentle pressure. If unsure, contact the admin.',hTip2:'Ask where it hurts, avoid pressure there, and note it below.',hTip3:'Use an unscented oil.',hNote:'Details',hNoteH:'optional',hNotePh:'e.g. lower back pain, allergic to lavender',hStart:'Start session',hCancel:'Cancel',hNoteL:'Health note'},
+ moved:'Client changed the time · was {t}',sheetT:'How was the client?',rateClient:'Rate the client',noteL:'Notes about the client',notePh:'e.g. sensitive shoulders, prefers silence, dog at home',private:'(Only you will see these notes, the next time this client books.)',save:'Save',later:'Later',saved:'Note saved',yourNote:'Your note',edit:'Edit',prevNotes:'Your notes about her',onlyYou:'only you see this',tLeft:'Time left',tEnds:'Ends {t}',tOver:'Time is up',tOverL:'Over time',refresh:'Refresh',updated:'Updated {t}',err:'Something went wrong. Try again.',hT:'Before you start',hSub:'Ask the client and record her answers:',hq1:'Are you pregnant?',hq2:'Any injury or pain in a specific area?',hq3:'Any allergy to oils or scents?',hTip1:'Pregnant: use side-lying positions and gentle pressure. If unsure, contact the admin.',hTip2:'Ask where it hurts, avoid pressure there, and note it below.',hTip3:'Use an unscented oil.',hNote:'Details',hNoteH:'optional',hNotePh:'e.g. lower back pain, allergic to lavender',hStart:'Start session',hCancel:'Cancel',hNoteL:'Health note',hrsLead:'Choose the days and hours you can work. No sessions are booked for you outside them.',hrsDays:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],hrsOff:'Day off',hrsFrom:'From',hrsTo:'To',hrsSave:'Save my hours',hrsSaved:'Your hours are saved',hrsBad:'"To" must be after "From".',stopAll:'All bookings are paused',stopMe:'Your bookings are paused',stopUntil:'until {t}',stopOpen:'until further notice',stopFrom:'from {t}'},
 ar:{hi:'أهلًا',bad:'الرابط غير صحيح، تواصلي مع الإدارة.',min:'دقيقة',
- tabs:{today:'اليوم',up:'القادمة',done:'المكتملة',earn:'أرباحي'},kToday:'اليوم',kMonth:'هذا الشهر',kAll:'الإجمالي',earnRule:'نصيبك {p}% من السعر الكامل لكل جلسة مكتملة.',fullPrice:'السعر الكامل',earnEmpty:'تظهر أرباحك هنا بعد انتهاء كل جلسة.',youEarned:'ربحتِ من هذه الجلسة: {a}',card:'بطاقة ساباي',
+ tabs:{today:'اليوم',up:'القادمة',done:'المكتملة',earn:'أرباحي',hours:'مواعيدي'},kToday:'اليوم',kMonth:'هذا الشهر',kAll:'الإجمالي',earnRule:'نصيبك {p}% من السعر الكامل لكل جلسة مكتملة.',fullPrice:'السعر الكامل',earnEmpty:'تظهر أرباحك هنا بعد انتهاء كل جلسة.',youEarned:'ربحتِ من هذه الجلسة: {a}',card:'بطاقة ساباي',
  todayEmpty:'لا توجد جلسات اليوم.',upEmpty:'لا توجد جلسات قادمة، وستظهر الجديدة هنا.',doneEmpty:'لا توجد جلسات مكتملة بعد.',doneToday:'انتهت اليوم',
  st:{assigned:'جلسة جديدة، بانتظار قبولك',accepted:'مقبولة',on_way:'في الطريق',arrived:'وصلتِ',in_session:'الجلسة جارية',completed:'انتهت',cancelled:'ملغاة'},
  act:{accept:'قبول الجلسة',decline:'اعتذار',on_way:'أنا في الطريق',arrived:'وصلت',start:'بدء الجلسة',complete:'إنهاء الجلسة',paid:'استلمت المبلغ'},
@@ -85,7 +85,7 @@ ar:{hi:'أهلًا',bad:'الرابط غير صحيح، تواصلي مع الإ
  preg:'حامل',injury:'إصابة أو ألم',allergy:'حساسية زيوت/روائح',prefs:'تفضيلات العميلة',pressure:'الضغط',
  pay:'الدفع عند الوصول',paid:'تم الدفع',price:'[السعر]',sar:'ر.س',free:'جلسة مجانية (بطاقة ساباي)',noCharge:'لا يوجد مبلغ للتحصيل',diff:'فرق المدة فقط',
  cancelledNote:'أُلغيت هذه الجلسة، لا داعي للذهاب.',
- moved:'غيّرت العميلة الموعد · كان {t}',sheetT:'كيف كانت العميلة؟',rateClient:'قيّمي العميلة',noteL:'ملاحظات عن العميلة',notePh:'مثال: كتفها حساس، تفضّل الهدوء، يوجد قطة في المنزل',private:'(هذه الملاحظات تظهر لكِ فقط في المرة القادمة التي تحجز فيها العميلة)',save:'حفظ',later:'لاحقًا',saved:'حُفظت الملاحظة',yourNote:'ملاحظتك',edit:'تعديل',prevNotes:'ملاحظاتك السابقة عنها',onlyYou:'تظهر لكِ فقط',tLeft:'الوقت المتبقي',tEnds:'تنتهي {t}',tOver:'انتهى الوقت',tOverL:'وقت إضافي',refresh:'تحديث',updated:'آخر تحديث {t}',err:'حدث خطأ، حاولي مرة أخرى.',hT:'قبل بدء الجلسة',hSub:'اسألي العميلة وسجّلي إجابتها:',hq1:'هل أنتِ حامل؟',hq2:'هل لديكِ إصابة أو ألم في منطقة معينة؟',hq3:'هل لديكِ حساسية من الزيوت أو الروائح؟',hTip1:'حامل: استخدمي الوضعيات الجانبية وضغطًا لطيفًا، وإن لم تكوني متأكدة تواصلي مع الإدارة.',hTip2:'اسأليها عن مكان الألم وتجنّبي الضغط عليه، واكتبيه في التفاصيل.',hTip3:'استخدمي زيتًا بدون عطر.',hNote:'التفاصيل',hNoteH:'اختياري',hNotePh:'مثال: ألم أسفل الظهر، حساسية من اللافندر',hStart:'ابدئي الجلسة',hCancel:'إلغاء',hNoteL:'ملاحظة صحية'}
+ moved:'غيّرت العميلة الموعد · كان {t}',sheetT:'كيف كانت العميلة؟',rateClient:'قيّمي العميلة',noteL:'ملاحظات عن العميلة',notePh:'مثال: كتفها حساس، تفضّل الهدوء، يوجد قطة في المنزل',private:'(هذه الملاحظات تظهر لكِ فقط في المرة القادمة التي تحجز فيها العميلة)',save:'حفظ',later:'لاحقًا',saved:'حُفظت الملاحظة',yourNote:'ملاحظتك',edit:'تعديل',prevNotes:'ملاحظاتك السابقة عنها',onlyYou:'تظهر لكِ فقط',tLeft:'الوقت المتبقي',tEnds:'تنتهي {t}',tOver:'انتهى الوقت',tOverL:'وقت إضافي',refresh:'تحديث',updated:'آخر تحديث {t}',err:'حدث خطأ، حاولي مرة أخرى.',hT:'قبل بدء الجلسة',hSub:'اسألي العميلة وسجّلي إجابتها:',hq1:'هل أنتِ حامل؟',hq2:'هل لديكِ إصابة أو ألم في منطقة معينة؟',hq3:'هل لديكِ حساسية من الزيوت أو الروائح؟',hTip1:'حامل: استخدمي الوضعيات الجانبية وضغطًا لطيفًا، وإن لم تكوني متأكدة تواصلي مع الإدارة.',hTip2:'اسأليها عن مكان الألم وتجنّبي الضغط عليه، واكتبيه في التفاصيل.',hTip3:'استخدمي زيتًا بدون عطر.',hNote:'التفاصيل',hNoteH:'اختياري',hNotePh:'مثال: ألم أسفل الظهر، حساسية من اللافندر',hStart:'ابدئي الجلسة',hCancel:'إلغاء',hNoteL:'ملاحظة صحية',hrsLead:'حدّدي الأيام والساعات اللي تقدرين تشتغلين فيها. ما تنحجز لكِ جلسات خارجها.',hrsDays:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],hrsOff:'إجازة',hrsFrom:'من',hrsTo:'إلى',hrsSave:'حفظ مواعيدي',hrsSaved:'حُفظت مواعيدك',hrsBad:'ساعة النهاية لازم تكون بعد البداية.',stopAll:'الحجز متوقف لكل الأخصائيات',stopMe:'حجوزاتك متوقفة',stopUntil:'حتى {t}',stopOpen:'حتى إشعار آخر',stopFrom:'من {t}'}
 };
 var D = null, TAB = 'today', busy = false, err = '', ask = null, timer = null, lastSync = null, prevAssigned = null;
 var esc = X.esc;
@@ -225,7 +225,7 @@ function render(){
   document.title = (waiting.length ? '(' + waiting.length + ') ' : '') + 'Sabai Pro';
 
   h += '<div class="tabs pro-tabs" role="tablist">';
-  [['today', l.tabs.today, todayAct.length], ['up', l.tabs.up, up.filter(active).length], ['done', l.tabs.done, 0], ['earn', l.tabs.earn, 0]].forEach(function(t){
+  [['today', l.tabs.today, todayAct.length], ['up', l.tabs.up, up.filter(active).length], ['done', l.tabs.done, 0], ['earn', l.tabs.earn, 0], ['hours', l.tabs.hours, 0]].forEach(function(t){
     var hot = (t[0] === 'today' || t[0] === 'up') && (t[0] === 'today' ? todayAct : up).some(function(b){ return b.status === 'assigned'; });
     h += '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (TAB === t[0]) + '">' + t[1] + (t[2] ? '<span class="tab-n' + (hot ? ' hot' : '') + '">' + t[2] + '</span>' : '') + '</button>';
   });
@@ -263,6 +263,7 @@ function render(){
     done.forEach(function(b){ var k = dayKey(b.starts_at); if (k !== lastK) { if (lastK) h += '</div>'; h += dayHead(k, b.starts_at) + '<div class="hist" style="margin-bottom:10px">'; lastK = k; } h += row(b, false); });
     if (lastK) h += '</div>';
   }
+  if (TAB === 'hours') h += viewHours();
   if (TAB === 'earn') {
     var st = D.stats || {}, sar = '<small>' + l.sar + '</small>', todayEarn = 0;
     var paid = all.filter(function(b){ return b.status === 'completed'; }).sort(function(a, b){ return new Date(b.completed_at || b.starts_at) - new Date(a.completed_at || a.starts_at); });
@@ -284,6 +285,55 @@ function render(){
   h += '<p class="note" style="margin-top:22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">' + (lastSync ? l.updated.replace('{t}', X.fmtTime(lastSync.toISOString(), lg())) : '') + '<button type="button" class="ghost" data-refresh="1" style="margin:0">' + l.refresh + '</button></p>';
   app.innerHTML = h;
   tick();
+}
+
+/* her weekly hours (she sets them; no sessions are booked for her outside them) */
+var HRS = null; // draft while she edits
+function hourLbl(x){ var ar = lg() === 'ar', pm = x >= 12 && x < 24; return (x % 12 || 12) + (ar ? (pm ? ' م' : ' ص') : (pm ? ' PM' : ' AM')); }
+function hrsDraft(){
+  if (HRS) return HRS;
+  var hr = D.hours || {open: 10, close: 22}, sc = D.schedule, d = {};
+  for (var i = 0; i < 7; i++) { var v = sc ? sc[String(i)] : [hr.open, Math.min(hr.close + 1, 24)]; d[i] = v ? [+v[0], +v[1]] : null; }
+  return {s: d, dirty: false, busy: false, err: ''};
+}
+function viewHours(){
+  var l = L(), lang = lg(), hr = D.hours || {open: 10, close: 22}, H = HRS || hrsDraft(), h = '';
+  (D.stops || []).forEach(function(k){
+    var started = new Date(k.starts_at).getTime() <= Date.now();
+    h += '<div class="warn" style="margin:0 0 12px"><b>' + (k.all ? l.stopAll : l.stopMe) + '</b> · ' + (started ? '' : l.stopFrom.replace('{t}', X.fmtShort(k.starts_at, lang)) + ' ') + (k.ends_at ? l.stopUntil.replace('{t}', X.fmtShort(k.ends_at, lang)) : l.stopOpen) + '</div>';
+  });
+  h += '<p class="note" style="margin:0 0 14px">' + l.hrsLead + '</p><div class="hrs">';
+  for (var i = 0; i < 7; i++) {
+    var v = H.s[i], on = !!v;
+    h += '<div class="hrs-r' + (on ? '' : ' off') + '"><label class="hrs-d"><input type="checkbox" data-hon="' + i + '"' + (on ? ' checked' : '') + '> ' + l.hrsDays[i] + '</label>';
+    if (on) {
+      h += '<span class="hrs-t"><select class="in" data-hf="' + i + '" aria-label="' + l.hrsDays[i] + ' · ' + l.hrsFrom + '">';
+      for (var a = Math.min(hr.open, 6); a <= 23; a++) h += '<option value="' + a + '"' + (a === v[0] ? ' selected' : '') + '>' + hourLbl(a) + '</option>';
+      h += '</select><span aria-hidden="true">–</span><select class="in" data-ht="' + i + '" aria-label="' + l.hrsDays[i] + ' · ' + l.hrsTo + '">';
+      for (var z = Math.min(hr.open, 6) + 1; z <= 24; z++) h += '<option value="' + z + '"' + (z === v[1] ? ' selected' : '') + '>' + hourLbl(z) + '</option>';
+      h += '</select></span>';
+    } else h += '<span class="hrs-t muted">' + l.hrsOff + '</span>';
+    h += '</div>';
+  }
+  h += '</div>';
+  if (H.err) h += '<div class="warn" role="alert" style="margin:12px 0 0">' + esc(H.err) + '</div>';
+  h += '<button type="button" class="btn full" data-hsave="1" style="margin-top:16px"' + (H.busy ? ' disabled' : '') + '>' + l.hrsSave + '</button>';
+  return h;
+}
+document.getElementById('app').addEventListener('change', function(e){
+  var t = e.target; if (!D || TAB !== 'hours') return;
+  if (!HRS) HRS = hrsDraft();
+  var hr = D.hours || {open: 10, close: 22};
+  if (t.dataset.hon != null) { var i = +t.dataset.hon; HRS.s[i] = t.checked ? [hr.open, Math.min(hr.close + 1, 24)] : null; HRS.dirty = true; HRS.err = ''; render(); return; }
+  if (t.dataset.hf != null) { HRS.s[+t.dataset.hf][0] = +t.value; HRS.dirty = true; HRS.err = ''; return; }
+  if (t.dataset.ht != null) { HRS.s[+t.dataset.ht][1] = +t.value; HRS.dirty = true; HRS.err = ''; return; }
+});
+function saveHours(){
+  var H = HRS || hrsDraft(), out = {};
+  for (var i = 0; i < 7; i++) { var v = H.s[i]; if (v && v[1] <= v[0]) { H.err = L().hrsBad; HRS = H; return render(); } out[String(i)] = v; }
+  H.busy = true; H.err = ''; HRS = H; render();
+  X.rpc('pro_schedule', {p_token: TOKEN, p_schedule: out}).then(function(r){ HRS = null; arrived(r); toast(L().hrsSaved); })
+    .catch(function(){ if (HRS) { HRS.busy = false; HRS.err = L().err; render(); } });
 }
 
 /* private client note: a sheet over the page, kept outside #app so the 30-second refresh leaves it alone */
@@ -381,6 +431,7 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && HEAL
 
 function arrived(r){
   D = r; lastSync = new Date();
+  if (TAB === 'hours' && HRS && HRS.dirty) return;
   if (D && !LANG) { LANG = D.lang; setDir(); }
   // a new job since the last check: buzz the phone (where supported)
   if (D) {
@@ -400,6 +451,7 @@ document.addEventListener('click', function(e){
   if (b.dataset.lang) return setLang(b.dataset.lang);
   if (b.dataset.tab) { TAB = b.dataset.tab; ask = null; render(); window.scrollTo(0, 0); return; }
   if (b.dataset.refresh) { load(); return; }
+  if (b.dataset.hsave) { saveHours(); return; }
   if (b.dataset.note) { openNote(b.dataset.note); return; }
   if (b.dataset.cancelAsk) { ask = null; return render(); }
   if (b.dataset.act) {

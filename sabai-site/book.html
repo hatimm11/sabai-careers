@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=26">
+<link rel="stylesheet" href="/assets/app.css?v=28">
 </head>
 <body class="has-bgv">
 <div class="bgv" aria-hidden="true"><video id="bgv" muted playsinline loop autoplay preload="auto" disablepictureinpicture disableremoteplayback poster="/assets/book-bg.jpg"><source src="/assets/book-bg.mp4" type="video/mp4"></video></div>
@@ -348,6 +348,7 @@ function render(){
   var app = document.getElementById('app'), h = '', total = 5;
   document.getElementById('prog').style.width = RES ? '60%' : (S.step / total * 100) + '%';
   document.getElementById('backLabel').textContent = S.step === 1 && !RES ? L.home : L.back;
+  document.getElementById('back').setAttribute('aria-label', S.step === 1 && !RES ? L.home : L.back);
   var la = document.getElementById('lang'); la.textContent = L.langTo; la.href = RES ? '/book?resched=' + RES.token + (LANG === 'ar' ? '&lang=en' : '') : location.pathname + (LANG === 'ar' ? '?lang=en' : '');
   document.getElementById('home').href = LANG === 'en' ? '/en' : '/';
   h += '<p class="step-no">' + (RES ? L.rTitle + (RES.ref ? ' · <span dir="ltr">' + esc(RES.ref) + '</span>' : '') : L.stepOf(S.step, total)) + '</p>';
@@ -442,7 +443,8 @@ function render(){
   // no "next" on this step: the white bar goes, so the video shows with only the floating back button over it
   var bar = document.getElementById('bar'); bar.hidden = !RES && next.hidden;
   document.body.classList.toggle('bar-on', !bar.hidden);
-  document.getElementById('barBack').hidden = !!RES || S.step === 1;
+  // with the bottom bar showing, the floating button would cover the page: back is the small arrow at the top instead
+  document.getElementById('barBack').hidden = !!RES || S.step === 1 || !bar.hidden;
   document.getElementById('barBackL').textContent = L.back;
   syncNext(); updateSum();
   if (S.step === 5 && S.promo && !UI_PROMO.busy && !promoValid() && !UI_PROMO.err && !isFree()) applyPromo(S.promo);
