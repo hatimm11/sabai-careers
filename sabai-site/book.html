@@ -176,7 +176,8 @@ function ppIcon(){ var b = document.getElementById('vidPP'); if (!b) return; var
 function wide(){ return !!(window.matchMedia && matchMedia('(min-width: 600px)').matches); }
 function placeVid(){
   var slot = document.getElementById('vidSlot'), src = svcVid();
-  if (src && !RES && S.step > 1) BG.set(src);
+  // the background follows the chosen session (the general video on the first step, or for a session without its own)
+  if (!RES) BG.set(S.step > 1 && src ? src : '/assets/book-bg.mp4');
   if (!slot || !src || !wide()) { if (SV) try { SV.pause(); } catch (e) {} return; }
   if (!SV) {
     SV = document.createElement('video'); SV.muted = true; SV.loop = true; SV.playsInline = true; SV.disablePictureInPicture = true;
