@@ -176,7 +176,7 @@ function job(b, o){
     h += '<p style="margin:0 0 8px;font-size:14.5px"><b>' + l.prefs + ':</b> ' + esc(pr.join(' · ')) + '</p>';
   }
   h += '<div class="kv"><span>' + l.customer + '</span><span>' + esc(b.name) + '</span></div>';
-  h += '<div class="kv"><span>' + l.address + '</span><span dir="auto">' + esc(X.cityName(b.city, lang)) + ' · ' + esc(b.district) + '<br>' + esc(b.address) + '</span></div>';
+  h += '<div class="kv"><span>' + l.address + '</span><span dir="auto">' + esc(X.cityName(b.city, lang)) + ' · ' + esc(b.district) + (b.address ? '<br>' + esc(b.address) : '') + '</span></div>';
   if (b.notes) h += '<div class="kv"><span>' + l.notes + '</span><span dir="auto">' + esc(b.notes) + '</span></div>';
   h += '<div class="kv"><span>' + (free0(b) ? l.free : b.paid ? l.paid : l.pay + ' · ' + X.PAY[b.pay_method][lang]) + '</span><span>' + (free0(b) ? l.noCharge : (b.price != null ? money(b.price) + (b.is_free ? ' · ' + l.diff : '') : l.price)) + '</span></div>';
   var waLbl = b.status === 'on_way' ? l.waOnWay : b.status === 'arrived' ? l.waArrived : l.wa;

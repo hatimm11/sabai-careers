@@ -157,7 +157,7 @@ function viewBookings(){
     var pz = b.is_free ? (+b.price === 0 ? '<span class="free-tag">مجانية · بطاقة ساباي</span>' : money(b.price) + ' <span class="free-tag">فرق مدة · بطاقة ساباي</span>') : money(b.price);
     h += '<div class="bk-g"><div><b>' + esc(svc) + '</b> · ' + b.duration + ' دقيقة · ' + pz + pzc + ' · ' + (b.is_free && +b.price === 0 ? 'لا يوجد تحصيل' : b.paid ? 'تم الدفع' : 'الدفع عند الوصول (' + X.PAY[b.pay_method].ar + ')') + '</div>';
     h += '<div><b>' + esc(b.customer_name) + '</b> · <a href="tel:+966' + esc(b.customer_phone) + '" dir="ltr">0' + esc(b.customer_phone) + '</a></div>';
-    h += '<div>' + esc(X.cityName(b.city, 'ar')) + ' · ' + esc(b.district) + ' · ' + esc(b.address) + (b.lat ? ' · <a href="https://www.google.com/maps?q=' + b.lat + ',' + b.lng + '" target="_blank" rel="noopener">الخريطة</a>' : '') + '</div>';
+    h += '<div>' + esc(X.cityName(b.city, 'ar')) + ' · ' + esc(b.district) + (b.address ? ' · ' + esc(b.address) : '') + (b.lat ? ' · <a href="https://www.google.com/maps?q=' + b.lat + ',' + b.lng + '" target="_blank" rel="noopener">الخريطة</a>' : '') + '</div>';
     h += '<div>' + (b.notes ? 'ملاحظة: ' + esc(b.notes) : '<span class="muted">بدون ملاحظات</span>') + '</div>';
     if (b.prev_starts_at) h += '<div><span class="flag" style="background:#FFF1D6;color:#7A5410">غيّرت العميلة الموعد</span> كان ' + X.fmtShort(b.prev_starts_at, 'ar') + (b.reschedule_count > 1 ? ' · ' + b.reschedule_count + ' مرات' : '') + '</div>';
     if (b.status === 'cancelled') h += '<div>سبب الإلغاء: <b>' + (REASONS[b.cancel_reason] || 'غير محدد') + '</b></div>';

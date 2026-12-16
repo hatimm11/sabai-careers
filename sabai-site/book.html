@@ -158,7 +158,7 @@ function valid(step){
   if (step === 1) return !!S.service;
   if (step === 2) return !!S.duration;
   if (step === 3) return !!(S.date && S.time && slotsFor(S.date).some(function(x){ return x.ok && x.t === S.time; }));
-  if (step === 4) return !!(S.city && S.district.trim() && S.address.trim());
+  if (step === 4) return !!(S.city && S.district.trim());
   if (step === 5) return !!(S.name.trim() && phoneOk(S.phone) && S.pay);
   return true;
 }
@@ -377,7 +377,6 @@ function render(){
     h += '<p class="map-msg' + (S.lat && PIN_SAVED ? ' ok' : '') + '" id="locMsg" aria-live="polite" style="margin-bottom:10px">' + (S.lat && PIN_SAVED ? CHECK + L.pinSavedMsg : S.lat ? L.mapMoved : L.mapH) + '</p>';
     h += '<button type="button" class="btn full' + (PIN_SAVED ? ' light' : '') + '" id="savePin" style="margin:0 0 22px">' + (PIN_SAVED ? CHECK + L.pinSaved : L.savePin) + '</button>';
     h += '<div class="field"><label for="district">' + L.district + '</label><input class="in" id="district" data-k="district" maxlength="80" autocomplete="address-level3" placeholder="' + L.districtPh + '" value="' + esc(S.district) + '"></div>';
-    h += '<div class="field"><label for="address">' + L.address + ' <span class="h">· ' + L.addressH + '</span></label><input class="in" id="address" data-k="address" maxlength="200" autocomplete="street-address" placeholder="' + L.addressPh + '" value="' + esc(S.address) + '"></div>';
     h += '<div class="field"><label for="notes">' + L.notes + ' <span class="h">· ' + L.notesH + '</span></label><textarea class="in" id="notes" data-k="notes" maxlength="500" rows="3">' + esc(S.notes) + '</textarea></div>';
   }
   if (S.step === 5) {
