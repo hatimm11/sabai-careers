@@ -82,7 +82,7 @@ ${forTxt ? `<p class="sp-for"><b>${esc(L.bestFor)}</b> ${esc(forTxt)}</p>` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=22">
+<link rel="stylesheet" href="/assets/app.css?v=23">
 </head>
 <body>
 <header class="top"><div class="top-in">

@@ -346,9 +346,12 @@ html[dir="rtl"] .bar-back svg{transform:scaleX(-1)}
 .vid-pp svg{width:16px;height:16px}
 .vid-pp:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
 main h1[tabindex="-1"]:focus{outline:none}
-.float-back{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 22px;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:#3A2A36;font:inherit;font-size:15.5px;font-weight:500;cursor:pointer;box-shadow:0 8px 26px rgba(20,12,18,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.float-back{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:48px;padding:0;padding-inline:18px 40px;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:#3A2A36;font:inherit;font-size:15.5px;font-weight:500;line-height:1;cursor:pointer;box-shadow:0 8px 26px rgba(20,12,18,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .float-back svg{width:16px;height:16px}
 html[dir="rtl"] .float-back svg{transform:scaleX(-1)}
 .float-back:focus-visible{outline:2px solid #546849;outline-offset:3px}
-body.bar-on .float-back{bottom:calc(96px + env(safe-area-inset-bottom))}
+body.bar-on .float-back{bottom:calc(108px + env(safe-area-inset-bottom))}
 body.bar-on main{padding-bottom:190px}
+/* booking on phones: one typeface throughout */
+@media (max-width:599px){body.has-bgv h1,body.has-bgv .day .n{font-family:inherit;font-weight:600}}
+.float-back span{display:block;line-height:1}
