@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=28">
+<link rel="stylesheet" href="/assets/app.css?v=29">
 </head>
 <body>
 <header class="top">
@@ -234,6 +234,7 @@ function svcForm(sv){
   h += '<div class="field"><label for="sv-for_ar">مناسب لـ (عربي)</label><input class="in" id="sv-for_ar" maxlength="160" value="' + esc(s.for_ar || '') + '"></div>';
   h += '<div class="field"><label for="sv-for_en">Best for (English)</label><input class="in" id="sv-for_en" maxlength="160" dir="ltr" value="' + esc(s.for_en || '') + '"></div>';
   ['30','45','60'].forEach(function(d){ h += '<div class="field"><label for="sv-p' + d + '">سعر ' + d + ' دقيقة (ر.س)</label><input class="in" id="sv-p' + d + '" type="number" min="0" step="1" inputmode="numeric" value="' + (s['price_' + d] == null ? '' : +s['price_' + d]) + '"></div>'; });
+  ['30','45','60'].forEach(function(d){ h += '<div class="field"><label for="sv-c' + d + '">السعر قبل الخصم ' + d + ' دقيقة <span class="h">· يظهر مشطوبًا، فارغ = بدون</span></label><input class="in" id="sv-c' + d + '" type="number" min="0" step="1" inputmode="numeric" value="' + (s['compare_' + d] == null ? '' : +s['compare_' + d]) + '"></div>'; });
   h += '</div><label style="display:flex;align-items:center;gap:10px;margin:4px 0 16px;font-size:14.5px;font-weight:600"><input type="checkbox" id="sv-active"' + (s.active ? ' checked' : '') + '> متاحة للحجز وتظهر للعميلات</label>';
   h += '<div class="row-btns"><button class="btn" type="submit"' + (A.svcUp ? ' disabled' : '') + '>حفظ الخدمة</button><button type="button" class="btn light" data-cancel-svc="1">إلغاء</button></div></form>';
   return h;
@@ -243,7 +244,7 @@ function catForm(c){
   return '<form id="catForm" class="card" data-id="' + esc(c ? c.id : '') + '" style="padding-bottom:18px"><h2>' + (c ? 'تعديل القسم' : 'قسم جديد') + '</h2><div class="bk-g" style="margin:0"><div class="field"><label for="ct-ar">اسم القسم بالعربي</label><input class="in" id="ct-ar" required maxlength="60" value="' + esc(x.name_ar || '') + '" placeholder="مثال: العناية بالقدمين"></div><div class="field"><label for="ct-en">اسم القسم بالإنجليزي</label><input class="in" id="ct-en" required maxlength="60" dir="ltr" value="' + esc(x.name_en || '') + '" placeholder="Foot care"></div><div class="field"><label for="ct-sort">الترتيب</label><input class="in" id="ct-sort" type="number" step="1" value="' + (x.sort == null ? '' : x.sort) + '"></div></div><label style="display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:14.5px;font-weight:600"><input type="checkbox" id="ct-active"' + (x.active ? ' checked' : '') + '> ظاهر للعميلات</label><div class="row-btns"><button class="btn" type="submit">حفظ القسم</button><button type="button" class="btn light" data-cancel-cat="1">إلغاء</button></div></form>';
 }
 function svcCard(s){
-  var pr = [30, 45, 60].map(function(d){ var v = s['price_' + d]; return v == null ? '[السعر]' : +v; }).join(' / ') + ' ر.س <span class="muted">(30 / 45 / 60 دقيقة)</span>';
+  var pr = [30, 45, 60].map(function(d){ var v = s['price_' + d], c = s['compare_' + d]; return (c != null && v != null && +c > +v ? '<s class="muted">' + +c + '</s> ' : '') + (v == null ? '[السعر]' : +v); }).join(' / ') + ' ر.س <span class="muted">(30 / 45 / 60 دقيقة)</span>';
   var wa = 'https://wa.me/?text=' + encodeURIComponent(s.name_ar + ' · ساباي\n' + shareLink(s.id));
   return '<div class="svc-card' + (s.active ? '' : ' off') + '"><div class="svc-cover" style="' + (s.image_url ? 'background-image:url(\'' + esc(s.image_url) + '\')' : '') + '">' + (s.image_url ? '' : '<span>بدون صورة</span>') + '</div><div class="svc-body"><b>' + esc(s.name_ar) + (s.active ? '' : ' <span class="muted">(مخفية)</span>') + '</b><span class="muted" dir="ltr" style="text-align:end">' + esc(s.name_en) + '</span><span style="font-size:13.5px">' + pr + '</span><div class="row-btns" style="margin-top:6px"><button type="button" class="lnkbtn" data-edit-svc="' + esc(s.id) + '">تعديل</button><button type="button" class="lnkbtn" data-copy="' + esc(shareLink(s.id)) + '">نسخ رابط المشاركة</button><a class="lnkbtn" href="' + esc(wa) + '" target="_blank" rel="noopener">واتساب</a><a class="lnkbtn" href="' + esc(shareLink(s.id)) + '" target="_blank" rel="noopener">معاينة</a></div></div></div>';
 }
@@ -290,11 +291,11 @@ function keepSvcForm(){
   var f = document.getElementById('svcForm'); if (!f) return null;
   var v = {}; ['name_ar','name_en','desc_ar','desc_en','for_ar','for_en'].forEach(function(k){ v[k] = document.getElementById('sv-' + k).value; });
   v.category_id = document.getElementById('sv-cat').value || null; v.sort = document.getElementById('sv-sort').value;
-  ['30','45','60'].forEach(function(d){ v['price_' + d] = document.getElementById('sv-p' + d).value; });
+  ['30','45','60'].forEach(function(d){ v['price_' + d] = document.getElementById('sv-p' + d).value; var ce = document.getElementById('sv-c' + d); v['compare_' + d] = ce ? ce.value : ''; });
   v.active = document.getElementById('sv-active').checked;
   return v;
 }
-function refillSvcForm(v){ if (!v) return; ['name_ar','name_en','desc_ar','desc_en','for_ar','for_en'].forEach(function(k){ var e = document.getElementById('sv-' + k); if (e) e.value = v[k]; }); var c = document.getElementById('sv-cat'); if (c) c.value = v.category_id || ''; var so = document.getElementById('sv-sort'); if (so) so.value = v.sort; ['30','45','60'].forEach(function(d){ var e = document.getElementById('sv-p' + d); if (e) e.value = v['price_' + d]; }); var a = document.getElementById('sv-active'); if (a) a.checked = v.active; }
+function refillSvcForm(v){ if (!v) return; ['name_ar','name_en','desc_ar','desc_en','for_ar','for_en'].forEach(function(k){ var e = document.getElementById('sv-' + k); if (e) e.value = v[k]; }); var c = document.getElementById('sv-cat'); if (c) c.value = v.category_id || ''; var so = document.getElementById('sv-sort'); if (so) so.value = v.sort; ['30','45','60'].forEach(function(d){ var e = document.getElementById('sv-p' + d); if (e) e.value = v['price_' + d]; var c2 = document.getElementById('sv-c' + d); if (c2) c2.value = v['compare_' + d] == null ? '' : v['compare_' + d]; }); var a = document.getElementById('sv-active'); if (a) a.checked = v.active; }
 function uploadCover(file){
   var keep = keepSvcForm();
   A.svcUp = true; render(); refillSvcForm(keep);
@@ -569,7 +570,7 @@ document.addEventListener('submit', function(e){
     if (!v.name_ar.trim() || !v.name_en.trim()) return toast('اكتبي اسم الخدمة بالعربي والإنجليزي');
     var row = {name_ar: v.name_ar.trim(), name_en: v.name_en.trim(), category_id: v.category_id, sort: v.sort === '' ? 0 : +v.sort, active: v.active, updated_at: new Date().toISOString()};
     ['desc_ar','desc_en','for_ar','for_en'].forEach(function(k){ row[k] = v[k].trim() || null; });
-    ['30','45','60'].forEach(function(d){ row['price_' + d] = v['price_' + d] === '' ? null : +v['price_' + d]; });
+    ['30','45','60'].forEach(function(d){ row['price_' + d] = v['price_' + d] === '' ? null : +v['price_' + d]; row['compare_' + d] = v['compare_' + d] === '' || v['compare_' + d] == null ? null : +v['compare_' + d]; });
     if (A.svcImg !== undefined) row.image_url = A.svcImg;
     var q = sid ? sb.from('services').update(row).eq('id', sid) : sb.from('services').insert(Object.assign({id: slug(row.name_en, (A.services || []).map(function(x){ return x.id; }), 'svc')}, row));
     return q.then(function(r){ if (!r.error) { A.editSvc = null; A.svcImg = undefined; } done(r); });

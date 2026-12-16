@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=28">
+<link rel="stylesheet" href="/assets/app.css?v=29">
 </head>
 <body class="has-bgv">
 <div class="bgv" aria-hidden="true"><video id="bgv" muted playsinline loop autoplay preload="auto" disablepictureinpicture disableremoteplayback poster="/assets/book-bg.jpg"><source src="/assets/book-bg.mp4" type="video/mp4"></video></div>
@@ -127,7 +127,10 @@ var NAMES = {}; // filled from the database (new services included)
 function svcName(id){ return NAMES[id] ? NAMES[id][LANG] : X.SERVICES[id] ? X.SERVICES[id][LANG] : ''; }
 function money(v){ return v != null && v !== '' ? (+v).toLocaleString(LANG === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US') + ' ' + L.sar : L.price + ' ' + L.sar; }
 function price(id, d){ return money(PRICES[id] && PRICES[id][d]); }
-function fromPrice(id){ var p = PRICES[id] ? DURS.map(function(d){return PRICES[id][d]}).filter(Boolean) : []; return money(p.length ? Math.min.apply(null, p) : null); }
+// the struck-through "before" price next to the real one, when the admin set one
+var COMP = {};
+function was(id, d){ var c = COMP[id] && COMP[id][d], p = PRICES[id] && PRICES[id][d]; return c != null && p != null && +c > +p ? '<s class="was">' + (+c).toLocaleString(LANG === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US') + '</s>' : ''; }
+function fromPrice(id){ var best = null; DURS.forEach(function(d){ var v = PRICES[id] && PRICES[id][d]; if (v != null && (best == null || +v < +PRICES[id][best])) best = d; }); return best == null ? money(null) : was(id, best) + money(PRICES[id][best]); }
 function fmtTime(t){ var h = +t.split(':')[0], m = t.split(':')[1], ap = h < 12 ? L.am : L.pm; return (h % 12 || 12) + ':' + m + ' ' + ap; }
 function dayLabel(d){ var t = new Date(); t.setHours(0,0,0,0); var diff = Math.round((d - t) / 864e5); return diff === 0 ? L.today : diff === 1 ? L.tomorrow : L.week[d.getDay()]; }
 function fmtDate(s){ var d = parseYmd(s); return dayLabel(d) + ' ' + d.getDate() + ' ' + L.months[d.getMonth()]; }
@@ -237,7 +240,7 @@ function applyPromo(code){
 }
 function priceShow(id, d){
   if (promoValid() && PROMO.total != null && S.service === id && S.duration === d) return money(PROMO.total);
-  if (!isFree()) return price(id, d);
+  if (!isFree()) return was(id, d) + price(id, d);
   if (d <= FREE.max) return L.free;
   var p = PRICES[id] || {};
   return L.diffPre + money(p[d] != null && p[FREE.max] != null ? Math.max(p[d] - p[FREE.max], 0) : null);
@@ -570,9 +573,9 @@ document.getElementById('barBack').addEventListener('click', goBack);
 prefetchSlots();
 X.rpc('public_settings').then(function(c){ if (c) { LEAD_HOURS = c.lead_hours; OPEN = c.open_hour; CLOSE = c.close_hour; rerender(); } }).catch(function(){});
 // prices from the database
-X.get('services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_url,video_url,price_30,price_45,price_60,active,sort,category_id,service_categories(id,name_ar,name_en,sort,active)&active=eq.true&order=sort').then(function(rows){
+X.get('services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_url,video_url,price_30,price_45,price_60,compare_30,compare_45,compare_60,active,sort,category_id,service_categories(id,name_ar,name_en,sort,active)&active=eq.true&order=sort').then(function(rows){
   rows = (rows || []).filter(function(r){ return r.active && (!r.category_id || r.service_categories); });
-  rows.forEach(function(r){ PRICES[r.id] = {30: r.price_30, 45: r.price_45, 60: r.price_60}; NAMES[r.id] = {ar: r.name_ar, en: r.name_en}; });
+  rows.forEach(function(r){ PRICES[r.id] = {30: r.price_30, 45: r.price_45, 60: r.price_60}; COMP[r.id] = {30: r.compare_30, 45: r.compare_45, 60: r.compare_60}; NAMES[r.id] = {ar: r.name_ar, en: r.name_en}; });
   if (rows.length) {
     var old = {}; SVC.forEach(function(x){ old[x.id] = x; });
     SVC = rows.map(function(r){

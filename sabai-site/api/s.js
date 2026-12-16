@@ -42,7 +42,7 @@ module.exports = async (req, res) => {
   if (!s) {
     body = `<h1>${esc(L.notFound)}</h1><a class="btn full" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:18px" href="/book${lang === 'en' ? '?lang=en' : ''}">${esc(L.browse)}</a>`;
   } else {
-    const rows = [30, 45, 60].map((d) => `<div class="kv"><span>${d} ${esc(L.min)}</span><span>${esc(money(s['price_' + d], L))}</span></div>`).join('');
+    const rows = [30, 45, 60].map((d) => { const p = s['price_' + d], c = s['compare_' + d]; const was = c != null && p != null && +c > +p ? `<s class="was">${esc(String(+c))}</s>` : ''; return `<div class="kv"><span>${d} ${esc(L.min)}</span><span>${was}${esc(money(p, L))}</span></div>`; }).join('');
     body = `${s.image_url ? `<img class="sp-cover" src="${esc(s.image_url)}" alt="${esc(name)}" width="1200" height="630">` : ''}
 ${cat ? `<p class="step-no">${esc(cat)}</p>` : ''}
 <h1>${esc(name)}</h1>
@@ -82,7 +82,7 @@ ${forTxt ? `<p class="sp-for"><b>${esc(L.bestFor)}</b> ${esc(forTxt)}</p>` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=28">
+<link rel="stylesheet" href="/assets/app.css?v=29">
 </head>
 <body>
 <header class="top"><div class="top-in">

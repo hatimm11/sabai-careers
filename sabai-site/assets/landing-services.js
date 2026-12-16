@@ -8,7 +8,7 @@
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function num(i){ var n = (i < 10 ? '0' : '') + i; return LANG === 'ar' ? n.replace(/\d/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }) : n; }
   var list = document.getElementById('svcList'); if (!list || !window.fetch) return;
-  fetch(SB + '/rest/v1/services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_url,video_url,price_30,price_45,price_60,sort,category_id,service_categories(id,name_ar,name_en,sort,active)&active=eq.true&order=sort', {headers: {apikey: KEY}})
+  fetch(SB + '/rest/v1/services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_url,video_url,compare_30,compare_45,compare_60,price_30,price_45,price_60,sort,category_id,service_categories(id,name_ar,name_en,sort,active)&active=eq.true&order=sort', {headers: {apikey: KEY}})
   .then(function(r){ return r.ok ? r.json() : null; })
   .then(function(rows){
     if (!rows || !rows.length) return;
@@ -22,8 +22,9 @@
       var ck = r.category_id || '';
       if (cats.length > 1 && ck !== last) { last = ck; var c = r.service_categories; h += '<div style="flex: 1 1 100%; margin-bottom: -24px; font-size: 14px; font-weight: 600; color: #B4C6A5">' + esc(c ? (LANG === 'en' ? c.name_en : c.name_ar) : T.other) + '</div>'; }
       var name = LANG === 'en' ? r.name_en : r.name_ar, desc = LANG === 'en' ? r.desc_en : r.desc_ar, fr = LANG === 'en' ? r.for_en : r.for_ar;
-      var ps = [r.price_30, r.price_45, r.price_60].filter(function(v){ return v != null; }).map(Number);
-      var from = ps.length ? Math.min.apply(null, ps).toLocaleString('en-US') : T.price;
+      var best = null; [30, 45, 60].forEach(function(d){ var v = r['price_' + d]; if (v != null && (best == null || +v < +r['price_' + best])) best = d; });
+      var from = best == null ? T.price : (+r['price_' + best]).toLocaleString('en-US'), cmp = best == null ? null : r['compare_' + best];
+      if (cmp != null && +cmp > +r['price_' + best]) from = '<s style="color: #8F7A86; font-weight: 400; margin-inline-end: 6px">' + (+cmp).toLocaleString('en-US') + '</s>' + from;
       h += '<article style="flex: 1 1 320px; border-top: 1px solid #4B3340; padding-top: 28px; display: flex; flex-direction: column; gap: 14px">';
       var po = r.video_url && /^\/assets\/.+\.mp4$/.test(r.video_url) ? r.video_url.replace(/\.mp4$/, '.jpg') : (r.image_url || '');
       if (r.video_url) h += '<div style="width: 100%; aspect-ratio: 4 / 5; border-radius: 4px; overflow: hidden; background: #120A0F"><video class="svc-v" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"' + (po ? ' poster="' + esc(po) + '"' : '') + ' data-src="' + esc(r.video_url) + '" style="display: block; width: 100%; height: 100%; object-fit: cover"></video></div>';

@@ -384,3 +384,4 @@ html[dir="ltr"] .hrs-t select.in{background-position:right 10px center}
 body.bar-on #backLabel{display:none}
 body.bar-on .back{min-width:44px;justify-content:center}
 body.bar-on .back svg{width:22px;height:22px}
+.was{display:inline-block;color:#9A8C93;font-weight:500;margin:0 6px;text-decoration-thickness:1.5px}
