@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=18">
+<link rel="stylesheet" href="/assets/app.css?v=19">
 </head>
 <body class="has-bgv">
 <div class="bgv" aria-hidden="true"><video id="bgv" muted playsinline loop autoplay preload="auto" disablepictureinpicture disableremoteplayback poster="/assets/book-bg.jpg"><source src="/assets/book-bg.mp4" type="video/mp4"></video></div>
@@ -32,21 +32,32 @@
 <div class="bar" id="bar">
 <div class="bar-in">
 <div class="sum" id="sum"></div>
+<button class="btn light bar-back" id="barBack" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="barBackL"></span></button>
 <button class="btn" id="next" type="button"></button>
 </div>
 </div>
 
 <script src="/assets/sabai.js?v=4"></script>
 <script>
-// background video: silent, a little slower; skipped for reduced motion or data saver (the still frame shows instead)
-(function(){
-  var v = document.getElementById('bgv'); if (!v) return;
-  var still = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || (navigator.connection && navigator.connection.saveData);
-  if (still) { v.removeAttribute('autoplay'); v.preload = 'none'; try { v.pause(); } catch (e) {} return; }
-  v.muted = true;
-  var slow = function(){ try { v.defaultPlaybackRate = 0.7; v.playbackRate = 0.7; } catch (e) {} };
-  v.addEventListener('loadedmetadata', slow); v.addEventListener('play', slow); slow();
-  var pl = v.play(); if (pl && pl.catch) pl.catch(function(){});
+// background video: silent, a little slower; skipped for reduced motion or data saver (the still frame shows instead).
+// Once a session is chosen, its own video takes over and keeps playing until the booking is sent.
+var BG = (function(){
+  var v = document.getElementById('bgv'), cur = '/assets/book-bg.mp4';
+  var still = !!((window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || (navigator.connection && navigator.connection.saveData));
+  var slow = function(el){ return function(){ try { el.defaultPlaybackRate = 0.7; el.playbackRate = 0.7; } catch (e) {} }; };
+  function play(el){ if (still) return; try { var p = el.play(); if (p && p.catch) p.catch(function(){}); } catch (e) {} }
+  if (v) {
+    if (still) { v.removeAttribute('autoplay'); v.preload = 'none'; try { v.pause(); } catch (e) {} }
+    else { v.muted = true; v.addEventListener('loadedmetadata', slow(v)); v.addEventListener('play', slow(v)); slow(v)(); play(v); }
+  }
+  return {still: still, slow: slow, play: play,
+    poster: function(src){ return /^\/assets\/.+\.mp4$/.test(src) ? src.replace(/\.mp4$/, '.jpg') : ''; },
+    set: function(src){
+      if (!v || !src || src === cur) return; cur = src;
+      var po = this.poster(src); if (po) v.poster = po;
+      if (still) return;
+      v.src = src; v.load(); play(v);
+    }};
 })();
 var LEAD_HOURS = 3, OPEN = 10, CLOSE = 22, DAYS_AHEAD = 14;
 var X = window.Sabai;
@@ -63,7 +74,7 @@ var SVC = [
 var PRICES = {}; // filled from the database
 var T = {
 ar:{title:'احجزي جلستك · ساباي',back:'رجوع',home:'الرئيسية',langTo:'English',stepOf:function(a,b){return 'الخطوة '+a+' من '+b},
- s1:'اختاري الخدمة',s1l:'اضغطي على الجلسة لتظهر تفاصيلها، ثم «التالي».',other:'خدمات أخرى',bestFor:'مناسب لـ:',from:'من ',
+ s1:'اختاري الخدمة',s1l:'اضغطي على الجلسة للانتقال إلى اختيار المدة.',other:'خدمات أخرى',bestFor:'مناسب لـ:',from:'من ',
  s2:'اختاري المدة',s2l:'تدفعين عند وصول الأخصائية.',min:'دقيقة',
  s3:'اختاري الموعد',s3l:'تظهر لكِ المواعيد المتاحة فقط.',earliest:'أقرب موعد متاح',time:'الوقت',today:'اليوم',tomorrow:'غدًا',noSlots:'لا توجد مواعيد متاحة في هذا اليوم، اختاري يومًا آخر.',loading:'جارٍ التحميل…',
  s4:'عنوان الجلسة',s4l:'تصل الأخصائية إلى هذا العنوان.',city:'المدينة',chooseCity:'اختاري المدينة',district:'الحي',districtPh:'مثال: حي الروضة',address:'الشارع والمبنى',addressH:'رقم المبنى، الدور، رقم الشقة',addressPh:'مثال: شارع الأمير سلطان، مبنى 12، الدور 2',notes:'ملاحظة للأخصائية',notesH:'اختياري: رمز البوابة، مكان الوقوف',locate:'موقعي الحالي',mapT:'موقعك على الخريطة',mapH:'حرّكي الخريطة حتى يقع الدبوس على مدخل منزلك.',located:'تم تحديد الموقع، ويمكنك تحريك الخريطة لتعديله.',locFail:'تعذّر الوصول لموقعك، حرّكي الخريطة يدويًا.',mapFail:'تعذّر تحميل الخريطة، اكتبي العنوان بالتفصيل.',sat:'قمر صناعي',street:'خريطة',savePin:'حفظ هذا الموقع',pinSaved:'تم حفظ الموقع',mapMoved:'حرّكي الخريطة حتى يقع الدبوس على مدخل منزلك، ثم اضغطي «حفظ هذا الموقع».',pinSavedMsg:'تم حفظ الموقع. أكملي رقم المبنى والشقة بالأسفل.',locating:'جارٍ تحديد موقعك…',locDeniedIos:'الآيفون حاجب موقعك عن هذه الصفحة. من نفس الصفحة: اضغطي «aA» أو أيقونة القائمة بجانب الرابط ← إعدادات موقع الويب ← الموقع ← سماح، ثم اضغطي «موقعي الحالي». إذا لم يظهر الخيار: الإعدادات ← الخصوصية والأمان ← خدمات الموقع ← مواقع سفاري ← «أثناء الاستخدام». أو حرّكي الخريطة يدويًا.',locDeniedAnd:'الموقع غير مسموح لهذا الموقع. اضغطي رمز القفل بجانب الرابط ← الأذونات ← الموقع ← سماح، ثم أعيدي المحاولة. أو حرّكي الخريطة يدويًا.',locOff:'تعذّر تحديد موقعك. تأكدي من تشغيل خدمة الموقع (GPS) في جوالك، أو حرّكي الخريطة يدويًا.',locInApp:'تحديد الموقع لا يعمل داخل هذا التطبيق. افتحي الرابط في سفاري أو كروم، أو حرّكي الخريطة يدويًا.',
@@ -78,7 +89,7 @@ ar:{title:'احجزي جلستك · ساباي',back:'رجوع',home:'الرئي
  err:{too_late:'لم يعد بالإمكان تغيير الموعد، تواصلي معنا.',too_many_changes:'غيّرتِ موعد هذا الحجز عدة مرات، تواصلي معنا لتغييره.',same_time:'هذا هو موعدك الحالي، اختاري موعدًا آخر.',slot_taken:'هذا الموعد حُجز للتو، اختاري موعدًا آخر.',invalid_time:'هذا الموعد لم يعد متاحًا، اختاري موعدًا آخر.',outside_hours:'هذا الموعد خارج ساعات العمل.',invalid_phone:'رقم الجوال غير صحيح.',too_many:'لديكِ ثلاثة حجوزات قادمة بالفعل. تواصلي معنا لحجز المزيد.',invalid_address:'أكملي بيانات العنوان.',invalid_name:'اكتبي اسمك.',network:'تعذّر الاتصال، تأكدي من الإنترنت وحاولي مرة أخرى.',def:'حدث خطأ، حاولي مرة أخرى.'},
  week:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],months:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],am:'ص',pm:'م'},
 en:{title:'Book your session · Sabai',back:'Back',home:'Home',langTo:'العربية',stepOf:function(a,b){return 'Step '+a+' of '+b},
- s1:'Choose your service',s1l:'Tap a session to see its details, then Continue.',other:'Other services',bestFor:'Best for:',from:'From ',
+ s1:'Choose your service',s1l:'Tap a session to choose its duration.',other:'Other services',bestFor:'Best for:',from:'From ',
  s2:'Choose the duration',s2l:'You pay when your therapist arrives.',min:'minutes',
  s3:'Pick a date and time',s3l:'Only available times are shown.',earliest:'Earliest available',time:'Time',today:'Today',tomorrow:'Tomorrow',noSlots:'No times available on this day. Please pick another day.',loading:'Loading…',
  s4:'Session address',s4l:'Your therapist comes to this address.',city:'City',chooseCity:'Choose your city',district:'District',districtPh:'e.g. Al Rawdah',address:'Street and building',addressH:'Building number, floor, apartment',addressPh:'e.g. Prince Sultan St, Building 12, 2nd floor',notes:'Note for your therapist',notesH:'Optional: gate code, parking',locate:'My location',mapT:'Your location on the map',mapH:'Move the map until the pin sits on your entrance.',located:'Location set. Move the map to adjust it.',locFail:'Could not get your location. Move the map yourself.',mapFail:'The map could not load. Please type your full address.',sat:'Satellite',street:'Map',savePin:'Save this location',pinSaved:'Location saved',mapMoved:'Move the map until the pin sits on your entrance, then tap “Save this location”.',pinSavedMsg:'Location saved. Add your building and apartment below.',locating:'Finding your location…',locDeniedIos:'Your iPhone is blocking location for this page. On this page: tap “aA” or the page menu next to the address → Website Settings → Location → Allow, then tap “My location”. If that option is missing: Settings → Privacy & Security → Location Services → Safari Websites → “While Using the App”. Or move the map yourself.',locDeniedAnd:'Location is blocked for this site. Tap the lock icon next to the address → Permissions → Location → Allow, then try again. Or move the map yourself.',locOff:'Could not find you. Make sure location (GPS) is on, or move the map yourself.',locInApp:'Location does not work inside this app. Open the link in Safari or Chrome, or move the map yourself.',
@@ -155,9 +166,27 @@ function syncNext(){
   n.disabled = !ready; n.classList.toggle('pulse', ready);
 }
 function pr(v, cur){ return 'aria-pressed="' + (v === cur) + '"'; }
+function svcOf(id){ return SVC.filter(function(x){ return x.id === id; })[0]; }
+function svcVid(){ var x = svcOf(S.service); return x && x.vid || ''; }
+var SV = null;
+function wide(){ return !!(window.matchMedia && matchMedia('(min-width: 600px)').matches); }
+function placeVid(){
+  var slot = document.getElementById('vidSlot'), src = svcVid();
+  if (src && !RES && S.step > 1) BG.set(src);
+  if (!slot || !src || !wide()) { if (SV) try { SV.pause(); } catch (e) {} return; }
+  if (!SV) {
+    SV = document.createElement('video'); SV.muted = true; SV.loop = true; SV.playsInline = true; SV.disablePictureInPicture = true;
+    SV.setAttribute('muted', ''); SV.setAttribute('playsinline', ''); SV.setAttribute('aria-hidden', 'true');
+    SV.addEventListener('loadedmetadata', BG.slow(SV)); SV.addEventListener('play', BG.slow(SV));
+  }
+  if (SV.getAttribute('data-src') !== src) { SV.setAttribute('data-src', src); var po = BG.poster(src); if (po) SV.poster = po; if (!BG.still) SV.src = src; }
+  slot.appendChild(SV); BG.play(SV);
+}
+window.addEventListener('resize', function(){ clearTimeout(placeVid.t); placeVid.t = setTimeout(placeVid, 200); });
 
 /* ---------- Sabai card: free session ---------- */
 var FREE = null;
+var CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 function normPhone(p){ return String(p || '').replace(/\D/g, '').replace(/^(966|0)/, ''); }
 function setFree(o){ if (!o || !o.loyalty) return false; FREE = {phone: o.phone, ready: !!o.loyalty.ready, max: o.loyalty.free_max || 60}; return true; }
 function isFree(){ return !!(FREE && FREE.ready && normPhone(S.phone) === FREE.phone); }
@@ -295,19 +324,21 @@ function render(){
     h += RES.ref || RES.bad ? '<h1>' + L.rNoT + '</h1><p class="lead">' + L.rNoL + '</p><a class="btn full" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="/t?k=' + RES.token + (LANG === 'en' ? '&lang=en' : '') + '">' + L.rBack + '</a>' : '<p class="note">' + L.loading + '</p>';
     app.innerHTML = h; document.getElementById('next').disabled = true; document.getElementById('sum').innerHTML = ''; return;
   }
+  if (!RES && S.step > 1 && svcVid()) h += '<div class="vid-slot" id="vidSlot"></div>';
   if (S.step === 1) {
     h += '<h1>' + L.s1 + '</h1><p class="lead">' + L.s1l + '</p><div class="list">';
     var cats = SVC.map(function(x){ return x.cat ? x.cat.id : ''; }).filter(function(v, i, a){ return a.indexOf(v) === i; }), lastCat = null;
     SVC.forEach(function(x){
       var on = x.id === S.service, ck = x.cat ? x.cat.id : '';
       if (cats.length > 1 && ck !== lastCat) { h += '<p class="cat-h">' + esc(x.cat ? x.cat.name[LANG] : L.other) + '</p>'; lastCat = ck; }
-      h += '<button type="button" class="opt svc" data-svc="' + x.id + '" ' + pr(x.id, S.service) + ' aria-expanded="' + on + '"><span class="row"><span class="t">' + svcName(x.id) + '</span><span class="p">' + L.from + fromPrice(x.id) + '</span></span>';
-      h += '<span class="more"><span>' + (x.img ? '<img class="svc-img" src="' + esc(x.img) + '" alt="" loading="lazy" width="1200" height="630">' : '') + (x.d[LANG] ? '<span class="d">' + esc(x.d[LANG]) + '</span>' : '') + (x.f[LANG] ? '<span class="d"><b>' + L.bestFor + '</b> ' + esc(x.f[LANG]) + '</span>' : '') + '<span class="durs">' + DURS.map(function(d){ return '<span>' + d + ' ' + L.min + ' · ' + price(x.id, d) + '</span>'; }).join('') + '</span></span></span></button>';
+      h += '<button type="button" class="opt svc-go" data-svc="' + x.id + '" ' + pr(x.id, S.service) + '><span class="row"><span class="t">' + svcName(x.id) + '</span><span class="p">' + L.from + fromPrice(x.id) + CHEV + '</span></span></button>';
     });
     h += '</div>';
   }
   if (S.step === 2) {
     h += '<h1>' + L.s2 + '</h1><p class="lead">' + svcName(S.service) + ' · ' + L.s2l + '</p>';
+    var sx = svcOf(S.service);
+    if (sx && ((sx.d && sx.d[LANG]) || (sx.f && sx.f[LANG]))) h += '<div class="svc-info">' + (sx.d[LANG] ? '<p>' + esc(sx.d[LANG]) + '</p>' : '') + (sx.f[LANG] ? '<p><b>' + L.bestFor + '</b> ' + esc(sx.f[LANG]) + '</p>' : '') + '</div>';
     if (isFree()) h += '<div class="banner">' + L.freeBanner.replace('{m}', FREE.max) + '</div>';
     h += '<div class="list">';
     DURS.forEach(function(d){ h += '<button type="button" class="opt" data-dur="' + d + '" ' + pr(d, S.duration) + '><span class="row"><span class="t">' + d + ' ' + L.min + '</span><span class="p">' + priceShow(S.service, d) + '</span></span></button>'; });
@@ -372,8 +403,14 @@ function render(){
     if (errMsg) h += '<div class="warn" role="alert">' + esc(errMsg) + '</div>';
   }
   app.innerHTML = h;
+  placeVid();
   var next = document.getElementById('next');
   next.textContent = sending ? L.sending : RES ? L.rConfirm : (S.step === 5 ? L.confirm : L.next);
+  // steps 1 to 3 move on by themselves; "next" stays for the address and the details
+  document.getElementById('bar').hidden = !RES && S.step === 1;
+  document.getElementById('barBack').hidden = !!RES || S.step === 1;
+  document.getElementById('barBackL').textContent = L.back;
+  next.hidden = !RES && (S.step < 3 || (S.step === 3 && !valid(3)));
   syncNext(); updateSum();
   if (S.step === 5 && S.promo && !UI_PROMO.busy && !promoValid() && !UI_PROMO.err && !isFree()) applyPromo(S.promo);
   save();
@@ -394,16 +431,10 @@ function go(n){
 
 document.getElementById('app').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b || b.disabled) return;
-  if (b.dataset.svc) {
-    S.service = b.dataset.svc; save();
-    document.querySelectorAll('.opt[data-svc]').forEach(function(o){ var on = o.dataset.svc === S.service; o.setAttribute('aria-pressed', String(on)); o.setAttribute('aria-expanded', String(on)); });
-    updateSum(); syncNext();
-    setTimeout(function(){ b.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }, 300);
-    return;
-  }
+  if (b.dataset.svc) { S.service = b.dataset.svc; save(); return go(2); }
   if (b.dataset.dur) { S.duration = +b.dataset.dur; S.time = null; return go(3); }
   if (b.dataset.day) { S.date = b.dataset.day; S.time = null; rerender(); loadBusy(S.date).then(rerender); return; }
-  if (b.dataset.time) { S.time = b.dataset.time; }
+  if (b.dataset.time) { S.time = b.dataset.time; if (!RES) { save(); return go(4); } }
   if (b.id === 'earliest') { b.disabled = true; findEarliest().then(function(r){ if (r) { S.date = r[0]; S.time = r[1]; } rerender(); }); return; }
   if (b.dataset.q) { S[b.dataset.q] = b.dataset.v; }
   if (b.dataset.pay) { S.pay = b.dataset.pay; }
@@ -491,22 +522,24 @@ document.getElementById('next').addEventListener('click', function(){
     rerender();
   });
 });
-document.getElementById('back').addEventListener('click', function(){
+function goBack(){
   if (RES) { location.href = '/t?k=' + RES.token + (LANG === 'en' ? '&lang=en' : ''); return; }
   if (S.step === 1) { location.href = LANG === 'en' ? '/en' : '/'; return; }
   go(S.step - 1);
-});
+}
+document.getElementById('back').addEventListener('click', goBack);
+document.getElementById('barBack').addEventListener('click', goBack);
 
 X.rpc('public_settings').then(function(c){ if (c) { LEAD_HOURS = c.lead_hours; OPEN = c.open_hour; CLOSE = c.close_hour; rerender(); } }).catch(function(){});
 // prices from the database
-X.get('services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_url,price_45,price_60,active,sort,category_id,service_categories(id,name_ar,name_en,sort,active)&active=eq.true&order=sort').then(function(rows){
+X.get('services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_url,video_url,price_45,price_60,active,sort,category_id,service_categories(id,name_ar,name_en,sort,active)&active=eq.true&order=sort').then(function(rows){
   rows = (rows || []).filter(function(r){ return r.active && (!r.category_id || r.service_categories); });
   rows.forEach(function(r){ PRICES[r.id] = {45: r.price_45, 60: r.price_60}; NAMES[r.id] = {ar: r.name_ar, en: r.name_en}; });
   if (rows.length) {
     var old = {}; SVC.forEach(function(x){ old[x.id] = x; });
     SVC = rows.map(function(r){
       var c = r.service_categories;
-      return {id: r.id, sort: r.sort || 0, img: r.image_url || '',
+      return {id: r.id, sort: r.sort || 0, img: r.image_url || '', vid: r.video_url || '',
         d: {ar: r.desc_ar || (old[r.id] ? old[r.id].d.ar : ''), en: r.desc_en || (old[r.id] ? old[r.id].d.en : '')},
         f: {ar: r.for_ar || (old[r.id] ? old[r.id].f.ar : ''), en: r.for_en || (old[r.id] ? old[r.id].f.en : '')},
         cat: c ? {id: c.id, sort: c.sort || 0, name: {ar: c.name_ar, en: c.name_en}} : null};

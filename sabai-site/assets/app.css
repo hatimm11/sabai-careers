@@ -327,3 +327,18 @@ body.has-bgv .yn button[aria-pressed="true"]{color:#FFFFFF;background:#8C5A5B}
 .cat-h{margin:12px 0 -2px;font-size:13.5px;font-weight:700;color:#546849;letter-spacing:.2px}
 @media (max-width:599px){body.has-bgv .cat-h{color:#DDE7D4}}
 .opt.svc .svc-img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;border-radius:4px;margin-bottom:4px;background:#EFE5D8}
+
+/* booking: a tap on a session moves on; its video plays to the end */
+.opt.svc-go .p{display:inline-flex;align-items:center;gap:8px}
+.chev{width:16px;height:16px;flex:0 0 auto;color:#8C5A5B}
+html[dir="rtl"] .chev{transform:scaleX(-1)}
+.bar-back{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:0;padding:0 16px;flex:0 0 auto}
+@media (max-width:420px){.bar-in{gap:10px}.bar-back{padding:0 12px}.bar-back + #next{min-width:118px;padding:0 18px}}
+.bar-back svg{width:16px;height:16px}
+html[dir="rtl"] .bar-back svg{transform:scaleX(-1)}
+.svc-info{margin:-6px 0 18px;font-size:14.5px;color:#6E5D69}
+.svc-info p{margin:0 0 4px}
+.svc-info b{font-weight:600;color:#3A2A36}
+.vid-slot{display:none}
+@media (min-width:600px){.vid-slot{display:block;margin:0 0 20px;border-radius:6px;overflow:hidden;aspect-ratio:16/9;max-height:300px;width:100%;background:#3A2A36}.vid-slot video{display:block;width:100%;height:100%;object-fit:cover}}
+@media (max-width:599px){body.has-bgv .svc-info{color:rgba(251,247,242,.92)}body.has-bgv .svc-info b{color:#FFFFFF}}
