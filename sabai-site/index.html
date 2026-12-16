@@ -61,6 +61,7 @@ details[open] .faq-sign{transform:rotate(45deg)}
 .hero-fade{background:linear-gradient(to bottom,rgba(23,13,19,.15) 0,rgba(23,13,19,.25) 300px,#170D13 560px)}
 .hero-copy{padding-top:440px !important;padding-bottom:120px !important}
 .hero-h1{font-size:42px !important}
+.fit1{font-family:'IBM Plex Sans Arabic',sans-serif !important;font-weight:600 !important}
 .nav-links{display:none !important}
 .wrap{padding-left:22px !important;padding-right:22px !important}
 .sec{padding-top:88px !important;padding-bottom:88px !important}
@@ -458,7 +459,7 @@ b.addEventListener('click',function(){off=!off;ui();go();});
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[0].isIntersecting;go();},{threshold:0.05}).observe(v);})();</script>
 <button type="button" class="to-top" id="toTop" aria-label="العودة للأعلى" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 <script>(function(){var b=document.getElementById('toTop');if(!b)return;var on=false;function f(){var s=window.scrollY>700;if(s!==on){on=s;b.classList.toggle('on',s);b.tabIndex=s?0:-1;}}window.addEventListener('scroll',f,{passive:true});f();b.addEventListener('click',function(){var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:r?'auto':'smooth'});var t=document.getElementById('top');});})();</script>
-<script>(function(){var h=document.querySelector('.fit1');if(!h)return;var max=56;function fit(){h.style.setProperty('font-size',max+'px','important');var w=h.clientWidth,sw=h.scrollWidth;if(sw>w)h.style.setProperty('font-size',Math.max(18,Math.floor(max*w/sw*10)/10)+'px','important');}fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);window.addEventListener('resize',fit);})();</script>
+<script>(function(){var h=document.querySelector('.fit1');if(!h)return;var max=56;function fit(){h.style.setProperty('font-size',max+'px','important');var w=h.clientWidth,sw=h.scrollWidth;if(sw>w)h.style.setProperty('font-size',Math.max(14,Math.floor(max*w/sw*10)/10)+'px','important');}fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);window.addEventListener('resize',fit);})();</script>
 <script src="/assets/landing-services.js?v=5" data-lang="ar" defer></script>
 </body>
 </html>
