@@ -120,7 +120,7 @@ function loadAll(){
   if (A.tab === 'perf') p.push(loadStats());
   if (A.tab === 'promos') p.push(loadPromos());
   if (A.tab === 'therapists' && A.profile) p.push(loadProfile());
-  return Promise.all(p).then(render).then(function(){ clearTimeout(timer); timer = setTimeout(function(){ if (!document.querySelector('input:focus,textarea:focus,select:focus') && !A.profDirty && !A.editSvc && !A.editCat) loadAll(); else timer = setTimeout(loadAll, 30000); }, 30000); });
+  return Promise.all(p).then(render).then(function(){ clearTimeout(timer); timer = setTimeout(function(){ if (!document.querySelector('input:focus,textarea:focus,select:focus') && !A.profDirty && !A.editSvc && !A.editCat && !A.editHrs) loadAll(); else timer = setTimeout(loadAll, 30000); }, 30000); });
 }
 
 /* ---------- views ---------- */
@@ -455,15 +455,37 @@ function viewStops(){
     L.forEach(function(k){ h += '<tr><td><b>' + (k.therapist_id ? esc(k.therapists ? k.therapists.name : '—') : 'كل الأخصائيات') + '</b></td><td>' + whenAr(k.starts_at) + '</td><td>' + (k.ends_at ? whenAr(k.ends_at) : 'حتى إشعار آخر') + '</td><td>' + (k.note ? esc(k.note) : '—') + '</td><td><button type="button" class="btn sm light" data-unstop="' + k.id + '">إلغاء الإيقاف</button></td></tr>'; });
     h += '</tbody></table></div>';
   }
-  // each therapist sets her own weekly hours from her page
-  h += '<h2 style="margin-top:26px">ساعات عمل الأخصائيات</h2><p class="note" style="margin:0 0 10px">تحددها كل أخصائية من صفحتها (تبويب «مواعيدي»). ما تنحجز لها جلسات خارجها.</p>';
-  h += '<div class="tblwrap"><table class="t"><thead><tr><th>الأخصائية</th>' + DAYS_AR.map(function(d){ return '<th>' + d + '</th>'; }).join('') + '</tr></thead><tbody>';
-  (A.therapists || []).filter(function(t){ return t.active; }).forEach(function(t){
+  // weekly hours: each therapist sets hers from her page, unless the admin locks it; the admin can set them here too
+  var act = (A.therapists || []).filter(function(t){ return t.active; });
+  h += '<h2 style="margin-top:26px">ساعات عمل الأخصائيات</h2><p class="note" style="margin:0 0 10px">ما تنحجز لأخصائية جلسات خارج ساعاتها. «تعديل من صفحتها» يسمح لها تغيّرها بنفسها من تبويب «مواعيدي».</p>';
+  h += '<div class="row-btns" style="margin:0 0 12px"><button type="button" class="btn sm light" data-hlock-all="0">فتح التعديل للكل</button><button type="button" class="btn sm light" data-hlock-all="1">قفل التعديل للكل</button></div>';
+  if (A.editHrs) h += hrsEditor(act.filter(function(t){ return t.id === A.editHrs; })[0], op, cl);
+  h += '<div class="tblwrap"><table class="t"><thead><tr><th>الأخصائية</th>' + DAYS_AR.map(function(d){ return '<th>' + d + '</th>'; }).join('') + '<th>تعديل من صفحتها</th><th></th></tr></thead><tbody>';
+  act.forEach(function(t){
     h += '<tr><td><b>' + esc(t.name) + '</b></td>';
     for (var d = 0; d < 7; d++) { var v = t.schedule ? t.schedule[String(d)] : undefined; h += '<td>' + (!t.schedule ? '<span class="muted">أي وقت</span>' : v ? hourAr(v[0]) + ' – ' + hourAr(v[1]) : '<span class="muted">إجازة</span>') + '</td>'; }
-    h += '</tr>';
+    h += '<td><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" data-hlock="' + t.id + '"' + (t.hours_locked ? '' : ' checked') + '> ' + (t.hours_locked ? 'مقفل' : 'مسموح') + '</label></td>';
+    h += '<td><button type="button" class="btn sm light" data-edit-hrs="' + t.id + '">تعديل الأيام</button></td></tr>';
   });
   return h + '</tbody></table></div>';
+}
+function hrsEditor(t, op, cl){
+  if (!t) return '';
+  var dr = A.hrsDraft, h = '<div class="card" id="hrsEd"><h2>أيام وساعات ' + esc(t.name) + '</h2><div class="hrs" style="max-width:560px">';
+  for (var i = 0; i < 7; i++) {
+    var v = dr[i];
+    h += '<div class="hrs-r' + (v ? '' : ' off') + '"><label class="hrs-d"><input type="checkbox" data-ahon="' + i + '"' + (v ? ' checked' : '') + '> ' + DAYS_AR[i] + '</label>';
+    if (v) {
+      h += '<span class="hrs-t"><select class="in" data-ahf="' + i + '" aria-label="' + DAYS_AR[i] + ' من">';
+      for (var a = 0; a <= 23; a++) h += '<option value="' + a + '"' + (a === v[0] ? ' selected' : '') + '>' + hourAr(a) + '</option>';
+      h += '</select><span aria-hidden="true">–</span><select class="in" data-aht="' + i + '" aria-label="' + DAYS_AR[i] + ' إلى">';
+      for (var z = 1; z <= 24; z++) h += '<option value="' + z + '"' + (z === v[1] ? ' selected' : '') + '>' + hourAr(z) + '</option>';
+      h += '</select></span>';
+    } else h += '<span class="hrs-t muted">إجازة</span>';
+    h += '</div>';
+  }
+  h += '</div><div class="row-btns" style="margin-top:14px"><button type="button" class="btn" data-ahsave="' + t.id + '">حفظ</button><button type="button" class="btn light" data-ahany="' + t.id + '">بدون قيود (أي وقت)</button><button type="button" class="btn light" data-ahcancel="1">إلغاء</button></div></div>';
+  return h;
 }
 function addStop(row){ sb.from('booking_blocks').insert(row).then(function(r){ if (r.error) toast('تعذّر الإيقاف: ' + r.error.message); else toast('تم إيقاف الحجز'); loadAll(); }); }
 function viewSettings(){
@@ -480,7 +502,7 @@ function viewSettings(){
 /* ---------- actions ---------- */
 document.getElementById('app').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b || A.view !== 'app') return;
-  if (b.dataset.tab) { A.tab = b.dataset.tab; A.confirm = null; A.profile = null; A.profDirty = false; A.editSvc = null; A.editCat = null; return loadAll(); }
+  if (b.dataset.tab) { A.tab = b.dataset.tab; A.confirm = null; A.editHrs = null; A.hrsDraft = null; A.profile = null; A.profDirty = false; A.editSvc = null; A.editCat = null; return loadAll(); }
   if (b.dataset.prof) { A.tab = 'therapists'; A.profile = b.dataset.prof; A.prof = null; A.profDirty = false; A.confirmToken = false; window.scrollTo(0, 0); return loadAll(); }
   if (b.dataset.backProf) { A.profile = null; A.profDirty = false; return loadAll(); }
   if (b.dataset.newToken) {
@@ -495,6 +517,22 @@ document.getElementById('app').addEventListener('click', function(e){
   if (b.dataset.filter) { A.filter = b.dataset.filter; return loadAll(); }
   if (b.dataset.stop === 'today') return addStop({therapist_id: null, starts_at: new Date().toISOString(), ends_at: rAt(nextDay(riyadhDay(0)), 0), note: 'إيقاف بقية اليوم'});
   if (b.dataset.stop === 'open') return addStop({therapist_id: null, starts_at: new Date().toISOString(), ends_at: null, note: 'حتى إشعار آخر'});
+  if (b.dataset.editHrs) {
+    var th = (A.therapists || []).filter(function(t){ return t.id === b.dataset.editHrs; })[0]; if (!th) return;
+    var so = A.settings || {}, op = so.open_hour == null ? 10 : +so.open_hour, cl = so.close_hour == null ? 22 : +so.close_hour, dr = {};
+    for (var di = 0; di < 7; di++) { var vv = th.schedule ? th.schedule[String(di)] : [op, Math.min(cl + 1, 24)]; dr[di] = vv ? [+vv[0], +vv[1]] : null; }
+    A.editHrs = th.id; A.hrsDraft = dr; render(); var ed = document.getElementById('hrsEd'); if (ed) ed.scrollIntoView({block: 'start', behavior: 'smooth'}); return;
+  }
+  if (b.dataset.ahcancel) { A.editHrs = null; A.hrsDraft = null; return render(); }
+  if (b.dataset.ahany) { var idA = b.dataset.ahany; A.editHrs = null; A.hrsDraft = null; return sb.from('therapists').update({schedule: null}).eq('id', idA).then(done); }
+  if (b.dataset.ahsave) {
+    var out = {}, bad = false;
+    for (var dj = 0; dj < 7; dj++) { var w = A.hrsDraft[dj]; if (w && w[1] <= w[0]) bad = true; out[String(dj)] = w; }
+    if (bad) { toast('ساعة النهاية لازم تكون بعد البداية'); return; }
+    var idS = b.dataset.ahsave; A.editHrs = null; A.hrsDraft = null;
+    return sb.from('therapists').update({schedule: out}).eq('id', idS).then(done);
+  }
+  if (b.dataset.hlockAll != null) { var lockAll = b.dataset.hlockAll === '1'; return sb.from('therapists').update({hours_locked: lockAll}).eq('active', true).then(done); }
   if (b.dataset.unstop) return sb.from('booking_blocks').delete().eq('id', b.dataset.unstop).then(function(r){ if (r.error) toast('تعذّر: ' + r.error.message); else toast('رجع الحجز يشتغل'); loadAll(); });
   if (b.dataset.copy) { navigator.clipboard.writeText(b.dataset.copy).then(function(){ toast('تم نسخ الرابط'); }); return; }
   if (b.dataset.paid) return sb.from('bookings').update({paid: true}).eq('id', b.dataset.paid).then(done);
@@ -516,6 +554,10 @@ document.getElementById('app').addEventListener('change', function(e){
   if (t.dataset.status && t.value) return sb.from('bookings').update({status: t.value}).eq('id', t.dataset.status).then(done);
   if (t.dataset.active) return sb.from('therapists').update({active: t.checked}).eq('id', t.dataset.active).then(done);
   if (t.id === 'svc-file' && t.files && t.files[0]) return uploadCover(t.files[0]);
+  if (t.dataset.hlock) return sb.from('therapists').update({hours_locked: !t.checked}).eq('id', t.dataset.hlock).then(done);
+  if (t.dataset.ahon != null && A.hrsDraft) { var so2 = A.settings || {}; A.hrsDraft[+t.dataset.ahon] = t.checked ? [so2.open_hour == null ? 10 : +so2.open_hour, Math.min((so2.close_hour == null ? 22 : +so2.close_hour) + 1, 24)] : null; return render(); }
+  if (t.dataset.ahf != null && A.hrsDraft) { A.hrsDraft[+t.dataset.ahf][0] = +t.value; return; }
+  if (t.dataset.aht != null && A.hrsDraft) { A.hrsDraft[+t.dataset.aht][1] = +t.value; return; }
   if (t.id === 'st-mode') { var md = t.value; document.querySelectorAll('#stopForm .st-h').forEach(function(x){ x.hidden = md !== 'hours'; }); document.querySelectorAll('#stopForm .st-d').forEach(function(x){ x.hidden = md === 'open'; }); return; }
   if (t.dataset.promoActive) return sb.from('promo_codes').update({active: t.checked}).eq('code', t.dataset.promoActive).then(done);
   if (t.dataset.comm) { var v = t.value === '' ? null : Math.max(0, Math.min(100, +t.value)); return sb.from('therapists').update({commission_pct: v}).eq('id', t.dataset.comm).then(done); }
