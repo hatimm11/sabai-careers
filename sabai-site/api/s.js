@@ -33,7 +33,7 @@ module.exports = async (req, res) => {
   const desc = s ? (lang === 'en' ? s.desc_en : s.desc_ar) || '' : '';
   const forTxt = s ? (lang === 'en' ? s.for_en : s.for_ar) || '' : '';
   const cat = s && s.service_categories && s.service_categories.active ? (lang === 'en' ? s.service_categories.name_en : s.service_categories.name_ar) : '';
-  const image = (s && s.image_url) || `${SITE}/assets/og-${lang}.jpg`;
+  const image = (s && s.image_url) || `${SITE}/assets/og-${lang}.jpg?v=2`;
   const title = s ? `${name} · ${L.site}` : `${L.site} · ${L.tagline}`;
   const ogDesc = (desc || L.tagline).slice(0, 180);
   const bookHref = `/book?service=${encodeURIComponent(id)}${lang === 'en' ? '&lang=en' : ''}`;
