@@ -341,9 +341,7 @@ function render(){
     h += '</div>';
   }
   if (S.step === 2) {
-    h += '<h1>' + L.s2 + '</h1><p class="lead">' + svcName(S.service) + ' · ' + L.s2l + '</p>';
-    var sx = svcOf(S.service);
-    if (sx && ((sx.d && sx.d[LANG]) || (sx.f && sx.f[LANG]))) h += '<div class="svc-info">' + (sx.d[LANG] ? '<p>' + esc(sx.d[LANG]) + '</p>' : '') + (sx.f[LANG] ? '<p><b>' + L.bestFor + '</b> ' + esc(sx.f[LANG]) + '</p>' : '') + '</div>';
+    h += '<h1 style="margin-bottom:18px">' + L.s2 + '</h1>';
     if (isFree()) h += '<div class="banner">' + L.freeBanner.replace('{m}', FREE.max) + '</div>';
     h += '<div class="list">';
     DURS.forEach(function(d){ h += '<button type="button" class="opt" data-dur="' + d + '" ' + pr(d, S.duration) + '><span class="row"><span class="t">' + d + ' ' + L.min + '</span><span class="p">' + priceShow(S.service, d) + '</span></span></button>'; });
