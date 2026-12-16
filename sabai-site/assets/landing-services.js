@@ -8,9 +8,7 @@
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function num(i){ var n = (i < 10 ? '0' : '') + i; return LANG === 'ar' ? n.replace(/\d/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }) : n; }
   var list = document.getElementById('svcList'); if (!list || !window.fetch) return;
-  fetch(SB + '/rest/v1/services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_url,video_url,compare_30,compare_45,compare_60,price_30,price_45,price_60,sort,category_id,service_categories(id,name_ar,name_en,sort,active)&active=eq.true&order=sort', {headers: {apikey: KEY}})
-  .then(function(r){ return r.ok ? r.json() : null; })
-  .then(function(rows){
+  function draw(rows){
     if (!rows || !rows.length) return;
     rows = rows.filter(function(r){ return !r.category_id || r.service_categories; }).sort(function(a, b){
       var ca = a.service_categories ? a.service_categories.sort || 0 : 1e6, cb = b.service_categories ? b.service_categories.sort || 0 : 1e6;
@@ -48,5 +46,11 @@
     // the quick-booking bar offers the same services
     var sel = document.querySelector('select[name="service"]');
     if (sel) { var cur = sel.value; sel.innerHTML = rows.map(function(r){ return '<option value="' + esc(r.id) + '">' + esc(LANG === 'en' ? r.name_en : r.name_ar) + '</option>'; }).join(''); if (rows.some(function(r){ return r.id === cur; })) sel.value = cur; }
-  }).catch(function(){});
+  }
+  var KEYC = 'sabai_land_v1';
+  try { var c = JSON.parse(localStorage.getItem(KEYC) || 'null'); if (c && c.length) draw(c); } catch (e) {}
+  fetch(SB + '/rest/v1/services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_url,video_url,compare_30,compare_45,compare_60,price_30,price_45,price_60,sort,category_id,service_categories(id,name_ar,name_en,sort,active)&active=eq.true&order=sort', {headers: {apikey: KEY}})
+  .then(function(r){ return r.ok ? r.json() : null; })
+  .then(function(rows){ if (!rows || !rows.length) return; try { localStorage.setItem(KEYC, JSON.stringify(rows)); } catch (e) {} draw(rows); })
+  .catch(function(){});
 })();

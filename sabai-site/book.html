@@ -126,11 +126,12 @@ var DURS = [30, 45, 60]; // session lengths in minutes
 var NAMES = {}; // filled from the database (new services included)
 function svcName(id){ return NAMES[id] ? NAMES[id][LANG] : X.SERVICES[id] ? X.SERVICES[id][LANG] : ''; }
 function money(v){ return v != null && v !== '' ? (+v).toLocaleString(LANG === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US') + ' ' + L.sar : L.price + ' ' + L.sar; }
-function price(id, d){ return money(PRICES[id] && PRICES[id][d]); }
+var PRICES_READY = false;
+function price(id, d){ return PRICES_READY ? money(PRICES[id] && PRICES[id][d]) : ''; }
 // the struck-through "before" price next to the real one, when the admin set one
 var COMP = {};
 function was(id, d){ var c = COMP[id] && COMP[id][d], p = PRICES[id] && PRICES[id][d]; return c != null && p != null && +c > +p ? '<s class="was">' + (+c).toLocaleString(LANG === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US') + '</s>' : ''; }
-function fromPrice(id){ var best = null; DURS.forEach(function(d){ var v = PRICES[id] && PRICES[id][d]; if (v != null && (best == null || +v < +PRICES[id][best])) best = d; }); return best == null ? money(null) : was(id, best) + money(PRICES[id][best]); }
+function fromPrice(id){ if (!PRICES_READY) return ''; var best = null; DURS.forEach(function(d){ var v = PRICES[id] && PRICES[id][d]; if (v != null && (best == null || +v < +PRICES[id][best])) best = d; }); return best == null ? money(null) : was(id, best) + money(PRICES[id][best]); }
 function fmtTime(t){ var h = +t.split(':')[0], m = t.split(':')[1], ap = h < 12 ? L.am : L.pm; return (h % 12 || 12) + ':' + m + ' ' + ap; }
 function dayLabel(d){ var t = new Date(); t.setHours(0,0,0,0); var diff = Math.round((d - t) / 864e5); return diff === 0 ? L.today : diff === 1 ? L.tomorrow : L.week[d.getDay()]; }
 function fmtDate(s){ var d = parseYmd(s); return dayLabel(d) + ' ' + d.getDate() + ' ' + L.months[d.getMonth()]; }
@@ -572,8 +573,9 @@ document.getElementById('barBack').addEventListener('click', goBack);
 
 prefetchSlots();
 X.rpc('public_settings').then(function(c){ if (c) { LEAD_HOURS = c.lead_hours; OPEN = c.open_hour; CLOSE = c.close_hour; rerender(); } }).catch(function(){});
-// prices from the database
-X.get('services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_url,video_url,price_30,price_45,price_60,compare_30,compare_45,compare_60,active,sort,category_id,service_categories(id,name_ar,name_en,sort,active)&active=eq.true&order=sort').then(function(rows){
+// prices from the database; the last copy on this phone shows straight away so no "[price]" flashes on reload
+var SVC_Q = 'services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_url,video_url,price_30,price_45,price_60,compare_30,compare_45,compare_60,active,sort,category_id,service_categories(id,name_ar,name_en,sort,active)&active=eq.true&order=sort';
+function applyServices(rows){
   rows = (rows || []).filter(function(r){ return r.active && (!r.category_id || r.service_categories); });
   rows.forEach(function(r){ PRICES[r.id] = {30: r.price_30, 45: r.price_45, 60: r.price_60}; COMP[r.id] = {30: r.compare_30, 45: r.compare_45, 60: r.compare_60}; NAMES[r.id] = {ar: r.name_ar, en: r.name_en}; });
   if (rows.length) {
@@ -588,8 +590,13 @@ X.get('services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_ur
   }
   // a service from an old link that is no longer offered
   if (S.service && !RES && !SVC.some(function(x){ return x.id === S.service; })) { S.service = null; S.step = 1; }
+}
+try { var SVC_CACHE = JSON.parse(localStorage.getItem('sabai_svc_v1') || 'null'); if (SVC_CACHE && SVC_CACHE.length) { applyServices(SVC_CACHE); PRICES_READY = true; } } catch (e) {}
+X.get(SVC_Q).then(function(rows){
+  try { localStorage.setItem('sabai_svc_v1', JSON.stringify(rows || [])); } catch (e) {}
+  applyServices(rows); PRICES_READY = true;
   rerender();
-}).catch(function(){});
+}).catch(function(){ PRICES_READY = true; rerender(); });
 
 // pre-fill: from the landing page, a rebook link, or the last booking on this device
 (function(){
