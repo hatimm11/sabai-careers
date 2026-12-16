@@ -329,7 +329,11 @@ body.has-bgv .yn button[aria-pressed="true"]{color:#FFFFFF;background:#8C5A5B}
 .opt.svc .svc-img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;border-radius:4px;margin-bottom:4px;background:#EFE5D8}
 
 /* booking: a tap on a session moves on; its video plays to the end */
-.opt.svc-go .p{display:inline-flex;align-items:center;gap:8px}
+.opt.svc-go .row{align-items:center;gap:12px}
+.opt.svc-go .t{min-width:0}
+.opt.svc-go .p{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;white-space:nowrap}
+.opt.svc-go .p .was{margin:0 5px}
+.opt.svc-go .p .chev{margin-inline-start:6px}
 .chev{width:16px;height:16px;flex:0 0 auto;color:#8C5A5B}
 html[dir="rtl"] .chev{transform:scaleX(-1)}
 .bar-back{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:0;padding:0 16px;flex:0 0 auto}
