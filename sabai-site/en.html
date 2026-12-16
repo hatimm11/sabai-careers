@@ -138,6 +138,7 @@ details[open] .faq-sign{transform:rotate(45deg)}
 <select name="duration" style="appearance: none; -webkit-appearance: none; border: 0; border-bottom: 1px solid #D9C8B2; background: transparent; padding: 6px 0 10px; font: inherit; font-size: 16px; font-weight: 500; color: #3A2A36; border-radius: 0">
 <option value="60">60 minutes</option>
 <option value="45">45 minutes</option>
+<option value="30">30 minutes</option>
 </select>
 </label>
 <label style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #6E5D69">Day
@@ -164,7 +165,7 @@ details[open] .faq-sign{transform:rotate(45deg)}
 <span style="font-size: 14px; font-weight: 500; color: #546849">Services</span>
 <h2 class="h2" style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #3A2A36">Choose the session that suits you</h2>
 </div>
-<p style="margin: 0; max-width: 380px; font-size: 16px; color: #6E5D69">Every session is available in 45 or 60 minutes, and you see the final price including VAT before you pay.</p>
+<p style="margin: 0; max-width: 380px; font-size: 16px; color: #6E5D69">Every session is available in 30, 45 or 60 minutes, and you see the final price including VAT before you pay.</p>
 </div>
 <div id="svcList" style="display: flex; flex-wrap: wrap; gap: 56px 40px">
 <article style="flex: 1 1 320px; border-top: 1px solid #D9C8B2; padding-top: 28px; display: flex; flex-direction: column; gap: 14px">
@@ -436,6 +437,6 @@ details[open] .faq-sign{transform:rotate(45deg)}
 document.querySelectorAll('.rv-tr').forEach(function(b){b.addEventListener('click',function(){var f=b.closest('figure'),ar=f.querySelector('.rv-ar'),en=f.querySelector('.rv-en'),show=en.hidden;en.hidden=!show;ar.hidden=show;b.textContent=show?b.dataset.orig:b.dataset.tr;b.setAttribute('aria-pressed',String(show));});});
 </script>
 <script>(function(){try{var t=localStorage.getItem("sabai_me");if(t&&/^[0-9a-f]{36}$/.test(t)){var a=document.getElementById("myPage");a.href="/me?k="+t+"&lang=en";a.style.display="";document.body.classList.add("has-me");}}catch(e){}})();</script>
-<script src="/assets/landing-services.js?v=3" data-lang="en" defer></script>
+<script src="/assets/landing-services.js?v=4" data-lang="en" defer></script>
 </body>
 </html>
