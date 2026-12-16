@@ -78,16 +78,16 @@ ${forTxt ? `<p class="sp-for"><b>${esc(L.bestFor)}</b> ${esc(forTxt)}</p>` : ''}
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(ogDesc)}">
 <meta name="twitter:image" content="${esc(image)}">
-<link rel="icon" type="image/png" href="/assets/lotus.png">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=24">
+<link rel="stylesheet" href="/assets/app.css?v=25">
 </head>
 <body>
 <header class="top"><div class="top-in">
 <a class="back" href="${homeHref}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>${esc(L.home)}</span></a>
-<a class="brand" href="${homeHref}" aria-label="Sabai"><img src="/assets/lotus.png" alt=""><img src="/assets/wordmark.png" alt="Sabai" style="height:19px"></a>
+<a class="brand" href="${homeHref}" aria-label="Sabai"><img class="brand-logo" src="/assets/logo.svg" alt=""><img src="/assets/wordmark.png" alt="Sabai" style="height:19px"></a>
 <a class="lang" href="${esc(otherHref)}">${esc(L.other)}</a>
 </div></header>
 <main>${body}</main>
