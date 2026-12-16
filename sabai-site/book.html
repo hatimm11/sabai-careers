@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=21">
+<link rel="stylesheet" href="/assets/app.css?v=22">
 </head>
 <body class="has-bgv">
 <div class="bgv" aria-hidden="true"><video id="bgv" muted playsinline loop autoplay preload="auto" disablepictureinpicture disableremoteplayback poster="/assets/book-bg.jpg"><source src="/assets/book-bg.mp4" type="video/mp4"></video></div>
@@ -29,10 +29,11 @@
 
 <main id="app" aria-live="polite"></main>
 
+<button class="float-back" id="barBack" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="barBackL"></span></button>
+
 <div class="bar" id="bar">
 <div class="bar-in">
 <div class="sum" id="sum"></div>
-<button class="btn light bar-back" id="barBack" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="barBackL"></span></button>
 <button class="btn" id="next" type="button"></button>
 </div>
 </div>
@@ -341,7 +342,7 @@ function render(){
     h += '</div>';
   }
   if (S.step === 2) {
-    h += '<h1 style="margin-bottom:18px">' + L.s2 + '</h1>';
+    h += '<h1 style="margin-bottom:18px">' + (svcName(S.service) || L.s2) + '</h1>';
     if (isFree()) h += '<div class="banner">' + L.freeBanner.replace('{m}', FREE.max) + '</div>';
     h += '<div class="list">';
     DURS.forEach(function(d){ h += '<button type="button" class="opt" data-dur="' + d + '" ' + pr(d, S.duration) + '><span class="row"><span class="t">' + d + ' ' + L.min + '</span><span class="p">' + priceShow(S.service, d) + '</span></span></button>'; });
@@ -410,10 +411,12 @@ function render(){
   var next = document.getElementById('next');
   next.textContent = sending ? L.sending : RES ? L.rConfirm : (S.step === 5 ? L.confirm : L.next);
   // steps 1 to 3 move on by themselves; "next" stays for the address and the details
-  document.getElementById('bar').hidden = !RES && S.step === 1;
+  next.hidden = !RES && (S.step < 3 || (S.step === 3 && !valid(3)));
+  // no "next" on this step: the white bar goes, so the video shows with only the floating back button over it
+  var bar = document.getElementById('bar'); bar.hidden = !RES && next.hidden;
+  document.body.classList.toggle('bar-on', !bar.hidden);
   document.getElementById('barBack').hidden = !!RES || S.step === 1;
   document.getElementById('barBackL').textContent = L.back;
-  next.hidden = !RES && (S.step < 3 || (S.step === 3 && !valid(3)));
   syncNext(); updateSum();
   if (S.step === 5 && S.promo && !UI_PROMO.busy && !promoValid() && !UI_PROMO.err && !isFree()) applyPromo(S.promo);
   save();
