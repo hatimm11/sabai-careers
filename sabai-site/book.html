@@ -134,9 +134,8 @@ function fmtDate(s){ var d = parseYmd(s); return dayLabel(d) + ' ' + d.getDate()
 function startsAt(date, time){ return date + 'T' + time + ':00+03:00'; }
 function localSlots(dateStr){
   var out = [], limit = Date.now() + LEAD_HOURS * 36e5;
-  for (var h = OPEN; h <= CLOSE; h++) for (var m = 0; m < 60; m += 30) {
-    if (h === CLOSE && m > 0) continue;
-    var t = pad(h) + ':' + pad(m);
+  for (var h = OPEN; h <= CLOSE; h++) { // one start time per hour
+    var t = pad(h) + ':00';
     out.push({t: t, ok: new Date(startsAt(dateStr, t)).getTime() >= limit});
   }
   return out;
@@ -146,8 +145,8 @@ function loadBusy(d){
   var k = busyKey(d); if (BUSY[k]) return Promise.resolve(BUSY[k]);
   return (RES ? X.rpc('resched_slots', {p_token: RES.token, p_date: d}) : X.rpc('public_slots', {p_date: d, p_duration: S.duration})).then(function(r){ BUSY[k] = r || []; return BUSY[k]; }).catch(function(){ BUSY[k] = []; return []; });
 }
-// times already gone (or too soon) are left out; booked ones stay, shaded
-function slotsFor(d){ var b = BUSY[busyKey(d)] || []; return localSlots(d).filter(function(x){ return x.ok; }).map(function(x){ return {t: x.t, ok: b.indexOf(x.t) < 0}; }); }
+// only the times she can book: gone, too soon and already booked are all left out
+function slotsFor(d){ var b = BUSY[busyKey(d)] || []; return localSlots(d).filter(function(x){ return x.ok && b.indexOf(x.t) < 0; }); }
 // "earliest" opens that day and points at the time; the customer taps it herself
 var HINT = null;
 function showEarliest(r){
