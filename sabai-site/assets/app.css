@@ -355,3 +355,13 @@ body.bar-on main{padding-bottom:190px}
 /* booking on phones: one typeface throughout */
 @media (max-width:599px){body.has-bgv h1,body.has-bgv .day .n{font-family:inherit;font-weight:600}}
 .float-back span{display:block;line-height:1}
+.vh{position:absolute !important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* booking, date and time: tighter, with the earliest slot as a box */
+.s3 #earliest{width:100%;margin:2px 0 12px}
+.opt.soon .row{align-items:center}
+.opt.soon .t{display:inline-flex;align-items:center;gap:10px}
+.bolt{width:20px;height:20px;flex:0 0 auto;color:#546849}
+.s3 .days{margin-bottom:8px;padding-bottom:6px}
+.s3 .sub{margin:0 0 8px}
+.s3 .grid3{gap:8px}
+.s3 .chip{min-height:46px}

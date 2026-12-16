@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=23">
+<link rel="stylesheet" href="/assets/app.css?v=24">
 </head>
 <body class="has-bgv">
 <div class="bgv" aria-hidden="true"><video id="bgv" muted playsinline loop autoplay preload="auto" disablepictureinpicture disableremoteplayback poster="/assets/book-bg.jpg"><source src="/assets/book-bg.mp4" type="video/mp4"></video></div>
@@ -193,6 +193,7 @@ window.addEventListener('resize', function(){ clearTimeout(placeVid.t); placeVid
 
 /* ---------- Sabai card: free session ---------- */
 var FREE = null;
+var BOLT = '<svg class="bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
 var CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 function normPhone(p){ return String(p || '').replace(/\D/g, '').replace(/^(966|0)/, ''); }
 function setFree(o){ if (!o || !o.loyalty) return false; FREE = {phone: o.phone, ready: !!o.loyalty.ready, max: o.loyalty.free_max || 60}; return true; }
@@ -351,7 +352,9 @@ function render(){
   }
   if (S.step === 3) {
     if (RES && errMsg) h += '<div class="warn" role="alert">' + esc(errMsg) + '</div>';
-    h += '<h1>' + (RES ? L.rH1 : L.s3) + '</h1><p class="lead">' + (RES ? L.rLead.replace('{t}', X.fmtDate(RES.old, LANG) + ' · ' + X.fmtTime(RES.old, LANG)) : L.s3l) + '</p><button type="button" class="ghost" id="earliest">' + L.earliest + '</button><div class="days" role="group">';
+    // no title or helper line here (the title stays for screen readers); the earliest slot is a box like the others
+    h += RES ? '<h1>' + L.rH1 + '</h1><p class="lead">' + L.rLead.replace('{t}', X.fmtDate(RES.old, LANG) + ' · ' + X.fmtTime(RES.old, LANG)) + '</p>' : '<h1 class="vh">' + L.s3 + '</h1>';
+    h += '<div class="s3"><button type="button" class="opt soon" id="earliest"><span class="row"><span class="t">' + BOLT + L.earliest + '</span>' + CHEV + '</span></button><div class="days" role="group" aria-label="' + L.s3 + '">';
     var t = new Date();
     for (var i = 0; i < DAYS_AHEAD; i++) {
       var d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i), ds = ymd(d), any = localSlots(ds).some(function(x){return x.ok});
@@ -367,6 +370,7 @@ function render(){
         else { h += '<div class="grid3">'; sl.forEach(function(x){ h += '<button type="button" class="chip" data-time="' + x.t + '" ' + pr(x.t, S.time) + (x.ok ? '' : ' disabled') + '>' + fmtTime(x.t) + '</button>'; }); h += '</div>'; }
       }
     }
+    h += '</div>';
   }
   if (S.step === 4) {
     h += '<h1>' + L.s4 + '</h1><p class="lead">' + L.s4l + '</p>';
