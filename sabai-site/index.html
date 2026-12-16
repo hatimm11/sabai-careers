@@ -109,12 +109,12 @@ select option{color:#1A0F14;background:#F3E9E7}
 <div class="hero-fade" style="position: absolute; inset: 0"></div>
 <div class="hero-fade-b" style="position: absolute; inset: 0"></div>
 <div class="wrap hero-copy" style="position: relative; max-width: 1240px; margin: 0 auto; padding: 128px 48px 184px">
-<div style="max-width: 540px; display: flex; flex-direction: column; gap: 28px">
+<div style="max-width: 620px; display: flex; flex-direction: column; gap: 28px">
 <div style="display: flex; align-items: center; gap: 14px; font-size: 14px; font-weight: 500; color: #B4C6A5">
 <span style="display: block; width: 36px; height: 1px; background: #B4C6A5"></span>
 <span>مساج منزلي للسيدات</span>
 </div>
-<h1 class="hero-h1" style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 56px; line-height: 1.35; color: #F3E9E7">جلسة مساج بمستوى السبا<br>في منزلك</h1>
+<h1 class="hero-h1 fit1" style="margin: 0; white-space: nowrap; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 56px; line-height: 1.35; color: #F3E9E7">جلسة مساج بمستوى السبا في منزلك</h1>
 <p style="margin: 0; font-size: 19px; line-height: 1.9; color: #BFAEB6; max-width: 470px">أخصائية معتمدة تصل إليكِ في الموعد الذي تختارينه، ومعها كل ما تحتاجه الجلسة. احجزي خلال دقيقة، وادفعي عند وصولها.</p>
 <div style="display: flex; align-items: center; gap: 32px; flex-wrap: wrap; margin-top: 8px">
 <a class="btn btn-primary" href="/book" style="display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 38px; background: #9A5F62; color: #FFFFFF; font-size: 17px; font-weight: 500; text-decoration: none; border-radius: 2px">احجزي الآن</a>
@@ -458,6 +458,7 @@ b.addEventListener('click',function(){off=!off;ui();go();});
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[0].isIntersecting;go();},{threshold:0.05}).observe(v);})();</script>
 <button type="button" class="to-top" id="toTop" aria-label="العودة للأعلى" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 <script>(function(){var b=document.getElementById('toTop');if(!b)return;var on=false;function f(){var s=window.scrollY>700;if(s!==on){on=s;b.classList.toggle('on',s);b.tabIndex=s?0:-1;}}window.addEventListener('scroll',f,{passive:true});f();b.addEventListener('click',function(){var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:r?'auto':'smooth'});var t=document.getElementById('top');});})();</script>
+<script>(function(){var h=document.querySelector('.fit1');if(!h)return;var max=56;function fit(){h.style.setProperty('font-size',max+'px','important');var w=h.clientWidth,sw=h.scrollWidth;if(sw>w)h.style.setProperty('font-size',Math.max(18,Math.floor(max*w/sw*10)/10)+'px','important');}fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);window.addEventListener('resize',fit);})();</script>
 <script src="/assets/landing-services.js?v=5" data-lang="ar" defer></script>
 </body>
 </html>
