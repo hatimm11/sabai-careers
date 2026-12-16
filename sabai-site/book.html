@@ -366,7 +366,7 @@ function render(){
     SVC.forEach(function(x){
       var on = x.id === S.service, ck = x.cat ? x.cat.id : '';
       if (cats.length > 1 && ck !== lastCat) { h += '<p class="cat-h">' + esc(x.cat ? x.cat.name[LANG] : L.other) + '</p>'; lastCat = ck; }
-      h += '<button type="button" class="opt svc-go" data-svc="' + x.id + '" ' + pr(x.id, S.service) + '><span class="row"><span class="t">' + svcName(x.id) + '</span><span class="p">' + L.from + fromPrice(x.id) + CHEV + '</span></span></button>';
+      h += '<button type="button" class="opt svc-go" data-svc="' + x.id + '" ' + pr(x.id, S.service) + '><span class="row"><span class="t">' + svcName(x.id) + '</span><span class="p">' + fromPrice(x.id) + CHEV + '</span></span></button>';
     });
     h += '</div>';
   }
