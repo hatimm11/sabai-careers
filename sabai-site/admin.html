@@ -321,12 +321,15 @@ function sar(v){ return Math.round(+v || 0).toLocaleString('en-US') + ' ر.س'; 
 /* ---------- pricing survey: what each worker charges, what materials cost her, how long it takes ---------- */
 function svyNum(v){ var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? null : n; }
 function sar(n){ return n == null ? '—' : (Math.round(n * 10) / 10).toLocaleString('en-US') + ' ر.س'; }
-var SVY_SKILLS = [['سويدي','Swedish'],['أنسجة عميقة','Deep tissue'],['أحجار ساخنة','Hot stone'],['زيوت عطرية','Aromatherapy'],['مساج الحامل','Prenatal'],['انعكاسات القدم','Reflexology'],['تايلندي','Thai'],['رياضي','Sports'],['تصريف لمفاوي','Lymphatic'],['حجامة وكاسات','Cupping'],['مساج الوجه','Facial'],['حمام مغربي','Moroccan bath'],['تقشير الجسم','Body scrub']];
+var SVY_SKILLS = [['سويدي','Swedish'],['أنسجة عميقة','Deep tissue'],['أحجار ساخنة','Hot stone'],['زيوت عطرية','Aromatherapy'],['مساج الحامل','Prenatal'],['انعكاسات القدم','Reflexology'],['تايلندي','Thai'],['رياضي','Sports'],['تصريف لمفاوي','Lymphatic'],['حجامة وكاسات','Cupping'],['مساج الوجه','Facial'],['حمام مغربي','Moroccan bath'],['تقشير الجسم','Body scrub'],['باديكير','Pedicure'],['مناكير كلاسيك','Classic manicure']];
+// services outside the booking menu that the survey also asks about
+var SVY_EXTRA = ['باديكير', 'مناكير كلاسيك'];
 function svyNew(sv){
   var rows = (A.services || []).filter(function(x){ return x.active; }).map(function(x){ return {service_id: x.id, name: x.name_ar, on: false, price: '', cost: '', minutes: '', note: ''}; });
+  SVY_EXTRA.forEach(function(n){ rows.push({service_id: null, name: n, custom: true, on: false, price: '', cost: '', minutes: '', note: ''}); });
   if (sv) {
     (sv.items || []).forEach(function(it){
-      var r = it.service_id && rows.filter(function(x){ return x.service_id === it.service_id; })[0];
+      var r = rows.filter(function(x){ return it.service_id ? x.service_id === it.service_id : (!x.service_id && x.name === it.name); })[0];
       if (!r) { r = {service_id: it.service_id || null, name: it.name || '', custom: !it.service_id}; rows.push(r); }
       r.on = true; r.price = it.price == null ? '' : it.price; r.cost = it.cost == null ? '' : it.cost; r.minutes = it.minutes == null ? '' : it.minutes; r.note = it.note || '';
     });
