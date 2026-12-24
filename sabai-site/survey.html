@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بيانات الخدمات · ساباي</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FBF7F2">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="/assets/app.css?v=34">
+<style>
+.svy-page{max-width:620px;margin:0 auto;padding:22px 18px 80px}
+.svy-page h1{margin:6px 0 8px}
+.svy-done{text-align:center;padding:30px 10px}
+.svy-done svg{width:54px;height:54px;color:#546849}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="top-in">
+<span></span>
+<span class="brand" aria-label="Sabai"><img class="brand-logo" src="/assets/logo.svg" alt=""><img src="/assets/wordmark.png" alt="Sabai" style="height:19px"></span>
+<a class="lang" id="lang" href="#"></a>
+</div>
+</header>
+<main id="app" class="svy-page" aria-live="polite"></main>
+
+<script src="/assets/sabai.js?v=4"></script>
+<script>
+(function(){
+var X = window.Sabai, esc = X.esc;
+var KEY = new URLSearchParams(location.search).get('k') || '';
+var LANG = (function(){ try { var l = localStorage.getItem('sabai_svy_lang'); if (l) return l; } catch (e) {} return /^ar/i.test(navigator.language || 'ar') ? 'ar' : 'en'; })();
+var EDIT_KEY = 'sabai_svy_edit_' + KEY.slice(0, 8);
+var T = {
+  ar: {title: 'بيانات خدماتك', lead: 'عبّي الخدمات اللي تقدمينها وأسعارها. هذه البيانات تصل لإدارة ساباي فقط.', who: 'الاسم والمهارات', name: 'الاسم', skills: 'المهارات', other: 'مهارات أخرى', otherPh: 'افصلي بينها بفاصلة', opt: 'اختياري',
+       pick: 'الخدمات التي تقدمينها', pickLead: 'اختاري الخدمات، وبعدها تعبّين بيانات كل خدمة في صفحة لوحدها.', addPh: 'خدمة غير موجودة؟ اكتبي اسمها', add: 'إضافة',
+       of: 'الخدمة {i} من {n}', price: 'السعر النهائي للعميلة (ر.س)', cost: 'تكلفة المواد للجلسة (ر.س)', min: 'المدة (دقيقة)', note: 'المواد المستخدمة، الموانع والمخاطر', notePh: 'مثال: زيت لوز، ممنوع على الحامل في الأشهر الأولى',
+       next: 'التالي', back: 'رجوع', save: 'إرسال', saving: 'جارٍ الإرسال…', after: 'بعد المواد', perHour: 'للساعة', sar: 'ر.س', enterPrice: 'اكتبي السعر لتظهر الحسبة',
+       needName: 'اكتبي الاسم', needSvc: 'اختاري خدمة واحدة على الأقل', needPrice: 'اكتبي السعر النهائي', costHigh: 'تكلفة المواد أعلى من السعر، تأكدي من الرقم',
+       done: 'شكرًا، وصلت بياناتك', doneLead: 'تقدرين ترجعين لنفس الرابط من جوالك وتعدّلينها في أي وقت.', edit: 'تعديل بياناتي', editing: 'تعديل بياناتك',
+       bad: 'الرابط غير صالح. اطلبي رابطًا جديدًا من الإدارة.', err: 'تعذّر الإرسال، حاولي مرة أخرى.', other_lang: 'English'},
+  en: {title: 'Your services', lead: 'Fill in the services you offer and their prices. Only Sabai\u2019s management sees this.', who: 'Name & skills', name: 'Name', skills: 'Skills', other: 'Other skills', otherPh: 'Separate with commas', opt: 'optional',
+       pick: 'Services you offer', pickLead: 'Pick your services; you will fill in each one on its own page.', addPh: 'Another service? Type its name', add: 'Add',
+       of: 'Service {i} of {n}', price: 'Final price to the client (SAR)', cost: 'Materials cost per session (SAR)', min: 'Duration (minutes)', note: 'Materials, contraindications, risks', notePh: 'e.g. almond oil; not in early pregnancy',
+       next: 'Next', back: 'Back', save: 'Send', saving: 'Sending…', after: 'After materials', perHour: 'Per hour', sar: 'SAR', enterPrice: 'Enter a price to see the numbers',
+       needName: 'Enter your name', needSvc: 'Pick at least one service', needPrice: 'Enter the final price', costHigh: 'Materials cost is above the price, check the number',
+       done: 'Thank you, your details are in', doneLead: 'You can open this same link on your phone and change them at any time.', edit: 'Edit my details', editing: 'Edit your details',
+       bad: 'This link is not valid. Ask the management for a new one.', err: 'Could not send. Try again.', other_lang: 'العربية'}
+};
+var SKILLS = [['سويدي','Swedish'],['أنسجة عميقة','Deep tissue'],['أحجار ساخنة','Hot stone'],['زيوت عطرية','Aromatherapy'],['مساج الحامل','Prenatal'],['انعكاسات القدم','Reflexology'],['تايلندي','Thai'],['رياضي','Sports'],['تصريف لمفاوي','Lymphatic'],['حجامة وكاسات','Cupping'],['مساج الوجه','Facial'],['حمام مغربي','Moroccan bath'],['تقشير الجسم','Body scrub'],['باديكير','Pedicure'],['مناكير كلاسيك','Classic manicure']];
+var EXTRA = [['باديكير','Pedicure'],['مناكير كلاسيك','Classic manicure']];
+var D = null, VIEW = 'loading', BUSY = false, EDIT = null;
+try { EDIT = localStorage.getItem(EDIT_KEY); } catch (e) {}
+function L(){ return T[LANG]; }
+function num(v){ var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? null : n; }
+function money(n){ return (Math.round(n * 10) / 10).toLocaleString('en-US') + ' ' + L().sar; }
+function toast(t){ var el = document.getElementById('svyMsg'); if (el) { el.textContent = t; el.hidden = false; } }
+
+function fresh(catalog, saved){
+  var rows = catalog.map(function(s){ return {service_id: s.id, ar: s.ar, en: s.en || s.ar, on: false, price: '', cost: '', minutes: '', note: ''}; });
+  EXTRA.forEach(function(x){ rows.push({service_id: null, ar: x[0], en: x[1], on: false, price: '', cost: '', minutes: '', note: ''}); });
+  var known = SKILLS.map(function(k){ return k[0]; }), d = {worker_name: '', skills: [], skills_other: '', rows: rows, step: 'who', idx: 0};
+  if (saved) {
+    d.worker_name = saved.worker_name || '';
+    (saved.skills || []).forEach(function(k){ if (known.indexOf(k) >= 0) d.skills.push(k); else d.skills_other += (d.skills_other ? '، ' : '') + k; });
+    (saved.items || []).forEach(function(it){
+      var r = rows.filter(function(x){ return it.service_id ? x.service_id === it.service_id : (!x.service_id && x.ar === it.name); })[0];
+      if (!r) { r = {service_id: null, ar: it.name, en: it.name, custom: true}; rows.push(r); }
+      r.on = true; r.price = it.price == null ? '' : it.price; r.cost = it.cost == null ? '' : it.cost; r.minutes = it.minutes == null ? '' : it.minutes; r.note = it.note || '';
+    });
+  }
+  return d;
+}
+function on(){ return D.rows.map(function(r, i){ return r.on ? i : -1; }).filter(function(i){ return i >= 0; }); }
+function nm(r){ return LANG === 'ar' ? r.ar : (r.en || r.ar); }
+function calc(r){
+  var p = num(r.price), c = num(r.cost), m = num(r.minutes);
+  if (p == null) return '<span class="muted">' + L().enterPrice + '</span>';
+  var out = L().after + ': <b>' + money(p - (c || 0)) + '</b>' + (p > 0 ? ' (' + Math.round((p - (c || 0)) / p * 100) + '%)' : '');
+  if (m) out += ' · ' + L().perHour + ': <b>' + money(p / m * 60) + '</b>';
+  return out;
+}
+
+function render(){
+  var l = L(), app = document.getElementById('app'), h = '';
+  document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  document.title = l.title + ' · ' + (LANG === 'ar' ? 'ساباي' : 'Sabai');
+  var lg = document.getElementById('lang'); lg.textContent = l.other_lang;
+  if (VIEW === 'loading') { app.innerHTML = '<p class="lead" style="margin-top:40px">…</p>'; return; }
+  if (VIEW === 'bad') { app.innerHTML = '<div class="card" style="margin-top:30px"><p class="lead" style="margin:0">' + l.bad + '</p></div>'; return; }
+  if (VIEW === 'done') {
+    app.innerHTML = '<div class="card svy-done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><h1>' + l.done + '</h1><p class="lead">' + l.doneLead + '</p><button type="button" class="btn light" data-edit="1">' + l.edit + '</button></div>';
+    return;
+  }
+  var d = D, o = on(), total = 2 + o.length, at = d.step === 'who' ? 1 : d.step === 'pick' ? 2 : 3 + d.idx;
+  h += '<h1>' + (EDIT ? l.editing : l.title) + '</h1><p class="lead">' + l.lead + '</p>';
+  h += '<form id="svyForm" class="card svy" autocomplete="off" novalidate><div class="svy-prog" aria-hidden="true"><span style="width:' + Math.round(at / Math.max(total, 3) * 100) + '%"></span></div>';
+  if (d.step === 'who') {
+    h += '<h2>' + l.who + '</h2><div class="field"><label for="f-name">' + l.name + '</label><input class="in" id="f-name" data-f="worker_name" maxlength="80" value="' + esc(d.worker_name) + '"></div>';
+    h += '<p class="svy-lbl">' + l.skills + '</p><div class="svy-chips">';
+    SKILLS.forEach(function(k){ h += '<button type="button" class="svy-chip" data-skill="' + esc(k[0]) + '" aria-pressed="' + (d.skills.indexOf(k[0]) >= 0) + '">' + (LANG === 'ar' ? k[0] : k[1]) + '</button>'; });
+    h += '</div><div class="field"><label for="f-other">' + l.other + ' <span class="h">· ' + l.opt + '</span></label><input class="in" id="f-other" data-f="skills_other" maxlength="200" placeholder="' + esc(l.otherPh) + '" value="' + esc(d.skills_other) + '"></div>';
+    h += '<p class="warn" id="svyMsg" role="alert" hidden></p><div class="row-btns"><button type="submit" class="btn">' + l.next + '</button></div>';
+  } else if (d.step === 'pick') {
+    h += '<h2>' + l.pick + '</h2><p class="note" style="margin:0 0 12px">' + l.pickLead + '</p><div class="svy-chips">';
+    d.rows.forEach(function(r, i){ h += '<button type="button" class="svy-chip" data-pick="' + i + '" aria-pressed="' + !!r.on + '">' + esc(nm(r)) + '</button>'; });
+    h += '</div><div class="svy-add"><input class="in" id="f-new" maxlength="60" placeholder="' + esc(l.addPh) + '"><button type="button" class="btn sm light" data-addc="1">' + l.add + '</button></div>';
+    h += '<p class="warn" id="svyMsg" role="alert" hidden></p><div class="row-btns"><button type="submit" class="btn"' + (o.length ? '' : ' disabled') + '>' + l.next + '</button><button type="button" class="btn light" data-back="1">' + l.back + '</button></div>';
+  } else {
+    var i = o[d.idx], r = d.rows[i], last = d.idx === o.length - 1;
+    h += '<p class="svy-step">' + l.of.replace('{i}', d.idx + 1).replace('{n}', o.length) + '</p><h2 class="svy-name">' + esc(nm(r)) + '</h2><div class="svy-g">';
+    h += '<div class="field"><label for="f-p">' + l.price + '</label><input class="in" id="f-p" type="number" min="0" step="1" inputmode="decimal" data-r="' + i + '" data-k="price" value="' + esc(r.price) + '"></div>';
+    h += '<div class="field"><label for="f-c">' + l.cost + '</label><input class="in" id="f-c" type="number" min="0" step="0.5" inputmode="decimal" data-r="' + i + '" data-k="cost" value="' + esc(r.cost) + '"></div>';
+    h += '<div class="field"><label for="f-m">' + l.min + '</label><input class="in" id="f-m" type="number" min="5" max="600" step="5" inputmode="numeric" data-r="' + i + '" data-k="minutes" value="' + esc(r.minutes) + '"></div>';
+    h += '<div class="field svy-wide"><label for="f-n">' + l.note + ' <span class="h">· ' + l.opt + '</span></label><textarea class="in" id="f-n" rows="2" maxlength="300" data-r="' + i + '" data-k="note" placeholder="' + esc(l.notePh) + '">' + esc(r.note) + '</textarea></div>';
+    h += '</div><p class="svy-calc" id="calc">' + calc(r) + '</p>';
+    h += '<p class="warn" id="svyMsg" role="alert" hidden></p><div class="row-btns"><button type="submit" class="btn"' + (BUSY ? ' disabled' : '') + '>' + (BUSY ? l.saving : last ? l.save : l.next) + '</button><button type="button" class="btn light" data-back="1">' + l.back + '</button></div>';
+  }
+  app.innerHTML = h + '</form>';
+}
+function draw(){ render(); var f = document.querySelector('#svyForm input.in, #svyForm textarea.in'); if (f && D.step !== 'pick') f.focus({preventScroll: true}); window.scrollTo(0, 0); }
+function next(){
+  var d = D, o = on(), l = L();
+  if (d.step === 'who') { if (!d.worker_name.trim()) return toast(l.needName); d.step = 'pick'; return draw(); }
+  if (d.step === 'pick') { if (!o.length) return toast(l.needSvc); d.step = 'svc'; d.idx = 0; return draw(); }
+  var r = d.rows[o[d.idx]], p = num(r.price), c = num(r.cost);
+  if (p == null) return toast(l.needPrice);
+  if (c != null && c > p) return toast(l.costHigh);
+  if (d.idx < o.length - 1) { d.idx++; return draw(); }
+  send();
+}
+function send(){
+  var d = D, items = on().map(function(i){ var r = d.rows[i], m = num(r.minutes); return {service_id: r.service_id, name: r.ar, price: num(r.price), cost: num(r.cost), minutes: m == null ? null : Math.round(m), note: String(r.note || '').trim() || null}; });
+  var other = String(d.skills_other || '').split(/[،,]/).map(function(x){ return x.trim(); }).filter(Boolean);
+  BUSY = true; render();
+  X.rpc('survey_submit', {p_key: KEY, p_edit: EDIT, p: {worker_name: d.worker_name.trim(), skills: d.skills.concat(other), items: items}})
+    .then(function(r){ BUSY = false; if (r && r.edit) { EDIT = r.edit; try { localStorage.setItem(EDIT_KEY, r.edit); } catch (e) {} } VIEW = 'done'; render(); window.scrollTo(0, 0); })
+    .catch(function(e){ BUSY = false; render(); toast(/invalid_link/.test(String(e && e.message)) ? L().bad : L().err); });
+}
+
+document.getElementById('lang').addEventListener('click', function(e){ e.preventDefault(); LANG = LANG === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('sabai_svy_lang', LANG); } catch (x) {} render(); });
+document.getElementById('app').addEventListener('submit', function(e){
+  e.preventDefault();
+  if (document.activeElement && document.activeElement.id === 'f-new') { var ab = document.querySelector('[data-addc]'); if (ab) ab.click(); return; }
+  next();
+});
+document.getElementById('app').addEventListener('input', function(e){
+  var t = e.target; if (!D) return;
+  if (t.dataset.f) { D[t.dataset.f] = t.value; return; }
+  if (t.dataset.r != null) { var r = D.rows[+t.dataset.r]; r[t.dataset.k] = t.value; var c = document.getElementById('calc'); if (c) c.innerHTML = calc(r); }
+});
+document.getElementById('app').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.skill) { var sk = D.skills, k = sk.indexOf(b.dataset.skill); if (k >= 0) sk.splice(k, 1); else sk.push(b.dataset.skill); b.setAttribute('aria-pressed', k < 0); return; }
+  if (b.dataset.pick != null) { var r = D.rows[+b.dataset.pick]; r.on = !r.on; return render(); }
+  if (b.dataset.addc) { var inp = document.getElementById('f-new'), v = inp ? inp.value.trim() : ''; if (!v) { if (inp) inp.focus(); return; } D.rows.push({service_id: null, ar: v, en: v, custom: true, on: true, price: '', cost: '', minutes: '', note: ''}); render(); var i2 = document.getElementById('f-new'); if (i2) i2.focus(); return; }
+  if (b.dataset.back) { if (D.step === 'svc' && D.idx > 0) D.idx--; else if (D.step === 'svc') D.step = 'pick'; else D.step = 'who'; return draw(); }
+  if (b.dataset.edit) { D.step = 'who'; D.idx = 0; VIEW = 'form'; return draw(); }
+});
+
+render();
+if (KEY.length < 16) { VIEW = 'bad'; render(); return; }
+X.rpc('survey_catalog', {p_key: KEY}).then(function(c){
+  if (!c) { VIEW = 'bad'; return render(); }
+  var go = function(saved){ D = fresh(c.services || [], saved); VIEW = 'form'; render(); };
+  if (EDIT) X.rpc('survey_get', {p_key: KEY, p_edit: EDIT}).then(function(s){ if (!s) EDIT = null; go(s); }).catch(function(){ EDIT = null; go(null); });
+  else go(null);
+}).catch(function(){ VIEW = 'bad'; render(); });
+})();
+</script>
+</body>
+</html>

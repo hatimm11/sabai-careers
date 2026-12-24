@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=33">
+<link rel="stylesheet" href="/assets/app.css?v=34">
 </head>
 <body>
 <header class="top">
@@ -121,7 +121,7 @@ function loadAll(){
   if (A.tab === 'settings') p.push(loadSettings());
   if (A.tab === 'ratings') p.push(loadRatings());
   if (A.tab === 'perf') p.push(loadStats());
-  if (A.tab === 'survey') p.push(loadSurveys());
+  if (A.tab === 'survey') { p.push(loadSurveys()); p.push(loadSettings()); }
   if (A.tab === 'promos') p.push(loadPromos());
   if (A.tab === 'therapists' && A.profile) p.push(loadProfile());
   return Promise.all(p).then(render).then(function(){ clearTimeout(timer); timer = setTimeout(function(){ if (!document.querySelector('input:focus,textarea:focus,select:focus') && !A.profDirty && !A.editSvc && !A.editCat && !A.editHrs && !A.svy) loadAll(); else timer = setTimeout(loadAll, 30000); }, 30000); });
@@ -418,6 +418,14 @@ function svyRows(){
 function viewSurvey(){
   var h = '<h1>دراسة الأسعار</h1><p class="lead">تدخل كل عاملة الخدمات اللي تقدمها: سعرها النهائي للعميلة، وتكلفة المواد، ومدة الجلسة. تجمع الصفحة الأرقام وتقارنها بأسعار ساباي، لتساعدك في التسعير وتصميم الجلسات وتقدير المخاطر.</p>';
   if (A.svy) return h + svyForm();
+  // one link to send to workers; what they fill in lands in this list
+  var key = A.settings && A.settings.survey_key, link = key ? 'https://sabai.pink/survey?k=' + key : '';
+  h += '<div class="card"><h2>رابط للعاملات</h2><p class="note" style="margin:0 0 12px">أرسليه للعاملة تعبّي بياناتها من جوالها (عربي وإنجليزي)، وتظهر هنا تلقائيًا. وتقدر ترجع لنفس الرابط من جوالها وتعدّلها.</p>';
+  if (link) {
+    h += '<div class="svy-link"><input class="in" id="svyLink" readonly dir="ltr" value="' + esc(link) + '"><button type="button" class="btn sm" data-svy-copy="1">نسخ</button><a class="btn sm light" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('مرحبًا، هذا رابط تعبئة بيانات خدماتك وأسعارك لساباي:\n' + link) + '">واتساب</a></div>';
+    h += '<p class="note" style="margin:10px 0 0">' + (A.svyRekey ? 'الرابط القديم بيتوقف عن العمل. <button type="button" class="btn sm" data-svy-rekey="1" data-sure="1">تأكيد رابط جديد</button> <button type="button" class="btn sm light" data-svy-rekey-cancel="1">إلغاء</button>' : '<button type="button" class="lnkbtn" data-svy-rekey="1">إنشاء رابط جديد وإيقاف القديم</button>') + '</p>';
+  } else h += '<button type="button" class="btn" data-svy-rekey="1" data-sure="1">إنشاء الرابط</button>';
+  h += '</div>';
   h += '<div class="row-btns" style="margin:0 0 18px"><button type="button" class="btn" data-svy-new="1">+ إضافة عاملة</button>' + ((A.surveys || []).length ? '<button type="button" class="btn light" data-svy-csv="1">تنزيل الجدول (CSV)</button>' : '') + '</div>';
   var R = svyRows();
   if (!R.length) return h + '<div class="card"><p class="lead" style="margin:0">لا توجد بيانات بعد. أضيفي أول عاملة، ويمكنك تسليمها الجوال تعبّي الخدمات بنفسها (الحقول بالعربي والإنجليزي).</p></div>';
@@ -440,7 +448,7 @@ function viewSurvey(){
   if (risky.length) h += '<h2 style="margin-top:22px">المواد والموانع والمخاطر</h2><div class="card"><ul class="svy-tips">' + risky.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul></div>';
   h += '<h2 style="margin-top:22px">العاملات</h2><div class="tblwrap"><table class="t"><thead><tr><th>الاسم</th><th>المهارات</th><th>الخدمات</th><th>آخر تحديث</th><th></th></tr></thead><tbody>';
   (A.surveys || []).forEach(function(sv){
-    h += '<tr><td><b>' + esc(sv.worker_name) + '</b></td><td>' + ((sv.skills || []).length ? (sv.skills || []).map(esc).join('، ') : '—') + '</td><td>' + (sv.items || []).map(function(it){ return esc(it.name); }).join('، ') + '</td><td>' + X.fmtDate(sv.updated_at, 'ar') + '</td><td style="white-space:nowrap"><button type="button" class="btn sm light" data-svy-edit="' + sv.id + '">تعديل</button> ' + (A.svyDel === sv.id ? '<button type="button" class="btn sm" data-svy-del="' + sv.id + '" data-sure="1">تأكيد الحذف</button>' : '<button type="button" class="btn sm light" data-svy-del="' + sv.id + '">حذف</button>') + '</td></tr>';
+    h += '<tr><td><b>' + esc(sv.worker_name) + '</b>' + (sv.source === 'link' ? '<br><span class="muted">عبّتها من الرابط</span>' : '') + '</td><td>' + ((sv.skills || []).length ? (sv.skills || []).map(esc).join('، ') : '—') + '</td><td>' + (sv.items || []).map(function(it){ return esc(it.name); }).join('، ') + '</td><td>' + X.fmtDate(sv.updated_at, 'ar') + '</td><td style="white-space:nowrap"><button type="button" class="btn sm light" data-svy-edit="' + sv.id + '">تعديل</button> ' + (A.svyDel === sv.id ? '<button type="button" class="btn sm" data-svy-del="' + sv.id + '" data-sure="1">تأكيد الحذف</button>' : '<button type="button" class="btn sm light" data-svy-del="' + sv.id + '">حذف</button>') + '</td></tr>';
   });
   return h + '</tbody></table></div>';
 }
@@ -661,6 +669,14 @@ document.getElementById('app').addEventListener('click', function(e){
   if (b.dataset.svyAddc) { var cn = document.getElementById('svy-cnew'), nm = cn ? cn.value.trim() : ''; if (!nm) { if (cn) cn.focus(); return; } A.svy.rows.push({service_id: null, name: nm, on: true, custom: true, price: '', cost: '', minutes: '', note: ''}); render(); var c2 = document.getElementById('svy-cnew'); if (c2) c2.focus(); return; }
   if (b.dataset.svyBack) return svyBack();
   if (b.dataset.svyCsv) return svyCsv();
+  if (b.dataset.svyCopy) { var li = document.getElementById('svyLink'); if (navigator.clipboard) navigator.clipboard.writeText(li.value).then(function(){ toast('تم نسخ الرابط'); }, function(){ li.select(); }); else li.select(); return; }
+  if (b.dataset.svyRekeyCancel) { A.svyRekey = false; return render(); }
+  if (b.dataset.svyRekey) {
+    if (!b.dataset.sure) { A.svyRekey = true; return render(); }
+    var bytes = new Uint8Array(16); crypto.getRandomValues(bytes); var nk = Array.prototype.map.call(bytes, function(x){ return (x < 16 ? '0' : '') + x.toString(16); }).join('');
+    A.svyRekey = false;
+    return sb.from('settings').update({survey_key: nk}).eq('id', 1).then(done);
+  }
   if (b.dataset.svyDel) { if (!b.dataset.sure) { A.svyDel = b.dataset.svyDel; return render(); } var dId = b.dataset.svyDel; A.svyDel = null; return sb.from('price_surveys').delete().eq('id', dId).then(done); }
   if (b.dataset.editHrs) {
     var th = (A.therapists || []).filter(function(t){ return t.id === b.dataset.editHrs; })[0]; if (!th) return;

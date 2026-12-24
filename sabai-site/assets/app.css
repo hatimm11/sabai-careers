@@ -416,3 +416,8 @@ body.bar-on .back svg{width:22px;height:22px}
 .svy-add .in{flex:1}
 .svy-step{margin:0 0 4px;font-size:13px;color:#546849;font-weight:600}
 .svy-name{margin:0 0 6px}
+.svy-link{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.svy-link .in{flex:1 1 100%;font-size:13px}
+.svy-link .btn{flex:1 1 0;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+@media (min-width:761px){.svy-link .in{flex:1 1 300px}.svy-link .btn{flex:0 0 auto;min-width:96px}}
+.lnkbtn{border:0;background:none;padding:0;font:inherit;font-size:14px;color:#8C5A5B;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
