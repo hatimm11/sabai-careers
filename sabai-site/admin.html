@@ -28,7 +28,9 @@
 <script>
 var X = window.Sabai, sb = supabase.createClient(X.SB.url, X.SB.key);
 var esc = X.esc, ORIGIN = location.origin;
-var A = {view: 'login', tab: 'bookings', filter: 'upcoming', mode: 'in', msg: '', bookings: [], therapists: [], services: [], settings: null, ratings: [], kpi: {}, confirm: null}, timer = null;
+// a link can open a tab directly, e.g. /admin#survey
+var TAB0 = (location.hash || '').replace('#', '');
+var A = {view: 'login', tab: /^(bookings|stops|therapists|perf|survey|promos|services|ratings|settings)$/.test(TAB0) ? TAB0 : 'bookings', filter: 'upcoming', mode: 'in', msg: '', bookings: [], therapists: [], services: [], settings: null, ratings: [], kpi: {}, confirm: null}, timer = null;
 var ST = {new:'جديد · بانتظار تعيين', assigned:'معيّن · بانتظار قبول الأخصائية', accepted:'مقبول', on_way:'في الطريق', arrived:'وصلت', in_session:'الجلسة جارية', completed:'مكتمل', cancelled:'ملغي'};
 
 function toast(t){ var el = document.getElementById('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ el.hidden = true; }, 2600); }
