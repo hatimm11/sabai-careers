@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=34">
+<link rel="stylesheet" href="/assets/app.css?v=35">
 <style>
 .svy-page{max-width:620px;margin:0 auto;padding:22px 18px 80px}
 .svy-page h1{margin:6px 0 8px}
@@ -29,6 +29,7 @@
 <main id="app" class="svy-page" aria-live="polite"></main>
 
 <script src="/assets/sabai.js?v=4"></script>
+<script src="/assets/photo-shrink.js?v=1"></script>
 <script>
 (function(){
 var X = window.Sabai, esc = X.esc;
@@ -39,6 +40,7 @@ var T = {
   ar: {title: 'بيانات خدماتك', lead: 'عبّي الخدمات اللي تقدمينها وأسعارها. هذه البيانات تصل لإدارة ساباي فقط.', who: 'الاسم والمهارات', name: 'الاسم', skills: 'المهارات', other: 'مهارات أخرى', otherPh: 'افصلي بينها بفاصلة', opt: 'اختياري',
        pick: 'الخدمات التي تقدمينها', pickLead: 'اختاري الخدمات، وبعدها تعبّين بيانات كل خدمة في صفحة لوحدها.', addPh: 'خدمة غير موجودة؟ اكتبي اسمها', add: 'إضافة',
        of: 'الخدمة {i} من {n}', price: 'السعر النهائي للعميلة (ر.س)', cost: 'تكلفة المواد للجلسة (ر.س)', min: 'المدة (دقيقة)', note: 'المواد المستخدمة، الموانع والمخاطر', notePh: 'مثال: زيت لوز، ممنوع على الحامل في الأشهر الأولى',
+       photos: 'صور للخدمة', photosLead: 'إن وجدت: صور من شغلك أو أدواتك، حتى 4 صور.', addPhoto: 'إضافة صورة', uploading: 'جارٍ الرفع…', saved: 'محفوظة', rmPhoto: 'حذف الصورة', photoErr: 'تعذّر رفع الصورة، جرّبي صورة ثانية.', waitPhotos: 'انتظري حتى يكتمل رفع الصور',
        next: 'التالي', back: 'رجوع', save: 'إرسال', saving: 'جارٍ الإرسال…', after: 'بعد المواد', perHour: 'للساعة', sar: 'ر.س', enterPrice: 'اكتبي السعر لتظهر الحسبة',
        needName: 'اكتبي الاسم', needSvc: 'اختاري خدمة واحدة على الأقل', needPrice: 'اكتبي السعر النهائي', costHigh: 'تكلفة المواد أعلى من السعر، تأكدي من الرقم',
        done: 'شكرًا، وصلت بياناتك', doneLead: 'تقدرين ترجعين لنفس الرابط من جوالك وتعدّلينها في أي وقت.', edit: 'تعديل بياناتي', editing: 'تعديل بياناتك',
@@ -46,6 +48,7 @@ var T = {
   en: {title: 'Your services', lead: 'Fill in the services you offer and their prices. Only Sabai\u2019s management sees this.', who: 'Name & skills', name: 'Name', skills: 'Skills', other: 'Other skills', otherPh: 'Separate with commas', opt: 'optional',
        pick: 'Services you offer', pickLead: 'Pick your services; you will fill in each one on its own page.', addPh: 'Another service? Type its name', add: 'Add',
        of: 'Service {i} of {n}', price: 'Final price to the client (SAR)', cost: 'Materials cost per session (SAR)', min: 'Duration (minutes)', note: 'Materials, contraindications, risks', notePh: 'e.g. almond oil; not in early pregnancy',
+       photos: 'Photos of this service', photosLead: 'If you have them: photos of your work or tools, up to 4.', addPhoto: 'Add photo', uploading: 'Uploading…', saved: 'Saved', rmPhoto: 'Remove photo', photoErr: 'Could not upload the photo, try another one.', waitPhotos: 'Wait until the photos finish uploading',
        next: 'Next', back: 'Back', save: 'Send', saving: 'Sending…', after: 'After materials', perHour: 'Per hour', sar: 'SAR', enterPrice: 'Enter a price to see the numbers',
        needName: 'Enter your name', needSvc: 'Pick at least one service', needPrice: 'Enter the final price', costHigh: 'Materials cost is above the price, check the number',
        done: 'Thank you, your details are in', doneLead: 'You can open this same link on your phone and change them at any time.', edit: 'Edit my details', editing: 'Edit your details',
@@ -61,8 +64,8 @@ function money(n){ return (Math.round(n * 10) / 10).toLocaleString('en-US') + ' 
 function toast(t){ var el = document.getElementById('svyMsg'); if (el) { el.textContent = t; el.hidden = false; } }
 
 function fresh(catalog, saved){
-  var rows = catalog.map(function(s){ return {service_id: s.id, ar: s.ar, en: s.en || s.ar, on: false, price: '', cost: '', minutes: '', note: ''}; });
-  EXTRA.forEach(function(x){ rows.push({service_id: null, ar: x[0], en: x[1], on: false, price: '', cost: '', minutes: '', note: ''}); });
+  var rows = catalog.map(function(s){ return {service_id: s.id, ar: s.ar, en: s.en || s.ar, on: false, price: '', cost: '', minutes: '', note: '', photos: []}; });
+  EXTRA.forEach(function(x){ rows.push({service_id: null, ar: x[0], en: x[1], on: false, price: '', cost: '', minutes: '', note: '', photos: []}); });
   var known = SKILLS.map(function(k){ return k[0]; }), d = {worker_name: '', skills: [], skills_other: '', rows: rows, step: 'who', idx: 0};
   if (saved) {
     d.worker_name = saved.worker_name || '';
@@ -71,6 +74,7 @@ function fresh(catalog, saved){
       var r = rows.filter(function(x){ return it.service_id ? x.service_id === it.service_id : (!x.service_id && x.ar === it.name); })[0];
       if (!r) { r = {service_id: null, ar: it.name, en: it.name, custom: true}; rows.push(r); }
       r.on = true; r.price = it.price == null ? '' : it.price; r.cost = it.cost == null ? '' : it.cost; r.minutes = it.minutes == null ? '' : it.minutes; r.note = it.note || '';
+      r.photos = (it.photos || []).map(function(p){ return {path: p}; });
     });
   }
   return d;
@@ -80,7 +84,7 @@ function nm(r){ return LANG === 'ar' ? r.ar : (r.en || r.ar); }
 function calc(r){
   var p = num(r.price), c = num(r.cost), m = num(r.minutes);
   if (p == null) return '<span class="muted">' + L().enterPrice + '</span>';
-  var out = L().after + ': <b>' + money(p - (c || 0)) + '</b>' + (p > 0 ? ' (' + Math.round((p - (c || 0)) / p * 100) + '%)' : '');
+  var out = L().after + ': <b>' + money(p - (c || 0)) + '</b>';
   if (m) out += ' · ' + L().perHour + ': <b>' + money(p / m * 60) + '</b>';
   return out;
 }
@@ -117,10 +121,38 @@ function render(){
     h += '<div class="field"><label for="f-c">' + l.cost + '</label><input class="in" id="f-c" type="number" min="0" step="0.5" inputmode="decimal" data-r="' + i + '" data-k="cost" value="' + esc(r.cost) + '"></div>';
     h += '<div class="field"><label for="f-m">' + l.min + '</label><input class="in" id="f-m" type="number" min="5" max="600" step="5" inputmode="numeric" data-r="' + i + '" data-k="minutes" value="' + esc(r.minutes) + '"></div>';
     h += '<div class="field svy-wide"><label for="f-n">' + l.note + ' <span class="h">· ' + l.opt + '</span></label><textarea class="in" id="f-n" rows="2" maxlength="300" data-r="' + i + '" data-k="note" placeholder="' + esc(l.notePh) + '">' + esc(r.note) + '</textarea></div>';
-    h += '</div><p class="svy-calc" id="calc">' + calc(r) + '</p>';
+    h += '</div><p class="svy-calc" id="calc">' + calc(r) + '</p>' + photosHtml(i, r);
     h += '<p class="warn" id="svyMsg" role="alert" hidden></p><div class="row-btns"><button type="submit" class="btn"' + (BUSY ? ' disabled' : '') + '>' + (BUSY ? l.saving : last ? l.save : l.next) + '</button><button type="button" class="btn light" data-back="1">' + l.back + '</button></div>';
   }
   app.innerHTML = h + '</form>';
+}
+var CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function photosHtml(i, r){
+  var l = L(), ph = r.photos || (r.photos = []), h = '<div class="ph-box"><p class="svy-lbl">' + l.photos + ' <span class="h">· ' + l.opt + '</span></p><p class="note" style="margin:0 0 10px">' + l.photosLead + '</p><div class="ph-grid">';
+  ph.forEach(function(p, k){
+    h += '<div class="ph' + (p.busy ? ' busy' : '') + '">' + (p.url ? '<img src="' + p.url + '" alt="">' : '<span class="ph-saved">' + CAM + l.saved + '</span>') + (p.busy ? '<span class="ph-wait">' + l.uploading + '</span>' : '<button type="button" class="ph-x" data-rmph="' + i + ':' + k + '" aria-label="' + l.rmPhoto + '">×</button>') + '</div>';
+  });
+  if (ph.length < 4) h += '<label class="ph ph-add">' + CAM + '<span>' + l.addPhoto + '</span><input type="file" accept="image/*" multiple data-ph="' + i + '"></label>';
+  return h + '</div></div>';
+}
+function busyPhotos(){ return D.rows.some(function(r){ return (r.photos || []).some(function(p){ return p.busy; }); }); }
+function addPhotos(i, files){
+  var r = D.rows[i];
+  Array.prototype.slice.call(files, 0, Math.max(0, 4 - r.photos.length)).forEach(function(file){
+    var p = {busy: true, url: URL.createObjectURL(file)}; r.photos.push(p);
+    shrinkPhoto(file).then(function(blob){
+      var path = KEY + '/' + photoId() + '.jpg';
+      return fetch(X.SB.url + '/storage/v1/object/survey/' + path, {method: 'POST', headers: {apikey: X.SB.key, 'Content-Type': 'image/jpeg', 'x-upsert': 'false'}, body: blob})
+        .then(function(res){ if (!res.ok) throw new Error('upload'); p.path = path; p.busy = false; });
+    }).catch(function(){ r.photos.splice(r.photos.indexOf(p), 1); toast(L().photoErr); })
+      .then(function(){ redrawPhotos(i); });
+  });
+  redrawPhotos(i);
+}
+// only the photo grid is redrawn, so typing in the other fields is not interrupted
+function redrawPhotos(i){
+  var box = document.querySelector('.ph-box'); if (box && VIEW === 'form' && D.step === 'svc' && on()[D.idx] === i) box.outerHTML = photosHtml(i, D.rows[i]);
+  var msg = document.getElementById('svyMsg'); if (msg && !busyPhotos() && msg.textContent === L().waitPhotos) msg.hidden = true;
 }
 function draw(){ render(); var f = document.querySelector('#svyForm input.in, #svyForm textarea.in'); if (f && D.step !== 'pick') f.focus({preventScroll: true}); window.scrollTo(0, 0); }
 function next(){
@@ -128,13 +160,14 @@ function next(){
   if (d.step === 'who') { if (!d.worker_name.trim()) return toast(l.needName); d.step = 'pick'; return draw(); }
   if (d.step === 'pick') { if (!o.length) return toast(l.needSvc); d.step = 'svc'; d.idx = 0; return draw(); }
   var r = d.rows[o[d.idx]], p = num(r.price), c = num(r.cost);
+  if (busyPhotos()) return toast(l.waitPhotos);
   if (p == null) return toast(l.needPrice);
   if (c != null && c > p) return toast(l.costHigh);
   if (d.idx < o.length - 1) { d.idx++; return draw(); }
   send();
 }
 function send(){
-  var d = D, items = on().map(function(i){ var r = d.rows[i], m = num(r.minutes); return {service_id: r.service_id, name: r.ar, price: num(r.price), cost: num(r.cost), minutes: m == null ? null : Math.round(m), note: String(r.note || '').trim() || null}; });
+  var d = D, items = on().map(function(i){ var r = d.rows[i], m = num(r.minutes); return {service_id: r.service_id, name: r.ar, price: num(r.price), cost: num(r.cost), minutes: m == null ? null : Math.round(m), note: String(r.note || '').trim() || null, photos: (r.photos || []).filter(function(x){ return x.path && !x.busy; }).map(function(x){ return x.path; })}; });
   var other = String(d.skills_other || '').split(/[،,]/).map(function(x){ return x.trim(); }).filter(Boolean);
   BUSY = true; render();
   X.rpc('survey_submit', {p_key: KEY, p_edit: EDIT, p: {worker_name: d.worker_name.trim(), skills: d.skills.concat(other), items: items}})
@@ -153,11 +186,16 @@ document.getElementById('app').addEventListener('input', function(e){
   if (t.dataset.f) { D[t.dataset.f] = t.value; return; }
   if (t.dataset.r != null) { var r = D.rows[+t.dataset.r]; r[t.dataset.k] = t.value; var c = document.getElementById('calc'); if (c) c.innerHTML = calc(r); }
 });
+document.getElementById('app').addEventListener('change', function(e){
+  var t = e.target; if (t.dataset.ph == null || !t.files || !t.files.length) return;
+  addPhotos(+t.dataset.ph, t.files); t.value = '';
+});
 document.getElementById('app').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.skill) { var sk = D.skills, k = sk.indexOf(b.dataset.skill); if (k >= 0) sk.splice(k, 1); else sk.push(b.dataset.skill); b.setAttribute('aria-pressed', k < 0); return; }
+  if (b.dataset.rmph) { var ab2 = b.dataset.rmph.split(':'), rr = D.rows[+ab2[0]]; rr.photos.splice(+ab2[1], 1); return redrawPhotos(+ab2[0]); }
   if (b.dataset.pick != null) { var r = D.rows[+b.dataset.pick]; r.on = !r.on; return render(); }
-  if (b.dataset.addc) { var inp = document.getElementById('f-new'), v = inp ? inp.value.trim() : ''; if (!v) { if (inp) inp.focus(); return; } D.rows.push({service_id: null, ar: v, en: v, custom: true, on: true, price: '', cost: '', minutes: '', note: ''}); render(); var i2 = document.getElementById('f-new'); if (i2) i2.focus(); return; }
+  if (b.dataset.addc) { var inp = document.getElementById('f-new'), v = inp ? inp.value.trim() : ''; if (!v) { if (inp) inp.focus(); return; } D.rows.push({service_id: null, ar: v, en: v, custom: true, on: true, price: '', cost: '', minutes: '', note: '', photos: []}); render(); var i2 = document.getElementById('f-new'); if (i2) i2.focus(); return; }
   if (b.dataset.back) { if (D.step === 'svc' && D.idx > 0) D.idx--; else if (D.step === 'svc') D.step = 'pick'; else D.step = 'who'; return draw(); }
   if (b.dataset.edit) { D.step = 'who'; D.idx = 0; VIEW = 'form'; return draw(); }
 });

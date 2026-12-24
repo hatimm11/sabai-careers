@@ -421,3 +421,18 @@ body.bar-on .back svg{width:22px;height:22px}
 .svy-link .btn{flex:1 1 0;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 @media (min-width:761px){.svy-link .in{flex:1 1 300px}.svy-link .btn{flex:0 0 auto;min-width:96px}}
 .lnkbtn{border:0;background:none;padding:0;font:inherit;font-size:14px;color:#8C5A5B;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.ph-box{margin:16px 0 14px}
+.ph-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:500px}
+.ph{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:#F4ECE2;border:1px solid #E6DCCD}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.busy img{opacity:.45}
+.ph-wait{position:absolute;inset:auto 0 0 0;padding:4px;font-size:11px;text-align:center;background:rgba(255,255,255,.85);color:#3A2A36}
+.ph-saved{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:100%;font-size:12px;color:#6E5D69}
+.ph-saved svg,.ph-add svg{width:24px;height:24px}
+.ph-x{position:absolute;top:4px;inset-inline-end:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(23,13,19,.72);color:#fff;font-size:18px;line-height:28px;padding:0;cursor:pointer}
+.ph-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px dashed #C99A97;background:#FFFFFF;color:#8C5A5B;font-size:12px;cursor:pointer;text-align:center;padding:4px}
+.ph-add input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.ph-add:focus-within{outline:2px solid #8C5A5B;outline-offset:2px}
+.svy-thumbs{display:flex;flex-wrap:wrap;gap:6px;min-width:96px}
+.svy-thumbs a{display:block;width:44px;height:44px;border-radius:4px;overflow:hidden;border:1px solid #E6DCCD;background:#F4ECE2}
+.svy-thumbs img{width:100%;height:100%;object-fit:cover;display:block}

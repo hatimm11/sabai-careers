@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=34">
+<link rel="stylesheet" href="/assets/app.css?v=35">
 </head>
 <body>
 <header class="top">
@@ -25,6 +25,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/sabai.js?v=4"></script>
+<script src="/assets/photo-shrink.js?v=1"></script>
 <script>
 var X = window.Sabai, sb = supabase.createClient(X.SB.url, X.SB.key);
 var esc = X.esc, ORIGIN = location.origin;
@@ -107,7 +108,16 @@ function loadKpi(){
   });
 }
 function loadTherapists(){ return sb.from('therapists').select('*').order('created_at').then(function(r){ A.therapists = r.data || []; }); }
-function loadSurveys(){ return sb.from('price_surveys').select('*').order('updated_at', {ascending: false}).then(function(r){ A.surveys = r.data || []; }); }
+function loadSurveys(){ return sb.from('price_surveys').select('*').order('updated_at', {ascending: false}).then(function(r){ A.surveys = r.data || []; return signSvyPhotos(); }); }
+// photos live in a private bucket; keep short-lived links and renew them before they run out
+function svyPaths(sv){ var a = []; (sv.items || []).forEach(function(it){ (it.photos || []).forEach(function(p){ a.push(p); }); }); return a; }
+function signSvyPhotos(){
+  var U = A.svyUrls || (A.svyUrls = {}), now = Date.now(), need = [];
+  (A.surveys || []).forEach(function(sv){ svyPaths(sv).forEach(function(p){ if (!U[p] || now - U[p].at > 50 * 60000) need.push(p); }); });
+  if (!need.length) return Promise.resolve();
+  return sb.storage.from('survey').createSignedUrls(need, 3600).then(function(r){ (r.data || []).forEach(function(x){ if (x.signedUrl) U[x.path] = {url: x.signedUrl, at: now}; }); });
+}
+function svyUrl(p){ return A.svyUrls && A.svyUrls[p] ? A.svyUrls[p].url : ''; }
 function loadServices(){ return sb.from('services').select('*').order('sort').then(function(r){ A.services = r.data || []; }); }
 function loadCats(){ return sb.from('service_categories').select('*').order('sort').then(function(r){ A.cats = r.data || []; }); }
 function loadStats(){ return Promise.all([sb.rpc('admin_therapist_stats'), sb.from('settings').select('commission_pct').eq('id', 1).single()]).then(function(r){ A.stats = r[0].data || []; A.defPct = r[1].data ? +r[1].data.commission_pct : 30; }); }
@@ -327,13 +337,14 @@ var SVY_SKILLS = [['سويدي','Swedish'],['أنسجة عميقة','Deep tissue
 // services outside the booking menu that the survey also asks about
 var SVY_EXTRA = ['باديكير', 'مناكير كلاسيك'];
 function svyNew(sv){
-  var rows = (A.services || []).filter(function(x){ return x.active; }).map(function(x){ return {service_id: x.id, name: x.name_ar, on: false, price: '', cost: '', minutes: '', note: ''}; });
-  SVY_EXTRA.forEach(function(n){ rows.push({service_id: null, name: n, custom: true, on: false, price: '', cost: '', minutes: '', note: ''}); });
+  var rows = (A.services || []).filter(function(x){ return x.active; }).map(function(x){ return {service_id: x.id, name: x.name_ar, on: false, price: '', cost: '', minutes: '', note: '', photos: []}; });
+  SVY_EXTRA.forEach(function(n){ rows.push({service_id: null, name: n, custom: true, on: false, price: '', cost: '', minutes: '', note: '', photos: []}); });
   if (sv) {
     (sv.items || []).forEach(function(it){
       var r = rows.filter(function(x){ return it.service_id ? x.service_id === it.service_id : (!x.service_id && x.name === it.name); })[0];
       if (!r) { r = {service_id: it.service_id || null, name: it.name || '', custom: !it.service_id}; rows.push(r); }
       r.on = true; r.price = it.price == null ? '' : it.price; r.cost = it.cost == null ? '' : it.cost; r.minutes = it.minutes == null ? '' : it.minutes; r.note = it.note || '';
+      r.photos = (it.photos || []).map(function(p){ return {path: p, url: svyUrl(p)}; });
     });
   }
   var known = SVY_SKILLS.map(function(k){ return k[0]; }), sk = sv && sv.skills ? sv.skills : [];
@@ -343,7 +354,7 @@ function svyOn(){ return A.svy.rows.map(function(r, i){ return r.on ? i : -1; })
 function svyCalc(r){
   var p = svyNum(r.price), c = svyNum(r.cost), m = svyNum(r.minutes);
   if (p == null) return '<span class="muted">اكتبي السعر لتظهر الحسبة · Enter a price to see the numbers</span>';
-  var out = 'بعد المواد: <b>' + sar(p - (c || 0)) + '</b>' + (p > 0 ? ' (' + Math.round((p - (c || 0)) / p * 100) + '%)' : '');
+  var out = 'بعد المواد: <b>' + sar(p - (c || 0)) + '</b>';
   if (m) out += ' · للساعة: <b>' + sar(p / m * 60) + '</b>';
   return out;
 }
@@ -370,16 +381,40 @@ function svyForm(){
     h += '<div class="field"><label for="svy-c">تكلفة المواد (ر.س) <span class="en">Materials cost (SAR)</span></label><input class="in" id="svy-c" type="number" min="0" step="0.5" inputmode="decimal" data-svy-r="' + i + '" data-k="cost" value="' + esc(r.cost) + '"></div>';
     h += '<div class="field"><label for="svy-m">المدة (دقيقة) <span class="en">Duration (min)</span></label><input class="in" id="svy-m" type="number" min="5" max="300" step="5" inputmode="numeric" data-svy-r="' + i + '" data-k="minutes" value="' + esc(r.minutes) + '"></div>';
     h += '<div class="field svy-wide"><label for="svy-n">المواد المستخدمة، الموانع والمخاطر <span class="en">Materials, contraindications, risks</span> <span class="h">· اختياري</span></label><textarea class="in" id="svy-n" rows="2" maxlength="300" data-svy-r="' + i + '" data-k="note" placeholder="مثال: زيت لوز، ممنوع على الحامل في الأشهر الأولى">' + esc(r.note) + '</textarea></div>';
-    h += '</div><p class="svy-calc" data-svy-calc="' + i + '">' + svyCalc(r) + '</p>';
+    h += '</div><p class="svy-calc" data-svy-calc="' + i + '">' + svyCalc(r) + '</p>' + svyPhotosHtml(i, r);
     h += '<div class="row-btns"><button type="submit" class="btn">' + (last ? 'حفظ · Save' : 'التالي · Next') + '</button><button type="button" class="btn light" data-svy-back="1">رجوع</button></div>';
   }
   return h + '</form>';
+}
+var CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function svyPhotosHtml(i, r){
+  var ph = r.photos || (r.photos = []), key = A.settings && A.settings.survey_key;
+  var h = '<div class="ph-box"><p class="svy-lbl">صور للخدمة <span class="en">Photos</span> <span class="h">· اختياري</span></p><p class="note" style="margin:0 0 10px">إن وجدت: صور من الشغل أو الأدوات، حتى 4 صور.</p><div class="ph-grid">';
+  ph.forEach(function(p, k){
+    h += '<div class="ph' + (p.busy ? ' busy' : '') + '">' + (p.url ? '<img src="' + esc(p.url) + '" alt="">' : '<span class="ph-saved">' + CAM + 'محفوظة</span>') + (p.busy ? '<span class="ph-wait">جارٍ الرفع…</span>' : '<button type="button" class="ph-x" data-svy-rmph="' + i + ':' + k + '" aria-label="حذف الصورة">×</button>') + '</div>';
+  });
+  if (ph.length < 4 && key) h += '<label class="ph ph-add">' + CAM + '<span>إضافة صورة</span><input type="file" accept="image/*" multiple data-svy-ph="' + i + '"></label>';
+  return h + '</div></div>';
+}
+function svyRedrawPhotos(i){ var box = document.querySelector('#svyForm .ph-box'); if (box && A.svy && A.svy.step === 'svc' && svyOn()[A.svy.idx] === i) box.outerHTML = svyPhotosHtml(i, A.svy.rows[i]); }
+function svyBusy(){ return A.svy.rows.some(function(r){ return (r.photos || []).some(function(p){ return p.busy; }); }); }
+function svyAddPhotos(i, files){
+  var r = A.svy.rows[i], key = A.settings && A.settings.survey_key; if (!key) return;
+  Array.prototype.slice.call(files, 0, Math.max(0, 4 - r.photos.length)).forEach(function(file){
+    var p = {busy: true, url: URL.createObjectURL(file)}; r.photos.push(p);
+    shrinkPhoto(file).then(function(blob){
+      var path = key + '/' + photoId() + '.jpg';
+      return sb.storage.from('survey').upload(path, blob, {contentType: 'image/jpeg', upsert: false}).then(function(res){ if (res.error) throw res.error; p.path = path; p.busy = false; });
+    }).catch(function(){ r.photos.splice(r.photos.indexOf(p), 1); toast('تعذّر رفع الصورة، جرّبي صورة ثانية'); }).then(function(){ svyRedrawPhotos(i); });
+  });
+  svyRedrawPhotos(i);
 }
 function svyNext(){
   var d = A.svy, on = svyOn();
   if (d.step === 'who') { if (!d.worker_name.trim()) { toast('اكتبي الاسم · Enter the name'); return; } d.step = 'pick'; return svyDraw(); }
   if (d.step === 'pick') { if (!on.length) { toast('اختاري خدمة واحدة على الأقل'); return; } d.step = 'svc'; d.idx = 0; return svyDraw(); }
   var r = d.rows[on[d.idx]], p = svyNum(r.price), c = svyNum(r.cost);
+  if (svyBusy()) { toast('انتظري حتى يكتمل رفع الصور'); return; }
   if (p == null) { toast('اكتبي السعر النهائي · Enter the final price'); return; }
   if (c != null && c > p) { toast('تكلفة المواد أعلى من السعر، تأكدي من الرقم'); return; }
   if (d.idx < on.length - 1) { d.idx++; return svyDraw(); }
@@ -389,7 +424,7 @@ function svyBack(){ var d = A.svy; if (d.step === 'svc' && d.idx > 0) d.idx--; e
 function svyDraw(){ render(); var f = document.querySelector('#svyForm input.in, #svyForm textarea.in'); if (f && A.svy.step !== 'pick') f.focus({preventScroll: true}); var el = document.getElementById('svyForm'); if (el) el.scrollIntoView({block: 'start'}); }
 function svySave(){
   var d = A.svy, items = [];
-  svyOn().forEach(function(i){ var r = d.rows[i], p = svyNum(r.price), c = svyNum(r.cost), m = svyNum(r.minutes); items.push({service_id: r.service_id || null, name: String(r.name).trim(), price: p, cost: c, minutes: m == null ? null : Math.round(m), note: String(r.note || '').trim() || null}); });
+  svyOn().forEach(function(i){ var r = d.rows[i], p = svyNum(r.price), c = svyNum(r.cost), m = svyNum(r.minutes); items.push({service_id: r.service_id || null, name: String(r.name).trim(), price: p, cost: c, minutes: m == null ? null : Math.round(m), note: String(r.note || '').trim() || null, photos: (r.photos || []).filter(function(x){ return x.path && !x.busy; }).map(function(x){ return x.path; })}); });
   var other = String(d.skills_other || '').split(/[،,]/).map(function(x){ return x.trim(); }).filter(Boolean);
   var row = {worker_name: d.worker_name.trim(), skills: d.skills.concat(other), note: d.note.trim() || null, items: items, updated_at: new Date().toISOString()};
   var q = d.id ? sb.from('price_surveys').update(row).eq('id', d.id) : sb.from('price_surveys').insert(row);
@@ -446,16 +481,20 @@ function viewSurvey(){
   });
   h += '</tbody></table></div>';
   if (risky.length) h += '<h2 style="margin-top:22px">المواد والموانع والمخاطر</h2><div class="card"><ul class="svy-tips">' + risky.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul></div>';
-  h += '<h2 style="margin-top:22px">العاملات</h2><div class="tblwrap"><table class="t"><thead><tr><th>الاسم</th><th>المهارات</th><th>الخدمات</th><th>آخر تحديث</th><th></th></tr></thead><tbody>';
+  h += '<h2 style="margin-top:22px">العاملات</h2><div class="tblwrap"><table class="t"><thead><tr><th>الاسم</th><th>المهارات</th><th>الخدمات</th><th>الصور</th><th>آخر تحديث</th><th></th></tr></thead><tbody>';
   (A.surveys || []).forEach(function(sv){
-    h += '<tr><td><b>' + esc(sv.worker_name) + '</b>' + (sv.source === 'link' ? '<br><span class="muted">عبّتها من الرابط</span>' : '') + '</td><td>' + ((sv.skills || []).length ? (sv.skills || []).map(esc).join('، ') : '—') + '</td><td>' + (sv.items || []).map(function(it){ return esc(it.name); }).join('، ') + '</td><td>' + X.fmtDate(sv.updated_at, 'ar') + '</td><td style="white-space:nowrap"><button type="button" class="btn sm light" data-svy-edit="' + sv.id + '">تعديل</button> ' + (A.svyDel === sv.id ? '<button type="button" class="btn sm" data-svy-del="' + sv.id + '" data-sure="1">تأكيد الحذف</button>' : '<button type="button" class="btn sm light" data-svy-del="' + sv.id + '">حذف</button>') + '</td></tr>';
+    h += '<tr><td><b>' + esc(sv.worker_name) + '</b>' + (sv.source === 'link' ? '<br><span class="muted">عبّتها من الرابط</span>' : '') + '</td><td>' + ((sv.skills || []).length ? (sv.skills || []).map(esc).join('، ') : '—') + '</td><td>' + (sv.items || []).map(function(it){ return esc(it.name); }).join('، ') + '</td><td>' + svyThumbs(sv) + '</td><td>' + X.fmtDate(sv.updated_at, 'ar') + '</td><td style="white-space:nowrap"><button type="button" class="btn sm light" data-svy-edit="' + sv.id + '">تعديل</button> ' + (A.svyDel === sv.id ? '<button type="button" class="btn sm" data-svy-del="' + sv.id + '" data-sure="1">تأكيد الحذف</button>' : '<button type="button" class="btn sm light" data-svy-del="' + sv.id + '">حذف</button>') + '</td></tr>';
   });
   return h + '</tbody></table></div>';
 }
+function svyThumbs(sv){
+  var h = ''; (sv.items || []).forEach(function(it){ (it.photos || []).forEach(function(p){ var u = svyUrl(p); if (u) h += '<a href="' + esc(u) + '" target="_blank" rel="noopener" title="' + esc(it.name) + '"><img src="' + esc(u) + '" alt="' + esc(it.name) + '" loading="lazy"></a>'; }); });
+  return h ? '<div class="svy-thumbs">' + h + '</div>' : '—';
+}
 function svyCsv(){
   var q = function(v){ v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-  var lines = [['العاملة', 'المهارات', 'الخدمة', 'السعر النهائي', 'تكلفة المواد', 'بعد المواد', 'المدة (دقيقة)', 'للساعة', 'ملاحظات'].join(',')];
-  (A.surveys || []).forEach(function(sv){ (sv.items || []).forEach(function(it){ var m = it.price != null ? it.price - (it.cost || 0) : ''; lines.push([sv.worker_name, (sv.skills || []).join(' / '), it.name, it.price, it.cost, m, it.minutes, it.price != null && it.minutes ? Math.round(it.price / it.minutes * 60) : '', it.note].map(q).join(',')); }); });
+  var lines = [['العاملة', 'المهارات', 'الخدمة', 'السعر النهائي', 'تكلفة المواد', 'بعد المواد', 'المدة (دقيقة)', 'للساعة', 'ملاحظات', 'عدد الصور'].join(',')];
+  (A.surveys || []).forEach(function(sv){ (sv.items || []).forEach(function(it){ var m = it.price != null ? it.price - (it.cost || 0) : ''; lines.push([sv.worker_name, (sv.skills || []).join(' / '), it.name, it.price, it.cost, m, it.minutes, it.price != null && it.minutes ? Math.round(it.price / it.minutes * 60) : '', it.note, (it.photos || []).length].map(q).join(',')); }); });
   var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], {type: 'text/csv;charset=utf-8'})); a.download = 'sabai-pricing-survey.csv'; document.body.appendChild(a); a.click(); a.remove();
 }
 function viewPerf(){
@@ -666,10 +705,11 @@ document.getElementById('app').addEventListener('click', function(e){
   if (b.dataset.svyCancel) { A.svy = null; return render(); }
   if (b.dataset.svySkill) { var sk = A.svy.skills, ki = sk.indexOf(b.dataset.svySkill); if (ki >= 0) sk.splice(ki, 1); else sk.push(b.dataset.svySkill); b.setAttribute('aria-pressed', ki < 0); return; }
   if (b.dataset.svyPick != null) { var pr = A.svy.rows[+b.dataset.svyPick]; pr.on = !pr.on; return render(); }
-  if (b.dataset.svyAddc) { var cn = document.getElementById('svy-cnew'), nm = cn ? cn.value.trim() : ''; if (!nm) { if (cn) cn.focus(); return; } A.svy.rows.push({service_id: null, name: nm, on: true, custom: true, price: '', cost: '', minutes: '', note: ''}); render(); var c2 = document.getElementById('svy-cnew'); if (c2) c2.focus(); return; }
+  if (b.dataset.svyAddc) { var cn = document.getElementById('svy-cnew'), nm = cn ? cn.value.trim() : ''; if (!nm) { if (cn) cn.focus(); return; } A.svy.rows.push({service_id: null, name: nm, on: true, custom: true, photos: [], price: '', cost: '', minutes: '', note: ''}); render(); var c2 = document.getElementById('svy-cnew'); if (c2) c2.focus(); return; }
   if (b.dataset.svyBack) return svyBack();
   if (b.dataset.svyCsv) return svyCsv();
   if (b.dataset.svyCopy) { var li = document.getElementById('svyLink'); if (navigator.clipboard) navigator.clipboard.writeText(li.value).then(function(){ toast('تم نسخ الرابط'); }, function(){ li.select(); }); else li.select(); return; }
+  if (b.dataset.svyRmph) { var rp = b.dataset.svyRmph.split(':'); A.svy.rows[+rp[0]].photos.splice(+rp[1], 1); return svyRedrawPhotos(+rp[0]); }
   if (b.dataset.svyRekeyCancel) { A.svyRekey = false; return render(); }
   if (b.dataset.svyRekey) {
     if (!b.dataset.sure) { A.svyRekey = true; return render(); }
@@ -677,7 +717,8 @@ document.getElementById('app').addEventListener('click', function(e){
     A.svyRekey = false;
     return sb.from('settings').update({survey_key: nk}).eq('id', 1).then(done);
   }
-  if (b.dataset.svyDel) { if (!b.dataset.sure) { A.svyDel = b.dataset.svyDel; return render(); } var dId = b.dataset.svyDel; A.svyDel = null; return sb.from('price_surveys').delete().eq('id', dId).then(done); }
+  if (b.dataset.svyDel) { if (!b.dataset.sure) { A.svyDel = b.dataset.svyDel; return render(); } var dId = b.dataset.svyDel; A.svyDel = null; var dsv = (A.surveys || []).filter(function(x){ return x.id === dId; })[0], dp = dsv ? svyPaths(dsv) : [];
+    return (dp.length ? sb.storage.from('survey').remove(dp) : Promise.resolve()).then(function(){ return sb.from('price_surveys').delete().eq('id', dId); }).then(done); }
   if (b.dataset.editHrs) {
     var th = (A.therapists || []).filter(function(t){ return t.id === b.dataset.editHrs; })[0]; if (!th) return;
     var so = A.settings || {}, op = so.open_hour == null ? 10 : +so.open_hour, cl = so.close_hour == null ? 22 : +so.close_hour, dr = {};
@@ -717,6 +758,7 @@ document.getElementById('app').addEventListener('input', function(e){
 document.getElementById('app').addEventListener('change', function(e){
   var t = e.target;
   if (A.svy && (t.dataset.svyF || t.dataset.svyR != null)) return;
+  if (A.svy && t.dataset.svyPh != null) { if (t.files && t.files.length) svyAddPhotos(+t.dataset.svyPh, t.files); t.value = ''; return; }
   if (t.dataset.assign) return sb.from('bookings').update({therapist_id: t.value || null}).eq('id', t.dataset.assign).then(done);
   if (t.dataset.status && t.value) return sb.from('bookings').update({status: t.value}).eq('id', t.dataset.status).then(done);
   if (t.dataset.active) return sb.from('therapists').update({active: t.checked}).eq('id', t.dataset.active).then(done);
