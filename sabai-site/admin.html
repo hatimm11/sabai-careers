@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=31">
+<link rel="stylesheet" href="/assets/app.css?v=32">
 </head>
 <body>
 <header class="top">
@@ -105,6 +105,7 @@ function loadKpi(){
   });
 }
 function loadTherapists(){ return sb.from('therapists').select('*').order('created_at').then(function(r){ A.therapists = r.data || []; }); }
+function loadSurveys(){ return sb.from('price_surveys').select('*').order('updated_at', {ascending: false}).then(function(r){ A.surveys = r.data || []; }); }
 function loadServices(){ return sb.from('services').select('*').order('sort').then(function(r){ A.services = r.data || []; }); }
 function loadCats(){ return sb.from('service_categories').select('*').order('sort').then(function(r){ A.cats = r.data || []; }); }
 function loadStats(){ return Promise.all([sb.rpc('admin_therapist_stats'), sb.from('settings').select('commission_pct').eq('id', 1).single()]).then(function(r){ A.stats = r[0].data || []; A.defPct = r[1].data ? +r[1].data.commission_pct : 30; }); }
@@ -118,15 +119,16 @@ function loadAll(){
   if (A.tab === 'settings') p.push(loadSettings());
   if (A.tab === 'ratings') p.push(loadRatings());
   if (A.tab === 'perf') p.push(loadStats());
+  if (A.tab === 'survey') p.push(loadSurveys());
   if (A.tab === 'promos') p.push(loadPromos());
   if (A.tab === 'therapists' && A.profile) p.push(loadProfile());
-  return Promise.all(p).then(render).then(function(){ clearTimeout(timer); timer = setTimeout(function(){ if (!document.querySelector('input:focus,textarea:focus,select:focus') && !A.profDirty && !A.editSvc && !A.editCat && !A.editHrs) loadAll(); else timer = setTimeout(loadAll, 30000); }, 30000); });
+  return Promise.all(p).then(render).then(function(){ clearTimeout(timer); timer = setTimeout(function(){ if (!document.querySelector('input:focus,textarea:focus,select:focus') && !A.profDirty && !A.editSvc && !A.editCat && !A.editHrs && !A.svy) loadAll(); else timer = setTimeout(loadAll, 30000); }, 30000); });
 }
 
 /* ---------- views ---------- */
 function render(){
   var h = '<div class="tabs" role="tablist">';
-  [['bookings','الحجوزات'],['stops','إيقاف الحجز'],['therapists','الأخصائيات'],['perf','الأداء والعمولات'],['promos','أكواد الخصم'],['services','الخدمات والأسعار'],['ratings','التقييمات'],['settings','الإعدادات']].forEach(function(t){ h += '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (A.tab === t[0]) + '">' + t[1] + '</button>'; });
+  [['bookings','الحجوزات'],['stops','إيقاف الحجز'],['therapists','الأخصائيات'],['perf','الأداء والعمولات'],['survey','دراسة الأسعار'],['promos','أكواد الخصم'],['services','الخدمات والأسعار'],['ratings','التقييمات'],['settings','الإعدادات']].forEach(function(t){ h += '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (A.tab === t[0]) + '">' + t[1] + '</button>'; });
   h += '</div>';
   var gs = stopNow();
   if (gs && A.tab !== 'stops') h += '<div class="warn" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span><b>الحجز متوقف الآن</b> لكل الأخصائيات ' + stopUntil(gs) + '.</span><button type="button" class="btn sm light" data-tab="stops">إدارة الإيقاف</button></div>';
@@ -134,6 +136,7 @@ function render(){
   if (A.tab === 'bookings') h += viewBookings();
   if (A.tab === 'therapists') h += A.profile ? viewProfile() : viewTherapists();
   if (A.tab === 'perf') h += viewPerf();
+  if (A.tab === 'survey') h += viewSurvey();
   if (A.tab === 'promos') h += viewPromos();
   if (A.tab === 'services') h += viewServices();
   if (A.tab === 'ratings') h += viewRatings();
@@ -315,6 +318,107 @@ function viewRatings(){
 }
 function mins(m){ if (m == null) return '—'; m = Math.round(+m); return m < 60 ? m + ' د' : Math.floor(m / 60) + ' س ' + (m % 60 ? m % 60 + ' د' : ''); }
 function sar(v){ return Math.round(+v || 0).toLocaleString('en-US') + ' ر.س'; }
+/* ---------- pricing survey: what each worker charges, what materials cost her, how long it takes ---------- */
+function svyNum(v){ var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? null : n; }
+function sar(n){ return n == null ? '—' : (Math.round(n * 10) / 10).toLocaleString('en-US') + ' ر.س'; }
+function svyNew(sv){
+  var rows = (A.services || []).filter(function(x){ return x.active; }).map(function(x){ return {service_id: x.id, name: x.name_ar, on: false, price: '', cost: '', minutes: '', note: ''}; });
+  if (sv) {
+    (sv.items || []).forEach(function(it){
+      var r = it.service_id && rows.filter(function(x){ return x.service_id === it.service_id; })[0];
+      if (!r) { r = {service_id: it.service_id || null, name: it.name || '', custom: !it.service_id}; rows.push(r); }
+      r.on = true; r.price = it.price == null ? '' : it.price; r.cost = it.cost == null ? '' : it.cost; r.minutes = it.minutes == null ? '' : it.minutes; r.note = it.note || '';
+    });
+  }
+  return {id: sv ? sv.id : null, worker_name: sv ? sv.worker_name : '', therapist_id: sv ? sv.therapist_id || '' : '', phone: sv ? sv.phone || '' : '', years_exp: sv && sv.years_exp != null ? sv.years_exp : '', note: sv ? sv.note || '' : '', rows: rows};
+}
+function svyCalc(r){
+  var p = svyNum(r.price), c = svyNum(r.cost), m = svyNum(r.minutes);
+  if (p == null) return '<span class="muted">اكتبي السعر لتظهر الحسبة · Enter a price to see the numbers</span>';
+  var out = 'بعد المواد: <b>' + sar(p - (c || 0)) + '</b>' + (p > 0 ? ' (' + Math.round((p - (c || 0)) / p * 100) + '%)' : '');
+  if (m) out += ' · للساعة: <b>' + sar(p / m * 60) + '</b>';
+  return out;
+}
+function svyForm(){
+  var d = A.svy, h = '<form id="svyForm" class="card svy" autocomplete="off"><h2>' + (d.id ? 'تعديل بيانات ' + esc(d.worker_name) : 'إضافة عاملة') + ' <span class="en">· Worker details</span></h2><div class="bk-g" style="margin:0">';
+  h += '<div class="field"><label for="svy-name">الاسم <span class="en">Name</span></label><input class="in" id="svy-name" data-svy-f="worker_name" maxlength="80" required value="' + esc(d.worker_name) + '"></div>';
+  h += '<div class="field"><label for="svy-th">ربط بأخصائية في ساباي <span class="h">· اختياري</span></label><select class="in" id="svy-th" data-svy-f="therapist_id"><option value="">بدون</option>';
+  (A.therapists || []).forEach(function(t){ h += '<option value="' + t.id + '"' + (t.id === d.therapist_id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; });
+  h += '</select></div>';
+  h += '<div class="field"><label for="svy-yrs">سنوات الخبرة <span class="en">Years of experience</span></label><input class="in" id="svy-yrs" data-svy-f="years_exp" type="number" min="0" max="60" inputmode="numeric" value="' + esc(d.years_exp) + '"></div>';
+  h += '<div class="field"><label for="svy-ph">الجوال <span class="en">Phone</span> <span class="h">· اختياري</span></label><input class="in" id="svy-ph" data-svy-f="phone" type="tel" inputmode="tel" maxlength="20" dir="ltr" value="' + esc(d.phone) + '"></div></div>';
+  h += '<h2 style="margin-top:18px">الخدمات <span class="en">· Services</span></h2><p class="note" style="margin:0 0 12px">فعّلي كل خدمة تقدمينها، واكتبي سعرها النهائي للعميلة، وتكلفة المواد اللي تستهلكها الجلسة (زيوت، كريمات، أحجار، مناشف…)، ومدتها الفعلية.<span class="en" dir="ltr" style="display:block;text-align:right;margin-top:4px">Tick each service you offer, then enter the final price to the client, the cost of the materials one session uses, and how long it really takes.</span></p>';
+  d.rows.forEach(function(r, i){
+    h += '<div class="svy-r' + (r.on ? ' on' : '') + '"><div class="svy-h"><label class="svy-chk"><input type="checkbox" data-svy-on="' + i + '"' + (r.on ? ' checked' : '') + '>';
+    h += r.custom ? '</label><input class="in svy-cname" data-svy-r="' + i + '" data-k="name" maxlength="60" placeholder="اسم الخدمة · Service name" value="' + esc(r.name) + '">' : ' <b>' + esc(r.name) + '</b></label>';
+    if (r.custom) h += '<button type="button" class="btn sm light" data-svy-rm="' + i + '" aria-label="حذف الخدمة">حذف</button>';
+    h += '</div>';
+    if (r.on) {
+      h += '<div class="svy-g">';
+      h += '<div class="field"><label>السعر النهائي للعميلة (ر.س) <span class="en">Final price (SAR)</span></label><input class="in" type="number" min="0" step="1" inputmode="decimal" data-svy-r="' + i + '" data-k="price" value="' + esc(r.price) + '"></div>';
+      h += '<div class="field"><label>تكلفة المواد (ر.س) <span class="en">Materials cost (SAR)</span></label><input class="in" type="number" min="0" step="0.5" inputmode="decimal" data-svy-r="' + i + '" data-k="cost" value="' + esc(r.cost) + '"></div>';
+      h += '<div class="field"><label>المدة (دقيقة) <span class="en">Duration (min)</span></label><input class="in" type="number" min="5" max="300" step="5" inputmode="numeric" data-svy-r="' + i + '" data-k="minutes" value="' + esc(r.minutes) + '"></div>';
+      h += '<div class="field svy-wide"><label>المواد المستخدمة، الموانع والمخاطر <span class="en">Materials, contraindications, risks</span> <span class="h">· اختياري</span></label><input class="in" maxlength="300" data-svy-r="' + i + '" data-k="note" value="' + esc(r.note) + '" placeholder="مثال: زيت لوز، ممنوع على الحامل في الأشهر الأولى"></div>';
+      h += '</div><p class="svy-calc" data-svy-calc="' + i + '">' + svyCalc(r) + '</p>';
+    }
+    h += '</div>';
+  });
+  h += '<button type="button" class="btn sm light" data-svy-add="1" style="margin:4px 0 16px">+ خدمة أخرى · Another service</button>';
+  h += '<div class="field"><label for="svy-note">ملاحظات عامة <span class="en">Other notes</span> <span class="h">· اختياري</span></label><textarea class="in" id="svy-note" data-svy-f="note" rows="2" maxlength="500">' + esc(d.note) + '</textarea></div>';
+  h += '<div class="row-btns"><button class="btn" type="submit">حفظ · Save</button><button type="button" class="btn light" data-svy-cancel="1">إلغاء</button></div></form>';
+  return h;
+}
+function svyRows(){
+  var g = {};
+  (A.surveys || []).forEach(function(sv){
+    (sv.items || []).forEach(function(it){
+      if (it.price == null) return;
+      var k = it.service_id || ('c:' + String(it.name || '').trim().toLowerCase()); if (k === 'c:') return;
+      var x = g[k] || (g[k] = {key: k, service_id: it.service_id || null, name: it.name, n: 0, prices: [], costs: [], mins: [], hours: []});
+      x.n++; x.prices.push(+it.price); if (it.cost != null) x.costs.push(+it.cost); if (it.minutes) { x.mins.push(+it.minutes); x.hours.push(+it.price / +it.minutes * 60); }
+    });
+  });
+  var avg = function(a){ return a.length ? a.reduce(function(s, v){ return s + v; }, 0) / a.length : null; };
+  return Object.keys(g).map(function(k){
+    var x = g[k], svc = x.service_id && (A.services || []).filter(function(s){ return s.id === x.service_id; })[0];
+    x.p = avg(x.prices); x.pmin = Math.min.apply(null, x.prices); x.pmax = Math.max.apply(null, x.prices); x.c = avg(x.costs); x.m = avg(x.mins); x.ph = avg(x.hours);
+    x.margin = x.p - (x.c || 0); x.mpct = x.p ? x.margin / x.p : null; x.cpct = x.p && x.c != null ? x.c / x.p : null;
+    if (svc) { x.name = svc.name_ar; var best = null; [30, 45, 60].forEach(function(dd){ if (svc['price_' + dd] != null && (best == null || Math.abs(dd - (x.m || 60)) < Math.abs(best - (x.m || 60)))) best = dd; }); if (best) { x.sabai = +svc['price_' + best]; x.sabaiMin = best; } }
+    return x;
+  }).sort(function(a, b){ return b.n - a.n || a.name.localeCompare(b.name, 'ar'); });
+}
+function viewSurvey(){
+  var h = '<h1>دراسة الأسعار</h1><p class="lead">تدخل كل عاملة الخدمات اللي تقدمها: سعرها النهائي للعميلة، وتكلفة المواد، ومدة الجلسة. تجمع الصفحة الأرقام وتقارنها بأسعار ساباي، لتساعدك في التسعير وتصميم الجلسات وتقدير المخاطر.</p>';
+  if (A.svy) return h + svyForm();
+  h += '<div class="row-btns" style="margin:0 0 18px"><button type="button" class="btn" data-svy-new="1">+ إضافة عاملة</button>' + ((A.surveys || []).length ? '<button type="button" class="btn light" data-svy-csv="1">تنزيل الجدول (CSV)</button>' : '') + '</div>';
+  var R = svyRows();
+  if (!R.length) return h + '<div class="card"><p class="lead" style="margin:0">لا توجد بيانات بعد. أضيفي أول عاملة، ويمكنك تسليمها الجوال تعبّي الخدمات بنفسها (الحقول بالعربي والإنجليزي).</p></div>';
+  // quick reading of the numbers
+  var tips = [], byHour = R.filter(function(x){ return x.ph != null; }).sort(function(a, b){ return b.ph - a.ph; }), byCost = R.filter(function(x){ return x.cpct != null; }).sort(function(a, b){ return b.cpct - a.cpct; });
+  if (byHour.length) tips.push('أعلى دخل للساعة: <b>' + esc(byHour[0].name) + '</b> (' + sar(byHour[0].ph) + ' للساعة)' + (byHour.length > 1 ? '، وأقلها: <b>' + esc(byHour[byHour.length - 1].name) + '</b> (' + sar(byHour[byHour.length - 1].ph) + ').' : '.'));
+  if (byCost.length && byCost[0].cpct > 0) tips.push('أعلى تكلفة مواد نسبةً للسعر: <b>' + esc(byCost[0].name) + '</b>، المواد تأخذ ' + Math.round(byCost[0].cpct * 100) + '% من سعرها.');
+  var cmp = R.filter(function(x){ return x.sabai != null; });
+  if (cmp.length) { var cheaper = cmp.filter(function(x){ return x.sabai < x.p; }).length; tips.push('أسعار ساباي أقل من متوسط العاملات في ' + cheaper + ' من ' + cmp.length + ' خدمات (بالمقارنة بأقرب مدة).'); }
+  var risky = []; (A.surveys || []).forEach(function(sv){ (sv.items || []).forEach(function(it){ if (it.note) risky.push('<b>' + esc(it.name) + '</b> (' + esc(sv.worker_name) + '): ' + esc(it.note)); }); });
+  h += '<div class="card"><h2>قراءة سريعة</h2><ul class="svy-tips">' + tips.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul></div>';
+  h += '<h2>ملخص الخدمات</h2><div class="tblwrap"><table class="t"><thead><tr><th>الخدمة</th><th>عاملات</th><th>سعر العميلة (متوسط · المدى)</th><th>تكلفة المواد</th><th>بعد المواد</th><th>المدة</th><th>للساعة</th><th>سعر ساباي</th></tr></thead><tbody>';
+  R.forEach(function(x){
+    h += '<tr><td><b>' + esc(x.name) + '</b></td><td>' + x.n + '</td><td>' + sar(x.p) + (x.n > 1 && x.pmin !== x.pmax ? ' <span class="muted">(' + x.pmin + '–' + x.pmax + ')</span>' : '') + '</td><td>' + sar(x.c) + (x.cpct != null ? ' <span class="muted">(' + Math.round(x.cpct * 100) + '%)</span>' : '') + '</td><td>' + sar(x.margin) + (x.mpct != null ? ' <span class="muted">(' + Math.round(x.mpct * 100) + '%)</span>' : '') + '</td><td>' + (x.m ? Math.round(x.m) + ' د' : '—') + '</td><td>' + sar(x.ph) + '</td><td>' + (x.sabai != null ? sar(x.sabai) + ' <span class="muted">(' + x.sabaiMin + ' د)</span>' : '—') + '</td></tr>';
+  });
+  h += '</tbody></table></div>';
+  if (risky.length) h += '<h2 style="margin-top:22px">المواد والموانع والمخاطر</h2><div class="card"><ul class="svy-tips">' + risky.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul></div>';
+  h += '<h2 style="margin-top:22px">العاملات</h2><div class="tblwrap"><table class="t"><thead><tr><th>الاسم</th><th>الخبرة</th><th>الخدمات</th><th>آخر تحديث</th><th></th></tr></thead><tbody>';
+  (A.surveys || []).forEach(function(sv){
+    h += '<tr><td><b>' + esc(sv.worker_name) + '</b>' + (sv.phone ? '<br><span class="muted" dir="ltr">' + esc(sv.phone) + '</span>' : '') + '</td><td>' + (sv.years_exp != null ? sv.years_exp + ' سنة' : '—') + '</td><td>' + (sv.items || []).map(function(it){ return esc(it.name); }).join('، ') + '</td><td>' + X.fmtDate(sv.updated_at, 'ar') + '</td><td style="white-space:nowrap"><button type="button" class="btn sm light" data-svy-edit="' + sv.id + '">تعديل</button> ' + (A.svyDel === sv.id ? '<button type="button" class="btn sm" data-svy-del="' + sv.id + '" data-sure="1">تأكيد الحذف</button>' : '<button type="button" class="btn sm light" data-svy-del="' + sv.id + '">حذف</button>') + '</td></tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+function svyCsv(){
+  var q = function(v){ v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var lines = [['العاملة', 'الخبرة (سنة)', 'الخدمة', 'السعر النهائي', 'تكلفة المواد', 'بعد المواد', 'المدة (دقيقة)', 'للساعة', 'ملاحظات'].join(',')];
+  (A.surveys || []).forEach(function(sv){ (sv.items || []).forEach(function(it){ var m = it.price != null ? it.price - (it.cost || 0) : ''; lines.push([sv.worker_name, sv.years_exp, it.name, it.price, it.cost, m, it.minutes, it.price != null && it.minutes ? Math.round(it.price / it.minutes * 60) : '', it.note].map(q).join(',')); }); });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], {type: 'text/csv;charset=utf-8'})); a.download = 'sabai-pricing-survey.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
 function viewPerf(){
   var S = A.stats || [], h = '<h1>الأداء والعمولات</h1><p class="lead">العمولة تُحسب من السعر الكامل لكل جلسة مكتملة (حتى الجلسة المجانية من بطاقة ساباي)، وتُثبَّت لحظة إنهاء الأخصائية للجلسة. النسبة الافتراضية ' + (A.defPct == null ? 30 : A.defPct) + '٪ وتُغيَّر من «الإعدادات»، ويمكن تخصيص نسبة لكل أخصائية هنا.</p>';
   var sales = 0, comm = 0, done = 0;
@@ -503,7 +607,7 @@ function viewSettings(){
 /* ---------- actions ---------- */
 document.getElementById('app').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b || A.view !== 'app') return;
-  if (b.dataset.tab) { A.tab = b.dataset.tab; A.confirm = null; A.editHrs = null; A.hrsDraft = null; A.profile = null; A.profDirty = false; A.editSvc = null; A.editCat = null; return loadAll(); }
+  if (b.dataset.tab) { A.tab = b.dataset.tab; A.svy = null; A.svyDel = null; A.confirm = null; A.editHrs = null; A.hrsDraft = null; A.profile = null; A.profDirty = false; A.editSvc = null; A.editCat = null; return loadAll(); }
   if (b.dataset.prof) { A.tab = 'therapists'; A.profile = b.dataset.prof; A.prof = null; A.profDirty = false; A.confirmToken = false; window.scrollTo(0, 0); return loadAll(); }
   if (b.dataset.backProf) { A.profile = null; A.profDirty = false; return loadAll(); }
   if (b.dataset.newToken) {
@@ -518,6 +622,13 @@ document.getElementById('app').addEventListener('click', function(e){
   if (b.dataset.filter) { A.filter = b.dataset.filter; return loadAll(); }
   if (b.dataset.stop === 'today') return addStop({therapist_id: null, starts_at: new Date().toISOString(), ends_at: rAt(nextDay(riyadhDay(0)), 0), note: 'إيقاف بقية اليوم'});
   if (b.dataset.stop === 'open') return addStop({therapist_id: null, starts_at: new Date().toISOString(), ends_at: null, note: 'حتى إشعار آخر'});
+  if (b.dataset.svyNew) { A.svy = svyNew(null); render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.svyEdit) { A.svy = svyNew((A.surveys || []).filter(function(x){ return x.id === b.dataset.svyEdit; })[0]); A.svyDel = null; render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.svyCancel) { A.svy = null; return render(); }
+  if (b.dataset.svyAdd) { A.svy.rows.push({service_id: null, name: '', on: true, custom: true, price: '', cost: '', minutes: '', note: ''}); render(); var ins = document.querySelectorAll('.svy-cname'); if (ins.length) ins[ins.length - 1].focus(); return; }
+  if (b.dataset.svyRm != null) { A.svy.rows.splice(+b.dataset.svyRm, 1); return render(); }
+  if (b.dataset.svyCsv) return svyCsv();
+  if (b.dataset.svyDel) { if (!b.dataset.sure) { A.svyDel = b.dataset.svyDel; return render(); } var dId = b.dataset.svyDel; A.svyDel = null; return sb.from('price_surveys').delete().eq('id', dId).then(done); }
   if (b.dataset.editHrs) {
     var th = (A.therapists || []).filter(function(t){ return t.id === b.dataset.editHrs; })[0]; if (!th) return;
     var so = A.settings || {}, op = so.open_hour == null ? 10 : +so.open_hour, cl = so.close_hour == null ? 22 : +so.close_hour, dr = {};
@@ -548,9 +659,17 @@ document.getElementById('app').addEventListener('click', function(e){
   if (b.dataset.cancelCat) { A.editCat = null; return render(); }
 });
 document.addEventListener('click', function(e){ var b = e.target.closest('#swap'); if (b && A.view !== 'app') { A.mode = A.mode === 'in' ? 'up' : 'in'; A.msg = ''; renderLogin(); } });
-document.getElementById('app').addEventListener('input', function(e){ if (e.target.closest && e.target.closest('#profForm')) A.profDirty = true; });
+document.getElementById('app').addEventListener('input', function(e){
+  if (e.target.closest && e.target.closest('#profForm')) A.profDirty = true;
+  var t = e.target; if (!A.svy) return;
+  if (t.dataset.svyF) { A.svy[t.dataset.svyF] = t.value; return; }
+  if (t.dataset.svyR != null) { var r = A.svy.rows[+t.dataset.svyR]; r[t.dataset.k] = t.value; var c = document.querySelector('[data-svy-calc="' + t.dataset.svyR + '"]'); if (c) c.innerHTML = svyCalc(r); }
+});
 document.getElementById('app').addEventListener('change', function(e){
   var t = e.target;
+  if (A.svy && t.dataset.svyOn != null) { A.svy.rows[+t.dataset.svyOn].on = t.checked; return render(); }
+  if (A.svy && t.id === 'svy-th') { A.svy.therapist_id = t.value; if (t.value && !A.svy.worker_name.trim()) { var th = (A.therapists || []).filter(function(x){ return x.id === t.value; })[0]; if (th) { A.svy.worker_name = th.name; var ne = document.getElementById('svy-name'); if (ne) ne.value = th.name; } } return; }
+  if (A.svy && (t.dataset.svyF || t.dataset.svyR != null)) return;
   if (t.dataset.assign) return sb.from('bookings').update({therapist_id: t.value || null}).eq('id', t.dataset.assign).then(done);
   if (t.dataset.status && t.value) return sb.from('bookings').update({status: t.value}).eq('id', t.dataset.status).then(done);
   if (t.dataset.active) return sb.from('therapists').update({active: t.checked}).eq('id', t.dataset.active).then(done);
@@ -610,6 +729,26 @@ document.addEventListener('submit', function(e){
     e.preventDefault();
     var ph = document.getElementById('tp').value.replace(/\D/g, '').replace(/^966/, '').replace(/^0/, '');
     sb.from('therapists').insert({name: document.getElementById('tn').value.trim(), phone: ph || null, lang: document.getElementById('tl').value}).then(done);
+  }
+  if (e.target.id === 'svyForm') {
+    e.preventDefault();
+    var d = A.svy, items = [], bad = '';
+    d.rows.forEach(function(r){
+      if (!r.on) return;
+      var nm = String(r.name || '').trim(); if (!nm) { bad = 'اكتبي اسم الخدمة المضافة'; return; }
+      var p = svyNum(r.price), c = svyNum(r.cost), m = svyNum(r.minutes);
+      if (p == null) { bad = 'اكتبي السعر النهائي لـ«' + nm + '»'; return; }
+      if (c != null && c > p) { bad = 'تكلفة المواد لـ«' + nm + '» أعلى من سعرها، تأكدي من الرقم'; return; }
+      items.push({service_id: r.service_id || null, name: nm, price: p, cost: c, minutes: m == null ? null : Math.round(m), note: String(r.note || '').trim() || null});
+    });
+    if (!d.worker_name.trim()) bad = bad || 'اكتبي اسم العاملة';
+    if (!items.length) bad = bad || 'فعّلي خدمة واحدة على الأقل';
+    if (bad) { toast(bad); return; }
+    var yrs = svyNum(d.years_exp);
+    var row = {worker_name: d.worker_name.trim(), therapist_id: d.therapist_id || null, phone: d.phone.trim() || null, years_exp: yrs == null ? null : Math.round(yrs), note: d.note.trim() || null, items: items, updated_at: new Date().toISOString()};
+    var q = d.id ? sb.from('price_surveys').update(row).eq('id', d.id) : sb.from('price_surveys').insert(row);
+    A.svy = null;
+    return q.then(done);
   }
   if (e.target.id === 'stopForm') {
     e.preventDefault();

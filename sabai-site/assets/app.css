@@ -390,3 +390,17 @@ body.bar-on .back{min-width:44px;justify-content:center}
 body.bar-on .back svg{width:22px;height:22px}
 .was{display:inline-block;color:#9A8C93;font-weight:500;margin:0 6px;text-decoration-thickness:1.5px}
 @media (max-width:420px){.opt.svc-go{padding-left:16px;padding-right:16px}.opt.svc-go .t{font-size:16px}}
+/* pricing survey (admin) */
+.svy .en{font-weight:400;font-size:.85em;color:#6E5D69}
+.svy-r{border:1px solid #E6DCCD;border-radius:6px;padding:12px 14px;margin:0 0 10px;background:#FBF7F2}
+.svy-r.on{background:#FFFFFF;border-color:#C99A97}
+.svy-h{display:flex;align-items:center;gap:10px}
+.svy-chk{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:15px}
+.svy-chk input{width:20px;height:20px;accent-color:#8C5A5B}
+.svy-cname{flex:1;min-height:40px;padding:8px 12px}
+.svy-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;align-items:end}
+.svy-g .field{margin:0}
+.svy-wide{grid-column:1 / -1}
+.svy-calc{margin:10px 0 0;font-size:14px;color:#546849}
+.svy-tips{margin:0;padding-inline-start:20px;line-height:1.9}
+@media (max-width:600px){.svy-g{grid-template-columns:1fr 1fr}.svy-g .field:nth-child(3){grid-column:1 / -1}}
