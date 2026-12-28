@@ -45,7 +45,8 @@
       if (r.video_url) h += '<div class="pc-media"><video class="svc-v" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"' + (po ? ' poster="' + esc(po) + '"' : '') + ' data-src="' + esc(r.video_url) + '"></video></div>';
       else if (r.image_url) h += '<div class="pc-media"><img src="' + esc(cardImg(r.image_url)) + '" alt="" loading="lazy"></div>';
       h += '<h3>' + esc(name) + '</h3>';
-      if (best) h += '<p class="pc-meta">' + best + ' ' + T.min + '</p>';
+      // beauty cards show no session length
+      if (best && ck !== 'beauty') h += '<p class="pc-meta">' + best + ' ' + T.min + '</p>';
       if (ds) h += '<p class="pc-desc">' + esc(ds) + '</p>';
       h += '<div class="pc-price">';
       if (onSale) h += '<s class="pc-old"><span class="vh">' + T.was + ' </span>' + n(cmp) + ' ' + T.sar + '</s>';
