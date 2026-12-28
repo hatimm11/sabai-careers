@@ -39,9 +39,15 @@
     var save = !!(navigator.connection && navigator.connection.saveData), vids = list.querySelectorAll('video.svc-v');
     if (!save && vids.length && 'IntersectionObserver' in window) {
       var io = new IntersectionObserver(function(es){ es.forEach(function(e){ var v = e.target;
-        if (e.isIntersecting) { if (!v.getAttribute('src')) v.src = v.getAttribute('data-src'); v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function(){}); }
-        else v.pause(); }); }, {rootMargin: '150px 0px', threshold: 0.15});
+        if (e.isIntersecting) { v._on = true; if (!v.getAttribute('src')) v.src = v.getAttribute('data-src'); v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function(){ blocked(v); }); }
+        else { v._on = false; v.pause(); } }); }, {rootMargin: '500px 0px', threshold: 0.01});
       Array.prototype.forEach.call(vids, function(v){ io.observe(v); });
+      // iPhone Low Power Mode blocks autoplay until the first touch: then start every card that is on screen
+      var waiting = false;
+      function blocked(){ if (waiting) return; waiting = true;
+        var f = function(){ document.removeEventListener('touchend', f); document.removeEventListener('click', f); waiting = false;
+          Array.prototype.forEach.call(vids, function(v){ if (v._on) { var p = v.play(); if (p && p.catch) p.catch(function(){}); } }); };
+        document.addEventListener('touchend', f, {passive: true}); document.addEventListener('click', f); }
     }
     // the quick-booking bar offers the same services
     var sel = document.querySelector('select[name="service"]');

@@ -124,7 +124,7 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 </header>
 
 <section id="top" style="position: relative; overflow: hidden">
-<video id="heroV" class="hero-vid" src="/assets/hero-montage-rose.mp4" poster="/assets/hero-montage-rose.jpg" muted loop playsinline autoplay preload="auto" disablepictureinpicture aria-label="A therapist’s hands massaging the upper back of a woman lying in a calm, candle-lit room"></video>
+<video id="heroV" class="hero-vid" src="/assets/hero-montage-pearl.mp4" poster="/assets/hero-montage-pearl.jpg" muted loop playsinline autoplay preload="auto" disablepictureinpicture aria-label="A therapist’s hands massaging the upper back of a woman lying in a calm, candle-lit room"></video>
 <button type="button" class="hero-pp" id="heroPP" aria-label="Pause video"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
 <div class="hero-fade" style="position: absolute; inset: 0"></div>
 <div class="hero-fade-b" style="position: absolute; inset: 0"></div>
@@ -464,12 +464,12 @@ document.querySelectorAll('.rv-tr').forEach(function(b){b.addEventListener('clic
 <script>(function(){var v=document.getElementById('heroV'),b=document.getElementById('heroPP');if(!v||!b)return;var ar=document.documentElement.lang==='ar',save=!!(navigator.connection&&navigator.connection.saveData),off=save,seen=true;
 var PAUSE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
 function ui(){b.innerHTML=off?PLAY:PAUSE;b.setAttribute('aria-label',off?(ar?'تشغيل الفيديو':'Play video'):(ar?'إيقاف الفيديو':'Pause video'));}
-function go(){if(!off&&seen){var p=v.play();if(p&&p.catch)p.catch(function(){});}else v.pause();}
+function go(){if(!off&&seen){var p=v.play();if(p&&p.catch)p.catch(wait);}else v.pause();}function wait(){var f=function(){document.removeEventListener('touchend',f);document.removeEventListener('click',f);go();};document.addEventListener('touchend',f,{passive:true});document.addEventListener('click',f);}
 if(save){v.removeAttribute('autoplay');v.preload='none';}v.muted=true;ui();go();
 b.addEventListener('click',function(){off=!off;ui();go();});
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[0].isIntersecting;go();},{threshold:0.05}).observe(v);})();</script>
 <button type="button" class="to-top" id="toTop" aria-label="Back to top" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 <script>(function(){var b=document.getElementById('toTop');if(!b)return;var on=false;function f(){var s=window.scrollY>700;if(s!==on){on=s;b.classList.toggle('on',s);b.tabIndex=s?0:-1;}}window.addEventListener('scroll',f,{passive:true});f();b.addEventListener('click',function(){var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:r?'auto':'smooth'});var t=document.getElementById('top');});})();</script>
-<script src="/assets/landing-services.js?v=8" data-lang="en" defer></script>
+<script src="/assets/landing-services.js?v=9" data-lang="en" defer></script>
 </body>
 </html>
