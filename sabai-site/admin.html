@@ -86,12 +86,16 @@ function loadBookings(){
   else if (A.filter === 'cancelled') q = q.eq('status', 'cancelled').order('starts_at', {ascending: false}).limit(100);
   else q = q.order('created_at', {ascending: false}).limit(200);
   return q.then(function(r){
-    A.bookings = r.data || []; A.notes = {};
+    A.bookings = r.data || []; A.notes = {}; A.refBy = {};
+    // who invited each new client (her invite link)
+    var rids = A.bookings.map(function(b){ return b.referred_by; }).filter(function(v, i, a){ return v && a.indexOf(v) === i; });
+    var pRef = rids.length ? sb.from('customers').select('id, name, phone').in('id', rids).then(function(c){ (c.data || []).forEach(function(x){ A.refBy[x.id] = x; }); }) : null;
     var phones = A.bookings.map(function(b){ return b.customer_phone; }).filter(function(v, i, a){ return a.indexOf(v) === i; });
-    if (!phones.length) return;
+    if (!phones.length) return pRef;
     // therapists' private notes, linked to the client by mobile number so they follow her to every booking
     return sb.from('client_notes').select('booking_id, phone, stars, note, updated_at, therapists(name), bookings(ref, starts_at)').in('phone', phones).order('updated_at', {ascending: false}).then(function(n){
       (n.data || []).forEach(function(x){ if (!x.stars && !x.note) return; (A.notes[x.phone] = A.notes[x.phone] || []).push(x); });
+      return pRef;
     });
   });
 }
@@ -176,8 +180,10 @@ function viewBookings(){
     var pzc = b.promo_code ? ' <span class="vchip" dir="ltr">' + esc(b.promo_code) + (b.discount != null ? ' −' + (+b.discount) : '') + '</span>' : '';
     var pz = b.is_free ? (+b.price === 0 ? '<span class="free-tag">مجانية · بطاقة ساباي</span>' : money(b.price) + ' <span class="free-tag">فرق مدة · بطاقة ساباي</span>') : money(b.price);
     var hf = +b.home_fee || 0; if (hf > 0) pz += ' + ' + money(hf) + ' خدمة منزلية';
+    if (b.ref_reward) pz += ' <span class="free-tag">+ باديكير هدية · دعوة صديقات</span>';
     h += '<div class="bk-g"><div><b>' + esc(svc) + '</b> · ' + b.duration + ' دقيقة · ' + pz + pzc + ' · ' + (b.is_free && +b.price === 0 && !hf ? 'لا يوجد تحصيل' : b.paid ? 'تم الدفع' : 'الدفع عند الوصول (' + X.PAY[b.pay_method].ar + ')') + '</div>';
     h += '<div><b>' + esc(b.customer_name) + '</b> · <a href="tel:+966' + esc(b.customer_phone) + '" dir="ltr">0' + esc(b.customer_phone) + '</a></div>';
+    if (b.referred_by) { var rb = (A.refBy || {})[b.referred_by]; h += '<div><span class="flag" style="background:#EFE6FB;color:#4B2A9A">جاءت بدعوة</span> ' + (rb ? 'من ' + esc(rb.name || '') + ' · <span dir="ltr">0' + esc(rb.phone) + '</span>' : '') + '</div>'; }
     h += '<div>' + esc(X.cityName(b.city, 'ar')) + ' · ' + esc(b.district) + (b.address ? ' · ' + esc(b.address) : '') + (b.lat ? ' · <a href="https://www.google.com/maps?q=' + b.lat + ',' + b.lng + '" target="_blank" rel="noopener">الخريطة</a>' : '') + '</div>';
     h += '<div>' + (b.notes ? 'ملاحظة: ' + esc(b.notes) : '<span class="muted">بدون ملاحظات</span>') + '</div>';
     if (b.prev_starts_at) h += '<div><span class="flag" style="background:#FFF1D6;color:#7A5410">غيّرت العميلة الموعد</span> كان ' + X.fmtShort(b.prev_starts_at, 'ar') + (b.reschedule_count > 1 ? ' · ' + b.reschedule_count + ' مرات' : '') + '</div>';

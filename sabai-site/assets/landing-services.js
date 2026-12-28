@@ -3,8 +3,8 @@
 (function(){
   var me = document.currentScript, LANG = me && me.getAttribute('data-lang') === 'en' ? 'en' : 'ar';
   var SB = 'https://wgusgijylnqmtkvraueh.supabase.co', KEY = 'sb_publishable__W5d-sV63oBZ8GI0LzBJjw_S7C-6eOE';
-  var T = {ar: {min: 'دقيقة', sar: 'ر.س', price: '[السعر]', save: 'وفّر {n} ريال', book: 'احجز الآن', other: 'خدمات أخرى', was: 'السعر قبل', ends: 'العرض حتى {d}'},
-           en: {min: 'min', sar: 'SAR', price: '[PRICE]', save: 'Save {n} SAR', book: 'Book now', other: 'Other services', was: 'Was', ends: 'Offer ends {d}'}}[LANG];
+  var T = {ar: {min: 'دقيقة', sar: 'ر.س', price: '[السعر]', save: 'وفّر {n} ريال', book: 'احجز الآن', other: 'خدمات أخرى', was: 'السعر قبل', ends: 'العرض حتى {d}', refName: 'باقة الصديقات', refMeta: 'ادعي 3 صديقات · باديكير هدية لكِ', refFree: 'مجانًا', refNote: 'تُحسب كل صديقة بعد أول جلسة لها، ويُضاف الباديكير مع حجزك القادم لجلسة مساج.', refBtn: 'ادعي صديقاتك'},
+           en: {min: 'min', sar: 'SAR', price: '[PRICE]', save: 'Save {n} SAR', book: 'Book now', other: 'Other services', was: 'Was', ends: 'Offer ends {d}', refName: 'Friends package', refMeta: 'Invite 3 friends · a free pedicure for you', refFree: 'Free', refNote: 'Each friend counts after her first session, and the pedicure is added to your next massage booking.', refBtn: 'Invite friends'}}[LANG];
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function n(v){ return (+v).toLocaleString('en-US'); }
   // today in Riyadh, to tell whether an offer has ended
@@ -12,6 +12,15 @@
   function endsLabel(d){ try { return new Intl.DateTimeFormat(LANG === 'ar' ? 'ar-SA-u-nu-latn-ca-gregory' : 'en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}).format(new Date(d + 'T12:00:00Z')); } catch (e) { return d; } }
   // a portrait crop of an Unsplash cover for the card
   function cardImg(u){ return /^https:\/\/images\.unsplash\.com\//.test(u) ? u.split('?')[0] + '?w=800&h=1000&fit=crop&q=75&auto=format' : u; }
+  // the friends package: invite 3 friends, get a free pedicure. Her invite link lives on her page; without one she books first.
+  function refCard(){
+    var t = null; try { t = localStorage.getItem('sabai_me'); } catch (e) {}
+    var mine = t && /^[0-9a-f]{36}$/.test(t);
+    var href = mine ? '/me?k=' + t + (LANG === 'en' ? '&amp;lang=en' : '') + '#invite' : '/book' + (LANG === 'en' ? '?lang=en' : '');
+    return '<article class="pc pc-ref"><div class="pc-media"><img src="https://images.unsplash.com/photo-1519415510236-718bdfcd89c8?w=800&h=1000&fit=crop&q=75&auto=format" alt="" loading="lazy"></div><h3>' + T.refName + '</h3><p class="pc-meta">' + T.refMeta + '</p>'
+      + '<div class="pc-price"><div class="pc-now"><b>' + T.refFree + '</b></div><p class="pc-ends">' + T.refNote + '</p></div>'
+      + '<a class="btn btn-primary pc-book" href="' + href + '">' + (mine ? T.refBtn : T.book) + '</a></article>';
+  }
   var list = document.getElementById('svcList'); if (!list || !window.fetch) return;
   function draw(rows){
     if (!rows || !rows.length) return;
@@ -42,7 +51,7 @@
       if (onSale && r.offer_ends) h += '<p class="pc-ends">' + T.ends.replace('{d}', endsLabel(r.offer_ends)) + '</p>';
       h += '</div><a class="btn btn-primary pc-book" href="/book?service=' + encodeURIComponent(r.id) + (LANG === 'en' ? '&amp;lang=en' : '') + '">' + T.book + '</a></article>';
     });
-    list.innerHTML = h;
+    list.innerHTML = h + refCard();
     // each card's video plays only while it is on screen (data saver keeps the still frames)
     var save = !!(navigator.connection && navigator.connection.saveData), vids = list.querySelectorAll('video.svc-v');
     if (!save && vids.length && 'IntersectionObserver' in window) {
