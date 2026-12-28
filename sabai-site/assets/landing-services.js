@@ -17,7 +17,7 @@
     var t = null; try { t = localStorage.getItem('sabai_me'); } catch (e) {}
     var mine = t && /^[0-9a-f]{36}$/.test(t);
     var href = mine ? '/me?k=' + t + (LANG === 'en' ? '&amp;lang=en' : '') + '#invite' : '/book' + (LANG === 'en' ? '?lang=en' : '');
-    return '<article class="pc pc-ref"><div class="pc-media"><img src="https://images.unsplash.com/photo-1519415510236-718bdfcd89c8?w=800&h=1000&fit=crop&q=75&auto=format" alt="" loading="lazy"></div><h3>' + T.refName + '</h3><p class="pc-meta">' + T.refMeta + '</p>'
+    return '<article class="pc pc-ref"><div class="pc-media"><img src="https://images.unsplash.com/photo-1764642265116-f3eb929f76ee?w=800&h=1000&fit=crop&q=75&auto=format" alt="" loading="lazy"></div><h3>' + T.refName + '</h3><p class="pc-meta">' + T.refMeta + '</p>'
       + '<div class="pc-price"><div class="pc-now"><b>' + T.refFree + '</b></div><p class="pc-ends">' + T.refNote + '</p></div>'
       + '<a class="btn btn-primary pc-book" href="' + href + '">' + (mine ? T.refBtn : T.book) + '</a></article>';
   }
