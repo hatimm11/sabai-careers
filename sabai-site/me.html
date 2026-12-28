@@ -47,7 +47,7 @@ ar:{title:'صفحتي · ساباي',home:'الرئيسية',langTo:'English',lo
  book:'احجزي جلسة جديدة',bookFree:'احجزي جلستك المجانية',
  upcoming:'حجوزاتك القادمة',history:'تاريخ جلساتك',noHistory:'تظهر جلساتك هنا بعد انتهائها.',
  track:'تابعي الحجز',change:'تغيير الموعد',rate:'قيّمي الجلسة',again:'احجزيها مرة أخرى',with:'مع {n}',min:'دقيقة',free:'مجانية',done:'جلسة مكتملة',dones:'جلسات مكتملة',auto:'تتحدّث الصفحة تلقائيًا',
- inviteT:'ادعي صديقاتك',inviteL:'أرسلي رابطك لصديقاتك. عندما تُكمل {n} منهن جلستها الأولى، تحصلين على باديكير هدية مع حجزك القادم لجلسة مساج.',invProg:'{d} من {n}',invGift:'باديكير',invReady:'عندكِ باديكير هدية',invReadyN:'عندكِ {a} باديكير هدية',invReadyL:'يُضاف تلقائيًا عند حجزك القادم لجلسة مساج مدفوعة. واصلي الدعوة لتحصلي على المزيد.',invWa:'أرسلي رابطك بالواتساب',invCopy:'نسخ رابط الدعوة',invCopied:'تم نسخ الرابط',invMsg:'جرّبي ساباي، مساج منزلي للسيدات بأخصائيات معتمدات. احجزي من رابطي: ',pedi:'باديكير هدية',
+ inviteT:'ادعي صديقاتك',inviteL:'أرسلي رابطك أو كودك لصديقاتك، ولهن خصم {p}٪ على أول جلسة. وعندما تُكمل {n} منهن جلستها الأولى، تحصلين على باديكير هدية مع حجزك القادم لجلسة مساج.',invCode:'كود الدعوة',invProg:'{d} من {n}',invGift:'باديكير',invReady:'عندكِ باديكير هدية',invReadyN:'عندكِ {a} باديكير هدية',invReadyL:'يُضاف تلقائيًا عند حجزك القادم لجلسة مساج مدفوعة. واصلي الدعوة لتحصلي على المزيد.',invWa:'أرسلي رابطك بالواتساب',invCopy:'نسخ رابط الدعوة',invCopied:'تم نسخ الرابط',invMsg:'جرّبي ساباي، مساج منزلي للسيدات بأخصائيات معتمدات. احجزي من رابطي أو استخدمي كودي {c} وخذي خصم {p}٪ على أول جلسة: ',pedi:'باديكير هدية',
  st:{new:'بانتظار التأكيد',assigned:'بانتظار التأكيد',accepted:'مؤكد',on_way:'في الطريق إليكِ',arrived:'وصلت الأخصائية',in_session:'الجلسة جارية',completed:'مكتملة',cancelled:'ملغاة'}},
 en:{title:'My page · Sabai',home:'Home',langTo:'العربية',loading:'Loading your page…',notFound:'We could not find this page. Please check the link.',err:'Could not load. Please try again.',
  hi:'Hello {n}',hiAnon:'Welcome',lead:'Your bookings, stamps and session history in one place.',
@@ -57,7 +57,7 @@ en:{title:'My page · Sabai',home:'Home',langTo:'العربية',loading:'Loadin
  book:'Book a new session',bookFree:'Book your free session',
  upcoming:'Upcoming bookings',history:'Your sessions',noHistory:'Your sessions appear here once they are finished.',
  track:'Track booking',change:'Change time',rate:'Rate this session',again:'Book it again',with:'with {n}',min:'min',free:'Free',done:'session completed',dones:'sessions completed',auto:'This page updates automatically',
- inviteT:'Invite your friends',inviteL:'Send your link to friends. Once {n} of them finish their first session, you get a free pedicure with your next massage booking.',invProg:'{d} of {n}',invGift:'Pedicure',invReady:'You have a free pedicure',invReadyN:'You have {a} free pedicures',invReadyL:'Added automatically to your next paid massage booking. Keep inviting to earn more.',invWa:'Send your link on WhatsApp',invCopy:'Copy invite link',invCopied:'Link copied',invMsg:'Try Sabai: in-home massage for women by certified therapists. Book with my link: ',pedi:'Free pedicure',
+ inviteT:'Invite your friends',inviteL:'Send your link or code to friends and they get {p}% off their first session. Once {n} of them finish that session, you get a free pedicure with your next massage booking.',invCode:'Invite code',invProg:'{d} of {n}',invGift:'Pedicure',invReady:'You have a free pedicure',invReadyN:'You have {a} free pedicures',invReadyL:'Added automatically to your next paid massage booking. Keep inviting to earn more.',invWa:'Send your link on WhatsApp',invCopy:'Copy invite link',invCopied:'Link copied',invMsg:'Try Sabai: in-home massage for women by certified therapists. Book with my link or use my code {c} for {p}% off your first session: ',pedi:'Free pedicure',
  st:{new:'Awaiting confirmation',assigned:'Awaiting confirmation',accepted:'Confirmed',on_way:'On her way',arrived:'Therapist arrived',in_session:'In session',completed:'Completed',cancelled:'Cancelled'}}
 };
 var L = T[LANG], esc = X.esc, D = null, UI = {copied: false, invCopied: false, hint: false, anim: -1, jumped: false}, DEFER = null, timer = null;
@@ -98,13 +98,14 @@ function card(lo, hasUpcoming){
 // invite friends: each friend counts once her first session is completed; every {n} earn a free pedicure
 function invLink(code){ return location.origin + (LANG === 'en' ? '/en' : '/') + '?r=' + encodeURIComponent(code); }
 function inviteCard(rf){
-  var n = rf.needed || 3, p = rf.progress || 0, a = rf.avail || 0;
+  var n = rf.needed || 3, p = rf.progress || 0, a = rf.avail || 0, pct = rf.pct == null ? 10 : +rf.pct;
   var h = '<section class="loyal" id="invite" aria-label="' + L.inviteT + '"><div class="loyal-h"><b>' + (a > 0 ? (a > 1 ? L.invReadyN.replace('{a}', a) : L.invReady) : L.inviteT) + '</b><span>' + L.invProg.replace('{d}', p).replace('{n}', n) + '</span></div>';
   h += '<ol class="stamps" style="grid-template-columns:repeat(' + Math.min(n + 1, 6) + ',minmax(0,1fr))">';
   for (var i = 0; i < n; i++) { var on = i < p; h += '<li class="' + (on ? 'on' : '') + '" style="--r:' + ROT[(i + 3) % ROT.length] + 'deg"' + (on ? '' : ' aria-label="' + (i + 1) + '"') + '>' + (on ? X.STAMP : (i + 1)) + '</li>'; }
   h += '<li class="gift' + (a > 0 ? ' ready' : '') + '">' + L.invGift + '</li></ol>';
-  h += '<p class="note">' + (a > 0 ? L.invReadyL : L.inviteL.replace('{n}', n)) + '</p>';
-  h += '<div class="stack" style="margin:14px 0 0"><a class="btn full" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(L.invMsg + invLink(rf.code)) + '">' + L.invWa + '</a>';
+  h += '<p class="note">' + (a > 0 ? L.invReadyL : L.inviteL.replace('{n}', n).replace('{p}', pct)) + '</p>';
+  h += '<p style="margin:12px 0 0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px dashed #B58CE8;border-radius:12px;background:rgba(255,255,255,.6)"><span>' + L.invCode + '</span><b dir="ltr" style="font-size:20px;letter-spacing:3px;color:#241A40">' + esc(rf.code) + '</b></p>';
+  h += '<div class="stack" style="margin:14px 0 0"><a class="btn full" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(L.invMsg.replace('{c}', rf.code).replace('{p}', pct) + invLink(rf.code)) + '">' + L.invWa + '</a>';
   h += '<button type="button" class="btn full light" id="invCopy">' + (UI.invCopied ? L.invCopied : L.invCopy) + '</button></div>';
   return h + '</section>';
 }
