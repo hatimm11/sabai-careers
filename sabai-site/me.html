@@ -96,7 +96,8 @@ function card(lo, hasUpcoming){
 }
 
 // invite friends: each friend counts once her first session is completed; every {n} earn a free pedicure
-function invLink(code){ return location.origin + (LANG === 'en' ? '/en' : '/') + '?r=' + encodeURIComponent(code); }
+// the /i/ page carries the invite preview for WhatsApp, then forwards to the site with the code
+function invLink(code){ return location.origin + '/i/' + encodeURIComponent(code) + (LANG === 'en' ? '?lang=en' : ''); }
 function inviteCard(rf){
   var n = rf.needed || 3, p = rf.progress || 0, a = rf.avail || 0, pct = rf.pct == null ? 10 : +rf.pct;
   var h = '<section class="loyal" id="invite" aria-label="' + L.inviteT + '"><div class="loyal-h"><b>' + (a > 0 ? (a > 1 ? L.invReadyN.replace('{a}', a) : L.invReady) : L.inviteT) + '</b><span>' + L.invProg.replace('{d}', p).replace('{n}', n) + '</span></div>';

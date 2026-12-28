@@ -15,6 +15,10 @@
     {
       "source": "/s/:id",
       "destination": "/api/s?id=:id"
+    },
+    {
+      "source": "/i/:code",
+      "destination": "/api/i?code=:code"
     }
   ]
 }
