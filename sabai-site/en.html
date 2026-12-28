@@ -92,6 +92,9 @@ select option{color:#241A40;background:#FFFFFF}
 .pc-media video,.pc-media img{display:block;width:100%;height:100%;object-fit:cover}
 .pc h3{margin:0;font-weight:600;font-size:24px;line-height:1.35;color:#241A40}
 .pc-meta{margin:6px 0 0;font-size:16px;color:#4F4670}
+.pc-desc{margin:10px 0 0;font-size:15.5px;line-height:1.8;color:#4F4670}
+.pc-feat .pc-desc{color:rgba(255,255,255,.85)}
+.pc-cat-l{grid-column:1/-1;flex:1 1 100%;margin:-12px 0 -4px;max-width:640px;font-size:16px;line-height:1.8;color:#4F4670}
 .pc-price{margin:18px 0;display:flex;flex-direction:column;gap:2px}
 .pc-old{font-size:16px;color:#8A8299;text-decoration-thickness:1.5px;align-self:flex-start}
 .pc-now{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
@@ -159,17 +162,18 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 <div class="hero-panel" style="max-width: 600px; display: flex; flex-direction: column; gap: 28px; padding: 36px 36px 32px; border-radius: 28px; background: rgba(255,255,255,.46); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 16px 40px rgba(62,38,120,.14); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4)">
 <div style="display: flex; align-items: center; gap: 14px; font-size: 14px; font-weight: 500; color: #0E7A85">
 <span style="display: block; width: 36px; height: 1px; background: #0E7A85"></span>
-<span>In-home massage for women</span>
+<span>In-home massage and care for women</span>
 </div>
-<h1 class="hero-h1" style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 50px; line-height: 1.25; color: #241A40">Spa-quality massage,<br>at home</h1>
+<h1 class="hero-h1" style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 50px; line-height: 1.25; color: #241A40">Your comfort<br>starts at home</h1>
+<p style="margin: -10px 0 0; font-size: 18px; line-height: 1.7; color: #4F4670; max-width: 520px">A complete spa experience from skilled therapists, in the privacy of your home and at a time that suits you.</p>
 <div style="display: flex; align-items: center; gap: 32px; flex-wrap: wrap; margin-top: 8px">
-<a class="btn btn-primary" href="/book?lang=en" style="display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 38px; background: #6A3FD6; color: #FFFFFF; font-size: 17px; font-weight: 500; text-decoration: none; border-radius: 12px">Book now</a>
-<a class="lnk" href="#services" style="font-size: 16px; font-weight: 500; color: #241A40">View services</a>
+<a class="btn btn-primary" href="/book?lang=en" style="display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 38px; background: #6A3FD6; color: #FFFFFF; font-size: 17px; font-weight: 500; text-decoration: none; border-radius: 12px">Book your session</a>
+<a class="lnk" href="#services" style="font-size: 16px; font-weight: 500; color: #241A40">Explore our services</a>
 </div>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 20px; font-size: 13.5px; color: #4F4670">
-<span>Women only</span>
+<span>Licensed</span>
 <span aria-hidden="true" style="width: 1px; height: 14px; background: rgba(36,26,64,.16)"></span>
-<span>Licensed · No. 4334299910</span>
+<span>Women only</span>
 <span aria-hidden="true" style="width: 1px; height: 14px; background: rgba(36,26,64,.16)"></span>
 <span>Pay on arrival</span>
 </div>
@@ -189,7 +193,7 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 <option value="hotstone">Hot stone massage</option>
 <option value="aroma">Aromatherapy massage</option>
 <option value="prenatal">Prenatal massage</option>
-<option value="reflex">Reflexology</option>
+<option value="reflex">Foot massage – reflexology</option>
 </select>
 </label>
 <label style="flex: 1 1 140px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #4F4670">Duration
@@ -221,11 +225,11 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 64px">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 560px">
 <span style="font-size: 14px; font-weight: 500; color: #0E7A85">Services</span>
-<h2 class="h2" style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">Choose the session that suits you</h2>
+<h2 class="h2" style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">Care that fits your needs</h2>
+<p class="lead-p" style="margin: 0; font-size: 17px; line-height: 1.7; color: #4F4670">Whether you want to unwind after a long day or simply take a moment for yourself, choose the experience that suits you.</p>
 </div>
 </div>
-<div id="svcList" style="display: flex; flex-wrap: wrap; gap: 56px 40px"><p class="pc-cat">Massage</p><article class="pc pc-feat"><div class="pc-media"><video class="svc-v" muted="" loop="" playsinline="" preload="none" disablepictureinpicture="" aria-hidden="true" poster="/assets/svc/swedish-pearl.jpg" data-src="/assets/svc/swedish-pearl.mp4"></video></div><h3>Swedish massage</h3><p class="pc-meta">30 min · First-timers and unwinding after a long day</p><div class="pc-price"><s class="pc-old"><span class="vh">Was </span>149 SAR</s><div class="pc-now"><b>99</b><span class="pc-cur">SAR</span><span class="pc-save">Save 50 SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=swedish&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><video class="svc-v" muted="" loop="" playsinline="" preload="none" disablepictureinpicture="" aria-hidden="true" poster="/assets/svc/deep-pearl.jpg" data-src="/assets/svc/deep-pearl.mp4"></video></div><h3>Deep tissue massage</h3><p class="pc-meta">30 min · Neck and shoulder tension, persistent back aches</p><div class="pc-price"><s class="pc-old"><span class="vh">Was </span>149 SAR</s><div class="pc-now"><b>99</b><span class="pc-cur">SAR</span><span class="pc-save">Save 50 SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=deep&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><video class="svc-v" muted="" loop="" playsinline="" preload="none" disablepictureinpicture="" aria-hidden="true" poster="/assets/svc/hotstone-pearl.jpg" data-src="/assets/svc/hotstone-pearl.mp4"></video></div><h3>Hot stone massage</h3><p class="pc-meta">30 min · Cooler days and those who prefer gentle pressure</p><div class="pc-price"><s class="pc-old"><span class="vh">Was </span>149 SAR</s><div class="pc-now"><b>99</b><span class="pc-cur">SAR</span><span class="pc-save">Save 50 SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=hotstone&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><video class="svc-v" muted="" loop="" playsinline="" preload="none" disablepictureinpicture="" aria-hidden="true" poster="/assets/svc/aroma-pearl.jpg" data-src="/assets/svc/aroma-pearl.mp4"></video></div><h3>Aromatherapy massage</h3><p class="pc-meta">30 min · Deep relaxation and a quieter mind</p><div class="pc-price"><s class="pc-old"><span class="vh">Was </span>149 SAR</s><div class="pc-now"><b>99</b><span class="pc-cur">SAR</span><span class="pc-save">Save 50 SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=aroma&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><video class="svc-v" muted="" loop="" playsinline="" preload="none" disablepictureinpicture="" aria-hidden="true" poster="/assets/svc/prenatal-pearl.jpg" data-src="/assets/svc/prenatal-pearl.mp4"></video></div><h3>Prenatal massage</h3><p class="pc-meta">30 min · Expectant mothers, after a few short health questions</p><div class="pc-price"><s class="pc-old"><span class="vh">Was </span>149 SAR</s><div class="pc-now"><b>99</b><span class="pc-cur">SAR</span><span class="pc-save">Save 50 SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=prenatal&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><video class="svc-v" muted="" loop="" playsinline="" preload="none" disablepictureinpicture="" aria-hidden="true" poster="/assets/svc/reflex-pearl.jpg" data-src="/assets/svc/reflex-pearl.mp4"></video></div><h3>Reflexology</h3><p class="pc-meta">30 min · Long hours on your feet</p><div class="pc-price"><s class="pc-old"><span class="vh">Was </span>149 SAR</s><div class="pc-now"><b>99</b><span class="pc-cur">SAR</span><span class="pc-save">Save 50 SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=reflex&amp;lang=en">Book now</a></article><p class="pc-cat">Beauty &amp; care</p><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1792679430537-e839a310e071?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>Manicure &amp; pedicure</h3><p class="pc-meta">90 min · Neat nails, soft hands and feet</p><div class="pc-price"><div class="pc-now"><b>149</b><span class="pc-cur">SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=manipedi&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1587179790059-5f5d937fb87d?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>Arm &amp; leg waxing</h3><p class="pc-meta">60 min · Smooth skin for weeks</p><div class="pc-price"><div class="pc-now"><b>109</b><span class="pc-cur">SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=wax&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1731355771317-b2ab72c79124?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>Facial cleansing</h3><p class="pc-meta">60 min · Clearer, brighter skin</p><div class="pc-price"><div class="pc-now"><b>109</b><span class="pc-cur">SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=facial&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1519415387722-a1c3bbef716c?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>Threading</h3><p class="pc-meta">30 min · A tidy finish in minutes</p><div class="pc-price"><div class="pc-now"><b>59</b><span class="pc-cur">SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=threading&amp;lang=en">Book now</a></article><p class="pc-cat">Packages</p><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1653784097013-786a8965ea3b?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>Moroccan bath &amp; facial</h3><p class="pc-meta">120 min · A full skin refresh</p><div class="pc-price"><div class="pc-now"><b>299</b><span class="pc-cur">SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=hammam-facial&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1782159981436-4ed747cb3739?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>Facial &amp; arm and leg waxing</h3><p class="pc-meta">90 min · Full care in one visit</p><div class="pc-price"><div class="pc-now"><b>169</b><span class="pc-cur">SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=facial-wax&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1706795033735-823bb5fde87b?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>Mani-pedi &amp; 30-minute massage</h3><p class="pc-meta">90 min · A full pamper in one visit</p><div class="pc-price"><div class="pc-now"><b>199</b><span class="pc-cur">SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=manipedi-massage&amp;lang=en">Book now</a></article><article class="pc pc-ref"><h3>Friends package</h3><p class="pc-meta">Invite 3 friends · a free pedicure for you</p><div class="pc-price"><div class="pc-now"><b>Free</b></div><p class="pc-ends">Each friend counts after her first session, and the pedicure is added to your next massage booking.</p></div><a class="btn btn-primary pc-book" href="/book?lang=en">Book now</a></article>
-</div>
+<div id="svcList" style="display: flex; flex-wrap: wrap; gap: 56px 40px"><p class="pc-cat">Massage</p><article class="pc pc-feat"><div class="pc-media"><video class="svc-v" muted="" loop="" playsinline="" preload="none" disablepictureinpicture="" aria-hidden="true" poster="/assets/svc/swedish-pearl.jpg" data-src="/assets/svc/swedish-pearl.mp4"></video></div><h3>Swedish massage</h3><p class="pc-meta">30 min</p><p class="pc-desc">Flowing strokes and a calm touch that melt away the stress of your day and let you truly unwind.</p><div class="pc-price"><s class="pc-old"><span class="vh">Was </span>149 SAR</s><div class="pc-now"><b>99</b><span class="pc-cur">SAR</span><span class="pc-save">Save 50 SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=swedish&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><video class="svc-v" muted="" loop="" playsinline="" preload="none" disablepictureinpicture="" aria-hidden="true" poster="/assets/svc/deep-pearl.jpg" data-src="/assets/svc/deep-pearl.mp4"></video></div><h3>Deep tissue massage</h3><p class="pc-meta">30 min</p><p class="pc-desc">Measured pressure on areas of muscle tension, so you feel more at ease and move more freely.</p><div class="pc-price"><s class="pc-old"><span class="vh">Was </span>149 SAR</s><div class="pc-now"><b>99</b><span class="pc-cur">SAR</span><span class="pc-save">Save 50 SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=deep&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><video class="svc-v" muted="" loop="" playsinline="" preload="none" disablepictureinpicture="" aria-hidden="true" poster="/assets/svc/hotstone-pearl.jpg" data-src="/assets/svc/hotstone-pearl.mp4"></video></div><h3>Hot stone massage</h3><p class="pc-meta">30 min</p><p class="pc-desc">The warmth of the stones and the rhythm of massage come together to leave your body comfortable and relaxed.</p><div class="pc-price"><s class="pc-old"><span class="vh">Was </span>149 SAR</s><div class="pc-now"><b>99</b><span class="pc-cur">SAR</span><span class="pc-save">Save 50 SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=hotstone&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><video class="svc-v" muted="" loop="" playsinline="" preload="none" disablepictureinpicture="" aria-hidden="true" poster="/assets/svc/aroma-pearl.jpg" data-src="/assets/svc/aroma-pearl.mp4"></video></div><h3>Aromatherapy massage</h3><p class="pc-meta">30 min</p><p class="pc-desc">A blend of aromatic oils and soft strokes for a relaxing session your senses will love.</p><div class="pc-price"><s class="pc-old"><span class="vh">Was </span>149 SAR</s><div class="pc-now"><b>99</b><span class="pc-cur">SAR</span><span class="pc-save">Save 50 SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=aroma&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><video class="svc-v" muted="" loop="" playsinline="" preload="none" disablepictureinpicture="" aria-hidden="true" poster="/assets/svc/prenatal-pearl.jpg" data-src="/assets/svc/prenatal-pearl.mp4"></video></div><h3>Prenatal massage</h3><p class="pc-meta">30 min</p><p class="pc-desc">Gentle care suited to your body during pregnancy, once we have checked the session is right for you.</p><div class="pc-price"><s class="pc-old"><span class="vh">Was </span>149 SAR</s><div class="pc-now"><b>99</b><span class="pc-cur">SAR</span><span class="pc-save">Save 50 SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=prenatal&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><video class="svc-v" muted="" loop="" playsinline="" preload="none" disablepictureinpicture="" aria-hidden="true" poster="/assets/svc/reflex-pearl.jpg" data-src="/assets/svc/reflex-pearl.mp4"></video></div><h3>Foot massage – reflexology</h3><p class="pc-meta">30 min</p><p class="pc-desc">Focused care for your feet that brings relief after long hours of standing and walking.</p><div class="pc-price"><s class="pc-old"><span class="vh">Was </span>149 SAR</s><div class="pc-now"><b>99</b><span class="pc-cur">SAR</span><span class="pc-save">Save 50 SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=reflex&amp;lang=en">Book now</a></article><p class="pc-cat">Beauty &amp; care</p><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1792679430537-e839a310e071?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>Manicure &amp; pedicure</h3><p class="pc-meta">90 min</p><p class="pc-desc">Care for your nails and the little details that make your hands and feet beautiful.</p><div class="pc-price"><div class="pc-now"><b>149</b><span class="pc-cur">SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=manipedi&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1587179790059-5f5d937fb87d?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>Arm &amp; leg waxing</h3><p class="pc-meta">60 min</p><p class="pc-desc">A touch of smoothness that leaves your skin silky soft.</p><div class="pc-price"><div class="pc-now"><b>109</b><span class="pc-cur">SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=wax&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1731355771317-b2ab72c79124?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>Facial cleansing</h3><p class="pc-meta">60 min</p><p class="pc-desc">A moment of care for fresher, brighter skin.</p><div class="pc-price"><div class="pc-now"><b>109</b><span class="pc-cur">SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=facial&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1519415387722-a1c3bbef716c?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>Threading</h3><p class="pc-meta">30 min</p><p class="pc-desc">Precise care for the details of your face, for a neat, smooth look.</p><div class="pc-price"><div class="pc-now"><b>59</b><span class="pc-cur">SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=threading&amp;lang=en">Book now</a></article><p class="pc-cat">Packages</p><p class="pc-cat-l">Because you deserve more. We have brought your favourite treatments together, so you can enjoy more care in a single visit.</p><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1653784097013-786a8965ea3b?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>Glow package</h3><p class="pc-meta">120 min</p><p class="pc-desc">A Moroccan bath and a facial.</p><div class="pc-price"><div class="pc-now"><b>299</b><span class="pc-cur">SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=hammam-facial&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1782159981436-4ed747cb3739?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>Smooth package</h3><p class="pc-meta">90 min</p><p class="pc-desc">A facial with arm and leg waxing.</p><div class="pc-price"><div class="pc-now"><b>169</b><span class="pc-cur">SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=facial-wax&amp;lang=en">Book now</a></article><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1706795033735-823bb5fde87b?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>Relax &amp; beauty package</h3><p class="pc-meta">90 min</p><p class="pc-desc">A manicure and pedicure with a 30-minute massage.</p><div class="pc-price"><div class="pc-now"><b>199</b><span class="pc-cur">SAR</span></div></div><a class="btn btn-primary pc-book" href="/book?service=manipedi-massage&amp;lang=en">Book now</a></article><article class="pc pc-ref"><h3>The joy of sharing</h3><p class="pc-meta">Friends invite package</p><p class="pc-desc">Beautiful moments are worth sharing. Invite three friends to try Sabai and enjoy a free pedicure with your next massage booking, once your friends have finished their first sessions.</p><div class="pc-price"><div class="pc-now"><b>Free</b></div></div><a class="btn btn-primary pc-book" href="/book?lang=en">Book now</a></article></div>
 </div>
 </section>
 
@@ -233,28 +237,29 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 <div class="wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 48px; display: flex; flex-direction: column; gap: 64px">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 620px">
 <span style="font-size: 14px; font-weight: 500; color: #0E7A85">How it works</span>
-<h2 class="h2" style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">Your booking in four simple steps</h2>
+<h2 class="h2" style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">From booking to relaxation</h2>
+<p class="lead-p" style="margin: 0; font-size: 17px; line-height: 1.7; color: #4F4670">Four simple steps between you and your own time to unwind.</p>
 </div>
 <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 40px">
 <li style="flex: 1 1 230px; display: flex; flex-direction: column; gap: 12px">
 <span style="font-size: 13px; font-weight: 600; color: #A8358F">Step 1</span>
-<h3 style="margin: 0; font-size: 19px; font-weight: 600; color: #241A40">Book</h3>
-<p style="margin: 0; font-size: 15.5px; color: #4F4670">Choose your service, duration and time. Only genuinely available slots are shown.</p>
+<h3 style="margin: 0; font-size: 19px; font-weight: 600; color: #241A40">Choose your experience</h3>
+<p style="margin: 0; font-size: 15.5px; color: #4F4670">Pick the service, the duration and a time that fits your day.</p>
 </li>
 <li style="flex: 1 1 230px; display: flex; flex-direction: column; gap: 12px">
 <span style="font-size: 13px; font-weight: 600; color: #A8358F">Step 2</span>
 <h3 style="margin: 0; font-size: 19px; font-weight: 600; color: #241A40">Track your booking</h3>
-<p style="margin: 0; font-size: 15.5px; color: #4F4670">You get a private tracking link showing your therapist and her arrival, and you pay on arrival.</p>
+<p style="margin: 0; font-size: 15.5px; color: #4F4670">Every detail of your session and your therapist, in a private link just for you.</p>
 </li>
 <li style="flex: 1 1 230px; display: flex; flex-direction: column; gap: 12px">
 <span style="font-size: 13px; font-weight: 600; color: #A8358F">Step 3</span>
-<h3 style="margin: 0; font-size: 19px; font-weight: 600; color: #241A40">Your therapist arrives</h3>
-<p style="margin: 0; font-size: 15.5px; color: #4F4670">Your therapist’s name appears on your tracking link, and you can follow her journey to your door live.</p>
+<h3 style="margin: 0; font-size: 19px; font-weight: 600; color: #241A40">We come to you</h3>
+<p style="margin: 0; font-size: 15.5px; color: #4F4670">Your therapist arrives with everything your session needs.</p>
 </li>
 <li style="flex: 1 1 230px; display: flex; flex-direction: column; gap: 12px">
 <span style="font-size: 13px; font-weight: 600; color: #A8358F">Step 4</span>
-<h3 style="margin: 0; font-size: 19px; font-weight: 600; color: #241A40">Relax</h3>
-<p style="margin: 0; font-size: 15.5px; color: #4F4670">Enjoy your session, then rate it so we can save your preferences for next time.</p>
+<h3 style="margin: 0; font-size: 19px; font-weight: 600; color: #241A40">Enjoy your moment</h3>
+<p style="margin: 0; font-size: 15.5px; color: #4F4670">Set the rest of your day aside and enjoy your time.</p>
 </li>
 </ol>
 </div>
@@ -263,21 +268,21 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 <section class="sec" style="padding: 136px 0">
 <div class="wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 48px; display: flex; flex-wrap: wrap; align-items: center; gap: 56px 96px">
 <div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 20px">
-<span style="font-size: 14px; font-weight: 500; color: #0E7A85">A tailored experience</span>
-<h2 class="h2" style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">Your session, your way</h2>
-<p style="margin: 0; font-size: 17px; line-height: 1.9; color: #4F4670; max-width: 440px">After booking, set the session type and pressure, or let your therapist ask when she arrives. We keep your choices for your next visit.</p>
+<span style="font-size: 14px; font-weight: 500; color: #0E7A85">Designed for you</span>
+<h2 class="h2" style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">Your way, at your comfort</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.9; color: #4F4670; max-width: 440px">Every body has its own needs, and every woman her own preferences. Choose the massage style and pressure that suit you, and we will remember them for your next visit.</p>
 </div>
 <div style="flex: 1 1 460px; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 12px 34px rgba(62,38,120,.12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-radius: 22px; padding: 40px; display: flex; flex-direction: column; gap: 36px">
 <div style="display: flex; flex-direction: column; gap: 14px">
-<span style="font-size: 14px; font-weight: 600; color: #241A40">Session type</span>
+<span style="font-size: 14px; font-weight: 600; color: #241A40">Massage style</span>
 <div style="display: flex; gap: 12px; flex-wrap: wrap">
 <span style="flex: 1 1 140px; display: flex; flex-direction: column; gap: 2px; padding: 14px 18px; border: 1px solid #6A3FD6; background: rgba(255,255,255,.85); border-radius: 14px">
 <span style="font-size: 15.5px; font-weight: 600; color: #A8358F">Relaxing</span>
-<span style="font-size: 13px; color: #4F4670">Flowing strokes, calm rhythm</span>
+<span style="font-size: 13px; color: #4F4670">Calm, flowing strokes</span>
 </span>
 <span style="flex: 1 1 140px; display: flex; flex-direction: column; gap: 2px; padding: 14px 18px; border: 1px solid rgba(36,26,64,.14); background: rgba(255,255,255,.4); border-radius: 14px">
-<span style="font-size: 15.5px; font-weight: 600; color: #241A40">Therapeutic</span>
-<span style="font-size: 13px; color: #4F4670">Deeper focus on areas of tension</span>
+<span style="font-size: 15.5px; font-weight: 600; color: #241A40">Tension relief</span>
+<span style="font-size: 13px; color: #4F4670">Focus on areas of tension</span>
 </span>
 </div>
 </div>
@@ -305,7 +310,9 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 <div class="wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 48px; display: flex; flex-direction: column; gap: 56px">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 48px">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 600px">
-<h2 class="h2" style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">What our clients say</h2>
+<span style="font-size: 14px; font-weight: 500; color: #0E7A85">Client reviews</span>
+<h2 class="h2" style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">Experiences shared with love</h2>
+<p class="lead-p" style="margin: 0; font-size: 17px; line-height: 1.7; color: #4F4670">Because the best part of our experience is how you feel afterwards.</p>
 </div>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 24px">
@@ -326,12 +333,12 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 </figure>
 <figure style="flex: 1 1 320px; margin: 0; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 12px 34px rgba(62,38,120,.12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 18px">
 <span role="img" aria-label="5 out of 5" style="font-size: 15px; letter-spacing: 3px; color: #A8358F">★★★★★</span>
-<blockquote style="margin: 0; flex: 1; font-family: 'Sabai', sans-serif; font-weight: 300; font-size: 17px; line-height: 1.9; color: #241A40"><span class="rv-ar" lang="ar" dir="rtl">التجربة كاملة من البداية للنهاية، والأدوات نظيفة ومغلّفة، و(Vina) راقية في تعاملها.</span></blockquote>
+<blockquote style="margin: 0; flex: 1; font-family: 'Sabai', sans-serif; font-weight: 300; font-size: 17px; line-height: 1.9; color: #241A40"><span class="rv-ar" lang="ar" dir="rtl">التجربة كاملة من البداية للنهاية، والأدوات نظيفة ومغلّفة، و Vina راقية في تعاملها.</span></blockquote>
 <figcaption style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(36,26,64,.1); padding-top: 16px"><span style="font-size: 15px; font-weight: 600; color: #241A40">Haifa M.</span></figcaption>
 </figure>
 <figure style="flex: 1 1 320px; margin: 0; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 12px 34px rgba(62,38,120,.12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 18px">
 <span role="img" aria-label="5 out of 5" style="font-size: 15px; letter-spacing: 3px; color: #A8358F">★★★★★</span>
-<blockquote style="margin: 0; flex: 1; font-family: 'Sabai', sans-serif; font-weight: 300; font-size: 17px; line-height: 1.9; color: #241A40"><span class="rv-ar" lang="ar" dir="rtl">نسمي Vinaa الدكتورة. يدينها مباركة ما شاء الله.</span></blockquote>
+<blockquote style="margin: 0; flex: 1; font-family: 'Sabai', sans-serif; font-weight: 300; font-size: 17px; line-height: 1.9; color: #241A40"><span class="rv-ar" lang="ar" dir="rtl">نسمي Vina الدكتورة. يدينها مباركة ما شاء الله.</span></blockquote>
 <figcaption style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(36,26,64,.1); padding-top: 16px"><span style="font-size: 15px; font-weight: 600; color: #241A40">Alanoud K.</span></figcaption>
 </figure>
 <figure style="flex: 1 1 320px; margin: 0; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 12px 34px rgba(62,38,120,.12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 18px">
@@ -343,23 +350,24 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 </div>
 </section>
 
-<section class="why" aria-label="Why Sabai" style="background: rgba(255,255,255,.42); border-top: 1px solid rgba(255,255,255,.8); border-bottom: 1px solid rgba(255,255,255,.8); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4)">
+<section class="why" aria-labelledby="whyT" style="background: rgba(255,255,255,.42); border-top: 1px solid rgba(255,255,255,.8); border-bottom: 1px solid rgba(255,255,255,.8); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4)">
 <div class="wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 48px; display: flex; flex-wrap: wrap">
+<h2 id="whyT" class="h2" style="flex: 1 1 100%; margin: 0; padding: 72px 0 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">Comfort starts with trust</h2>
 <div style="flex: 1 1 240px; padding: 48px 32px 48px 0; display: flex; flex-direction: column; gap: 8px">
-<h3 style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 22px; color: #241A40">Women only</h3>
-<p style="margin: 0; font-size: 15px; color: #4F4670">A service exclusively for women, delivered by women therapists in our clients’ homes.</p>
+<h3 style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 22px; color: #241A40">Your privacy comes first</h3>
+<p style="margin: 0; font-size: 15px; color: #4F4670">An all-women experience, in the safety and privacy of your home.</p>
 </div>
 <div style="flex: 1 1 240px; padding: 48px 32px 48px 0; display: flex; flex-direction: column; gap: 8px">
-<h3 style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 22px; color: #241A40">Certified therapists</h3>
-<p style="margin: 0; font-size: 15px; color: #4F4670">We review every therapist’s certificates and experience before she joins our team.</p>
+<h3 style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 22px; color: #241A40">Expert hands</h3>
+<p style="margin: 0; font-size: 15px; color: #4F4670">Therapists we choose carefully for their experience and qualifications.</p>
 </div>
 <div style="flex: 1 1 240px; padding: 48px 32px 48px 0; display: flex; flex-direction: column; gap: 8px">
-<h3 style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 22px; color: #241A40">Licensed</h3>
-<p style="margin: 0; font-size: 15px; color: #4F4670">We operate under official license no. 4334299910.</p>
+<h3 style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 22px; color: #241A40">Peace of mind</h3>
+<p style="margin: 0; font-size: 15px; color: #4F4670">A licensed business, no. 4334299910, bringing care to your home.</p>
 </div>
 <div style="flex: 1 1 240px; padding: 48px 0; display: flex; flex-direction: column; gap: 8px">
-<h3 style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 22px; color: #241A40">Flexible cancellation</h3>
-<p style="margin: 0; font-size: 15px; color: #4F4670">Cancel free from your tracking link before your therapist sets off.</p>
+<h3 style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 22px; color: #241A40">Flexible for your day</h3>
+<p style="margin: 0; font-size: 15px; color: #4F4670">Cancel free of charge before your therapist sets off.</p>
 </div>
 </div>
 </section>
@@ -389,7 +397,7 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 </details>
 <details style="border-bottom: 1px solid rgba(36,26,64,.16); padding: 24px 0">
 <summary style="display: flex; justify-content: space-between; align-items: center; gap: 24px; font-size: 18px; font-weight: 500; color: #241A40">Which cities do you serve?<span class="faq-sign" aria-hidden="true" style="font-size: 24px; font-weight: 300; color: #A8358F; line-height: 1">+</span></summary>
-<p style="margin: 14px 0 0; font-size: 16px; color: #4F4670; max-width: 600px">[Cities at launch]</p>
+<p style="margin: 14px 0 0; font-size: 16px; color: #4F4670; max-width: 600px">We currently serve Riyadh, Jeddah, Dammam, Khobar, Madinah and Yanbu.</p>
 </details>
 </div>
 </div>
@@ -398,12 +406,12 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 <section style="background: rgba(255,255,255,.45); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-top: 1px solid rgba(255,255,255,.8); border-bottom: 1px solid rgba(255,255,255,.8); color: #241A40">
 <div class="wrap sec" style="max-width: 1240px; margin: 0 auto; padding: 112px 48px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 40px">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 600px">
-<h2 class="h2" style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">Make time for yourself this week</h2>
-<p style="margin: 0; font-size: 17px; color: #4F4670">Appointments are open for the next fourteen days.</p>
+<h2 class="h2" style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">Amid your busy day, don’t forget yourself</h2>
+<p style="margin: 0; font-size: 17px; color: #4F4670">Give yourself a moment of calm and care, and leave the rest to us.</p>
 </div>
 <div style="display: flex; align-items: center; gap: 32px; flex-wrap: wrap">
-<a class="btn btn-primary" href="/book?lang=en" style="display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 38px; background: #FFFFFF; color: #241A40; font-size: 17px; font-weight: 500; text-decoration: none; border-radius: 12px">Book now</a>
-<a class="lnk" href="https://wa.me/" style="font-size: 16px; font-weight: 500; color: #241A40">Chat with us on WhatsApp</a>
+<a class="btn btn-primary" href="/book?lang=en" style="display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 38px; background: #FFFFFF; color: #241A40; font-size: 17px; font-weight: 500; text-decoration: none; border-radius: 12px">Book your moment with Sabai</a>
+<a class="lnk" href="https://wa.me/" style="font-size: 16px; font-weight: 500; color: #241A40">Have a question? We’re here for you</a>
 </div>
 </div>
 </section>
@@ -413,6 +421,7 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 <div style="display: flex; align-items: center; gap: 12px">
 <img src="/assets/logo.svg?v=3" alt="" style="height: 38px; width: auto; display: block">
 <img src="/assets/wordmark.png?v=2" alt="Sabai" style="height: 22px; width: auto; display: block">
+<span style="font-size: 14px; color: #4F4670; margin-inline-start: 6px">Relaxation, your way.</span>
 </div>
 <nav aria-label="Footer links" style="display: flex; flex-wrap: wrap; gap: 12px 32px; font-size: 14px">
 <a href="#services" style="text-decoration: none; color: #241A40">Services</a>
@@ -438,6 +447,6 @@ b.addEventListener('click',function(){off=!off;ui();go();});
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[0].isIntersecting;go();},{threshold:0.05}).observe(v);})();</script>
 <button type="button" class="to-top" id="toTop" aria-label="Back to top" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 <script>(function(){var b=document.getElementById('toTop');if(!b)return;var on=false;function f(){var s=window.scrollY>700;if(s!==on){on=s;b.classList.toggle('on',s);b.tabIndex=s?0:-1;}}window.addEventListener('scroll',f,{passive:true});f();b.addEventListener('click',function(){var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:r?'auto':'smooth'});var t=document.getElementById('top');});})();</script>
-<script src="/assets/landing-services.js?v=13" data-lang="en" defer></script>
+<script src="/assets/landing-services.js?v=14" data-lang="en" defer></script>
 </body>
 </html>

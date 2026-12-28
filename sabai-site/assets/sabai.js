@@ -22,10 +22,10 @@
   var SERVICES = {
     swedish: { ar: 'المساج السويدي', en: 'Swedish massage', fil: 'Swedish massage' },
     deep: { ar: 'مساج الأنسجة العميقة', en: 'Deep tissue massage', fil: 'Deep tissue massage' },
-    hotstone: { ar: 'المساج بالأحجار الساخنة', en: 'Hot stone massage', fil: 'Hot stone massage' },
-    aroma: { ar: 'المساج بالزيوت العطرية', en: 'Aromatherapy massage', fil: 'Aromatherapy massage' },
+    hotstone: { ar: 'مساج الأحجار الساخنة', en: 'Hot stone massage', fil: 'Hot stone massage' },
+    aroma: { ar: 'مساج الزيوت العطرية', en: 'Aromatherapy massage', fil: 'Aromatherapy massage' },
     prenatal: { ar: 'مساج الحامل', en: 'Prenatal massage', fil: 'Prenatal massage' },
-    reflex: { ar: 'انعكاسات القدم', en: 'Reflexology', fil: 'Reflexology' }
+    reflex: { ar: 'مساج القدمين – الريفلكسولوجي', en: 'Foot massage – reflexology', fil: 'Foot massage – reflexology' }
   };
   var CITIES = [
     ['riyadh', 'الرياض', 'Riyadh', 'Riyadh'], ['jeddah', 'جدة', 'Jeddah', 'Jeddah'], ['dammam', 'الدمام', 'Dammam', 'Dammam'],
@@ -45,7 +45,7 @@
     en: ['Very light', 'Light', 'Medium', 'Firm', 'Very firm'],
     fil: ['Napakagaan', 'Magaan', 'Katamtaman', 'Madiin', 'Napakadiin']
   };
-  var TYPES = { relax: { ar: 'استرخاء', en: 'Relaxing', fil: 'Pampa-relax' }, thera: { ar: 'علاجي', en: 'Therapeutic', fil: 'Therapeutic' } };
+  var TYPES = { relax: { ar: 'استرخاء', en: 'Relaxing', fil: 'Pampa-relax' }, thera: { ar: 'تخفيف الشد', en: 'Tension relief', fil: 'Pang-alis ng tensyon' } };
   var PAY = { cash: { ar: 'نقدًا', en: 'Cash', fil: 'Cash' }, transfer: { ar: 'تحويل بنكي', en: 'Bank transfer', fil: 'Bank transfer' } };
 
   function cityName(id, lang) { for (var i = 0; i < CITIES.length; i++) if (CITIES[i][0] === id) return CITIES[i][lang === 'ar' ? 1 : lang === 'fil' ? 3 : 2]; return id || ''; }

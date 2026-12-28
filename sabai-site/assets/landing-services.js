@@ -3,10 +3,12 @@
 (function(){
   var me = document.currentScript, LANG = me && me.getAttribute('data-lang') === 'en' ? 'en' : 'ar';
   var SB = 'https://wgusgijylnqmtkvraueh.supabase.co', KEY = 'sb_publishable__W5d-sV63oBZ8GI0LzBJjw_S7C-6eOE';
-  var T = {ar: {min: 'دقيقة', sar: 'ر.س', price: '[السعر]', save: 'وفّر {n} ريال', book: 'احجز الآن', other: 'خدمات أخرى', was: 'السعر قبل', ends: 'العرض حتى {d}', refName: 'باقة الصديقات', refMeta: 'ادعي 3 صديقات · باديكير هدية لكِ', refFree: 'مجانًا', refNote: 'تُحسب كل صديقة بعد أول جلسة لها، ويُضاف الباديكير مع حجزك القادم لجلسة مساج.', refBtn: 'ادعي صديقاتك'},
-           en: {min: 'min', sar: 'SAR', price: '[PRICE]', save: 'Save {n} SAR', book: 'Book now', other: 'Other services', was: 'Was', ends: 'Offer ends {d}', refName: 'Friends package', refMeta: 'Invite 3 friends · a free pedicure for you', refFree: 'Free', refNote: 'Each friend counts after her first session, and the pedicure is added to your next massage booking.', refBtn: 'Invite friends'}}[LANG];
+  var T = {ar: {min: 'دقيقة', sar: 'ر.س', price: '[السعر]', save: 'وفّري {n}', book: 'احجزي الآن', other: 'خدمات أخرى', was: 'السعر قبل', ends: 'العرض حتى {d}', refName: 'جمال المشاركة', refMeta: 'باقة دعوة الصديقات', refFree: 'مجانًا', refNote: 'اللحظات الجميلة تستحق المشاركة. ادعي ثلاثًا من صديقاتكِ لتجربة ساباي، واستمتعي بجلسة باديكير هدية مع حجز المساج القادم، بعد إتمام صديقاتكِ جلساتهن الأولى.', refBtn: 'ادعي صديقاتك'},
+           en: {min: 'min', sar: 'SAR', price: '[PRICE]', save: 'Save {n} SAR', book: 'Book now', other: 'Other services', was: 'Was', ends: 'Offer ends {d}', refName: 'The joy of sharing', refMeta: 'Friends invite package', refFree: 'Free', refNote: 'Beautiful moments are worth sharing. Invite three friends to try Sabai and enjoy a free pedicure with your next massage booking, once your friends have finished their first sessions.', refBtn: 'Invite friends'}}[LANG];
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function n(v){ return (+v).toLocaleString('en-US'); }
+  function saveText(v){ if (LANG === 'en') return 'Save ' + n(v) + ' SAR'; var r = Math.round(+v) % 100;
+    return T.save.replace('{n}', n(v) + ' ' + (r >= 3 && r <= 10 ? 'ريالات' : r >= 11 ? 'ريالًا' : 'ريال')); }
   // today in Riyadh, to tell whether an offer has ended
   function today(){ try { return new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Riyadh'}).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
   function endsLabel(d){ try { return new Intl.DateTimeFormat(LANG === 'ar' ? 'ar-SA-u-nu-latn-ca-gregory' : 'en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}).format(new Date(d + 'T12:00:00Z')); } catch (e) { return d; } }
@@ -18,7 +20,7 @@
     var mine = t && /^[0-9a-f]{36}$/.test(t);
     var href = mine ? '/me?k=' + t + (LANG === 'en' ? '&amp;lang=en' : '') + '#invite' : '/book' + (LANG === 'en' ? '?lang=en' : '');
     return '<article class="pc pc-ref"><h3>' + T.refName + '</h3><p class="pc-meta">' + T.refMeta + '</p>'
-      + '<div class="pc-price"><div class="pc-now"><b>' + T.refFree + '</b></div><p class="pc-ends">' + T.refNote + '</p></div>'
+      + '<p class="pc-desc">' + T.refNote + '</p><div class="pc-price"><div class="pc-now"><b>' + T.refFree + '</b></div></div>'
       + '<a class="btn btn-primary pc-book" href="' + href + '">' + (mine ? T.refBtn : T.book) + '</a></article>';
   }
   var list = document.getElementById('svcList'); if (!list || !window.fetch) return;
@@ -32,9 +34,8 @@
     var cats = rows.map(function(r){ return r.category_id || ''; }).filter(function(v, i, a){ return a.indexOf(v) === i; }), last = null, h = '', now = today();
     rows.forEach(function(r){
       var ck = r.category_id || '';
-      if (cats.length > 1 && ck !== last) { last = ck; var c = r.service_categories; h += '<p class="pc-cat">' + esc(c ? (LANG === 'en' ? c.name_en : c.name_ar) : T.other) + '</p>'; }
-      var name = LANG === 'en' ? r.name_en : r.name_ar, fr = LANG === 'en' ? r.for_en : r.for_ar;
-      if (fr && LANG === 'en') fr = fr.charAt(0).toUpperCase() + fr.slice(1);
+      if (cats.length > 1 && ck !== last) { last = ck; var c = r.service_categories; h += '<p class="pc-cat">' + esc(c ? (LANG === 'en' ? c.name_en : c.name_ar) : T.other) + '</p>'; var cd = c && (LANG === 'en' ? c.desc_en : c.desc_ar); if (cd) h += '<p class="pc-cat-l">' + esc(cd) + '</p>'; }
+      var name = LANG === 'en' ? r.name_en : r.name_ar, ds = LANG === 'en' ? r.desc_en : r.desc_ar;
       // the card shows the lowest-priced length; its real "before" price only while the offer runs
       var best = null; [30, 45, 60, 90, 120].forEach(function(d){ var v = r['price_' + d]; if (v != null && (best == null || +v < +r['price_' + best])) best = d; });
       var p = best == null ? null : +r['price_' + best], cmp = best == null ? null : r['compare_' + best];
@@ -44,10 +45,11 @@
       if (r.video_url) h += '<div class="pc-media"><video class="svc-v" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"' + (po ? ' poster="' + esc(po) + '"' : '') + ' data-src="' + esc(r.video_url) + '"></video></div>';
       else if (r.image_url) h += '<div class="pc-media"><img src="' + esc(cardImg(r.image_url)) + '" alt="" loading="lazy"></div>';
       h += '<h3>' + esc(name) + '</h3>';
-      h += '<p class="pc-meta">' + (best ? best + ' ' + T.min : '') + (best && fr ? ' · ' : '') + esc(fr || '') + '</p>';
+      if (best) h += '<p class="pc-meta">' + best + ' ' + T.min + '</p>';
+      if (ds) h += '<p class="pc-desc">' + esc(ds) + '</p>';
       h += '<div class="pc-price">';
       if (onSale) h += '<s class="pc-old"><span class="vh">' + T.was + ' </span>' + n(cmp) + ' ' + T.sar + '</s>';
-      h += '<div class="pc-now"><b>' + (p == null ? T.price : n(p)) + '</b><span class="pc-cur">' + T.sar + '</span>' + (onSale ? '<span class="pc-save">' + T.save.replace('{n}', n(+cmp - p)) + '</span>' : '') + '</div>';
+      h += '<div class="pc-now"><b>' + (p == null ? T.price : n(p)) + '</b><span class="pc-cur">' + T.sar + '</span>' + (onSale ? '<span class="pc-save">' + saveText(+cmp - p) + '</span>' : '') + '</div>';
       if (onSale && r.offer_ends) h += '<p class="pc-ends">' + T.ends.replace('{d}', endsLabel(r.offer_ends)) + '</p>';
       h += '</div><a class="btn btn-primary pc-book" href="/book?service=' + encodeURIComponent(r.id) + (LANG === 'en' ? '&amp;lang=en' : '') + '">' + T.book + '</a></article>';
     });
@@ -70,9 +72,9 @@
     var sel = document.querySelector('select[name="service"]');
     if (sel) { var cur = sel.value; sel.innerHTML = rows.map(function(r){ return '<option value="' + esc(r.id) + '">' + esc(LANG === 'en' ? r.name_en : r.name_ar) + '</option>'; }).join(''); if (rows.some(function(r){ return r.id === cur; })) sel.value = cur; }
   }
-  var KEYC = 'sabai_land_v2';
+  var KEYC = 'sabai_land_v3';
   try { var c = JSON.parse(localStorage.getItem(KEYC) || 'null'); if (c && c.length) draw(c); } catch (e) {}
-  fetch(SB + '/rest/v1/services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_url,video_url,compare_30,compare_45,compare_60,price_30,price_45,price_60,price_90,price_120,featured,offer_ends,sort,category_id,service_categories(id,name_ar,name_en,sort,active)&active=eq.true&order=sort', {headers: {apikey: KEY}})
+  fetch(SB + '/rest/v1/services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_url,video_url,compare_30,compare_45,compare_60,price_30,price_45,price_60,price_90,price_120,featured,offer_ends,sort,category_id,service_categories(id,name_ar,name_en,desc_ar,desc_en,sort,active)&active=eq.true&order=sort', {headers: {apikey: KEY}})
   .then(function(r){ return r.ok ? r.json() : null; })
   .then(function(rows){ if (!rows || !rows.length) return; try { localStorage.setItem(KEYC, JSON.stringify(rows)); } catch (e) {} draw(rows); })
   .catch(function(){});
