@@ -33,7 +33,7 @@ module.exports = async (req, res) => {
   const desc = s ? (lang === 'en' ? s.desc_en : s.desc_ar) || '' : '';
   const forTxt = s ? (lang === 'en' ? s.for_en : s.for_ar) || '' : '';
   const cat = s && s.service_categories && s.service_categories.active ? (lang === 'en' ? s.service_categories.name_en : s.service_categories.name_ar) : '';
-  const image = (s && s.image_url) || `${SITE}/assets/og-${lang}.jpg?v=2`;
+  const image = (s && s.image_url) || `${SITE}/assets/og-${lang}.jpg?v=3`;
   const title = s ? `${name} · ${L.site}` : `${L.site} · ${L.tagline}`;
   const ogDesc = (desc || L.tagline).slice(0, 180);
   const bookHref = `/book?service=${encodeURIComponent(id)}${lang === 'en' ? '&lang=en' : ''}`;
@@ -78,7 +78,7 @@ ${forTxt ? `<p class="sp-for"><b>${esc(L.bestFor)}</b> ${esc(forTxt)}</p>` : ''}
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(ogDesc)}">
 <meta name="twitter:image" content="${esc(image)}">
-<link rel="icon" type="image/png" href="/assets/favicon.png?v=2">
+<link rel="icon" type="image/png" href="/assets/favicon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
@@ -87,7 +87,7 @@ ${forTxt ? `<p class="sp-for"><b>${esc(L.bestFor)}</b> ${esc(forTxt)}</p>` : ''}
 <body>
 <header class="top"><div class="top-in">
 <a class="back" href="${homeHref}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>${esc(L.home)}</span></a>
-<a class="brand" href="${homeHref}" aria-label="Sabai"><img class="brand-logo" src="/assets/logo.svg?v=2" alt=""><img src="/assets/wordmark.png?v=2" alt="Sabai" style="height:19px"></a>
+<a class="brand" href="${homeHref}" aria-label="Sabai"><img class="brand-logo" src="/assets/logo.svg?v=3" alt=""><img src="/assets/wordmark.png?v=2" alt="Sabai" style="height:19px"></a>
 <a class="lang" href="${esc(otherHref)}">${esc(L.other)}</a>
 </div></header>
 <main>${body}</main>
