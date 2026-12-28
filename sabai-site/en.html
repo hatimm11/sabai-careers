@@ -87,7 +87,9 @@ select option{color:#241A40;background:#FFFFFF}
 .to-top:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.to-top{transition:none}}
 ::selection{background:#7A45D8;color:#FFFFFF}
-.btn-primary,.to-top{background:linear-gradient(120deg,#6A3FD6 0%,#9B3FC0 52%,#D04C9A 100%) !important;box-shadow:0 10px 24px rgba(106,63,214,.28)}
+.btn-primary,.to-top{background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.16) 55%,rgba(255,255,255,.32) 100%),url(/assets/iris-d.webp) !important;background-size:100% 100%,560px auto !important;background-position:0 0,38% 42% !important;color:#241A40 !important;border:1px solid rgba(255,255,255,.9) !important;font-weight:600 !important;text-shadow:0 1px 0 rgba(255,255,255,.55);box-shadow:inset 0 1px 0 #FFFFFF,inset 0 -10px 18px rgba(255,255,255,.16),0 8px 20px rgba(62,38,120,.18);transition:background-position .9s cubic-bezier(.2,.7,.2,1),opacity .25s,transform .25s}
+.btn-primary:hover,.to-top:hover{filter:none !important;background-position:0 0,62% 58% !important}
+@media (prefers-reduced-motion:reduce){.btn-primary{transition:none}}
 .btn-light{box-shadow:0 10px 24px rgba(36,26,64,.18)}
 h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 .hero-pp{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -420,15 +422,15 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 </div>
 </section>
 
-<section style="background: linear-gradient(120deg,rgba(106,63,214,.9) 0%,rgba(155,63,192,.86) 52%,rgba(208,76,154,.86) 100%); color: #FFFFFF">
+<section style="background: rgba(255,255,255,.45); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-top: 1px solid rgba(255,255,255,.8); border-bottom: 1px solid rgba(255,255,255,.8); color: #241A40">
 <div class="wrap sec" style="max-width: 1240px; margin: 0 auto; padding: 112px 48px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 40px">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 600px">
-<h2 class="h2" style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #FBF7F2">Make time for yourself this week</h2>
-<p style="margin: 0; font-size: 17px; color: rgba(255,255,255,.9)">Appointments are open for the next fourteen days.</p>
+<h2 class="h2" style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">Make time for yourself this week</h2>
+<p style="margin: 0; font-size: 17px; color: #4F4670">Appointments are open for the next fourteen days.</p>
 </div>
 <div style="display: flex; align-items: center; gap: 32px; flex-wrap: wrap">
-<a class="btn btn-light" href="/book?lang=en" style="display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 38px; background: #FFFFFF; color: #241A40; font-size: 17px; font-weight: 500; text-decoration: none; border-radius: 12px">Book now</a>
-<a class="lnk lnk-light" href="https://wa.me/" style="font-size: 16px; font-weight: 500; color: #FBF7F2">Chat with us on WhatsApp</a>
+<a class="btn btn-primary" href="/book?lang=en" style="display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 38px; background: #FFFFFF; color: #241A40; font-size: 17px; font-weight: 500; text-decoration: none; border-radius: 12px">Book now</a>
+<a class="lnk" href="https://wa.me/" style="font-size: 16px; font-weight: 500; color: #241A40">Chat with us on WhatsApp</a>
 </div>
 </div>
 </section>
