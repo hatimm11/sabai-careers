@@ -6,23 +6,23 @@
 <title>متابعة الحجز · ساباي</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#FBF7F2">
+<meta name="theme-color" content="#E6DAF8">
 <meta property="og:type" content="website">
 <meta property="og:title" content="متابعة حجزك · ساباي">
 <meta property="og:description" content="تابعي حالة جلستك لحظة بلحظة.">
 <meta property="og:image" content="https://sabai.pink/assets/og-ar.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="icon" type="image/png" href="/assets/favicon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=35">
+<link rel="stylesheet" href="/assets/app.css?v=36">
 </head>
 <body>
 <header class="top">
 <div class="top-in">
 <a class="back" id="homeBack" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="homeLabel"></span></a>
-<a class="brand" id="home" href="/" aria-label="Sabai"><img class="brand-logo" src="/assets/logo.svg" alt=""><img src="/assets/wordmark.png" alt="Sabai" style="height:19px"></a>
+<a class="brand" id="home" href="/" aria-label="Sabai"><img class="brand-logo" src="/assets/logo.svg?v=2" alt=""><img src="/assets/wordmark.png?v=2" alt="Sabai" style="height:19px"></a>
 <a class="lang" id="lang" href="#"></a>
 </div>
 </header>
@@ -123,7 +123,7 @@ function render(){
     app.innerHTML = h; return;
   }
   if (done && B.rating) {
-    h += '<div class="done"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="30" stroke="#546849" stroke-width="2"/><path d="M20 33l8 8 16-17" stroke="#546849" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>' + L.thanksT + '</h1><p class="lead">' + L.thanksL + '</p></div>';
+    h += '<div class="done"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="30" stroke="#0E7A85" stroke-width="2"/><path d="M20 33l8 8 16-17" stroke="#0E7A85" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>' + L.thanksT + '</h1><p class="lead">' + L.thanksL + '</p></div>';
     h += card();
     var fr = B.loyalty && B.loyalty.ready;
     h += '<div class="card"><h2>' + (fr ? L.ready : L.rebook) + '</h2><div class="kv"><span>' + L.service + '</span><span>' + esc(svc) + ' · ' + B.duration + ' ' + L.min + '</span></div><div class="kv"><span>' + L.where + '</span><span>' + esc(B.district) + '، ' + esc(X.cityName(B.city, LANG)) + '</span></div><p class="note" style="margin:10px 0 14px">' + L.rebookSame + '</p></div>';
@@ -155,7 +155,7 @@ function render(){
   h += '<div class="kv"><span>' + L.where + '</span><span>' + esc(B.district) + '، ' + esc(X.cityName(B.city, LANG)) + '</span></div>';
   if (B.therapist && idx >= 1) h += '<div class="kv"><span>' + L.therapist + '</span><span>' + esc(B.therapist) + '</span></div>';
   var payLbl = B.paid ? L.paid : L.payOn + ' · ' + X.PAY[B.pay_method][LANG];
-  if (B.promo_code) h += '<div class="kv"><span>' + L.promoRow.replace('{c}', '<b dir="ltr">' + esc(B.promo_code) + '</b>') + '</span><span style="color:#546849">' + (B.discount != null ? '−' + money(B.discount) : '') + '</span></div>';
+  if (B.promo_code) h += '<div class="kv"><span>' + L.promoRow.replace('{c}', '<b dir="ltr">' + esc(B.promo_code) + '</b>') + '</span><span style="color:#0E7A85">' + (B.discount != null ? '−' + money(B.discount) : '') + '</span></div>';
   if (B.is_free && +B.price === 0) h += '<div class="kv total"><span>' + L.cardT + '</span><span>' + (B.full_price != null ? '<span class="strike">' + money(B.full_price) + '</span>' : '') + '<span class="free-tag">' + L.gift + '</span></span></div></div>';
   else if (B.is_free) h += '<div class="kv"><span>' + L.cardT + '</span><span class="free-tag">' + L.gift + '</span></div><div class="kv total"><span>' + payLbl + ' · ' + L.diff + '</span><span>' + money(B.price) + '</span></div></div>';
   else h += '<div class="kv total"><span>' + payLbl + '</span><span>' + money(B.price) + '</span></div></div>';

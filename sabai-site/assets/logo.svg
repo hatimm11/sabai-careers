@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="30 28 162 164">
   <defs>
+    <linearGradient id="sabai-petal" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="185" y2="185"><stop offset="0" stop-color="#7B4BE0"/><stop offset=".55" stop-color="#B947B4"/><stop offset="1" stop-color="#E86AAE"/></linearGradient>
+    <linearGradient id="sabai-leaf" gradientUnits="userSpaceOnUse" x1="40" y1="190" x2="185" y2="60"><stop offset="0" stop-color="#1FA3B8"/><stop offset="1" stop-color="#5BD0D8"/></linearGradient>
     <style>
       .uuid-6ec640ad-d68d-4f4a-8cd7-7ee16896906b {
-        fill: #9CAB8F;
+        fill: url(#sabai-leaf);
       }
 
       .uuid-6ec640ad-d68d-4f4a-8cd7-7ee16896906b, .uuid-db93c04d-c43b-4897-9327-111ac38b0192, .uuid-61bbaef5-be5c-4883-b112-547b1e8d6856 {
@@ -15,7 +17,7 @@
       }
 
       .uuid-61bbaef5-be5c-4883-b112-547b1e8d6856 {
-        fill: #C99A97;
+        fill: url(#sabai-petal);
       }
     </style>
   </defs>

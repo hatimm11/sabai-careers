@@ -5,23 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>احجزي جلستك · ساباي</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#FBF7F2">
+<meta name="theme-color" content="#E6DAF8">
 <meta property="og:type" content="website">
 <meta property="og:title" content="احجزي جلستك · ساباي">
 <meta property="og:image" content="https://sabai.pink/assets/og-ar.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="icon" type="image/png" href="/assets/favicon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=35">
+<link rel="stylesheet" href="/assets/app.css?v=36">
 </head>
-<body class="has-bgv">
-<div class="bgv" aria-hidden="true"><video id="bgv" muted playsinline loop autoplay preload="auto" disablepictureinpicture disableremoteplayback poster="/assets/book-bg.jpg"><source src="/assets/book-bg.mp4" type="video/mp4"></video></div>
+<body>
 <header class="top">
 <div class="top-in">
 <button class="back" id="back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="backLabel"></span></button>
-<a class="brand" id="home" href="/" aria-label="Sabai"><img class="brand-logo" src="/assets/logo.svg" alt=""><img src="/assets/wordmark.png" alt="Sabai" style="height:19px"></a>
+<a class="brand" id="home" href="/" aria-label="Sabai"><img class="brand-logo" src="/assets/logo.svg?v=2" alt=""><img src="/assets/wordmark.png?v=2" alt="Sabai" style="height:19px"></a>
 <a class="lang" id="lang" href="#"></a>
 </div>
 <div class="prog" aria-hidden="true"><span id="prog" style="width:20%"></span></div>
@@ -259,7 +258,7 @@ function showSave(){
 }
 function pinBtn(){ var b = document.getElementById('savePin'); if (!b) return; b.className = 'btn full' + (PIN_SAVED ? ' light' : ''); b.innerHTML = PIN_SAVED ? CHECK + L.pinSaved : L.savePin; }
 var CITY_LL = {riyadh: [24.7136, 46.6753], jeddah: [21.5433, 39.1728], dammam: [26.4207, 50.0888], khobar: [26.2172, 50.1971], madinah: [24.4672, 39.6111], yanbu: [24.0895, 38.0618]};
-var PIN = '<svg class="map-pin" id="mapPin" viewBox="0 0 30 42" aria-hidden="true"><path d="M15 41c-1-5.6-4.3-10-7.6-14.2C4.8 23.6 2 20.3 2 15.2 2 7.9 7.8 2 15 2s13 5.9 13 13.2c0 5.1-2.8 8.4-5.4 11.6C19.3 31 16 35.4 15 41z" fill="#8C5A5B" stroke="#FFFFFF" stroke-width="1.5"/><circle cx="15" cy="15" r="4.6" fill="#FBF7F2"/></svg>';
+var PIN = '<svg class="map-pin" id="mapPin" viewBox="0 0 30 42" aria-hidden="true"><path d="M15 41c-1-5.6-4.3-10-7.6-14.2C4.8 23.6 2 20.3 2 15.2 2 7.9 7.8 2 15 2s13 5.9 13 13.2c0 5.1-2.8 8.4-5.4 11.6C19.3 31 16 35.4 15 41z" fill="#6A3FD6" stroke="#FFFFFF" stroke-width="1.5"/><circle cx="15" cy="15" r="4.6" fill="#F8F5FD"/></svg>';
 var LOCI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>';
 var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function km(a, b, c, d){ var r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2); return 12742 * Math.asin(Math.sqrt(x * x + Math.cos(a * r) * Math.cos(c * r) * y * y)); }
@@ -423,7 +422,7 @@ function render(){
     h += '<div class="kv"><span>' + L.where + '</span><span>' + esc(S.district) + '، ' + X.cityName(S.city, LANG) + '</span></div>';
     if (isFree()) h += '<div class="kv"><span>' + L.freeRow + '</span><span class="free-tag">' + L.free + '</span></div>';
     var pv = promoValid();
-    if (pv) h += '<div class="kv"><span>' + L.promoRow.replace('{c}', '<b dir="ltr">' + esc(PROMO.code) + '</b>') + '</span><span style="color:#546849">' + (PROMO.discount != null ? '−' + money(PROMO.discount) : '') + '</span></div>';
+    if (pv) h += '<div class="kv"><span>' + L.promoRow.replace('{c}', '<b dir="ltr">' + esc(PROMO.code) + '</b>') + '</span><span style="color:#0E7A85">' + (PROMO.discount != null ? '−' + money(PROMO.discount) : '') + '</span></div>';
     h += '<div class="kv total"><span>' + L.total + '</span><span>' + priceShow(S.service, S.duration) + '</span></div></div>';
     if (!isFree()) {
       if (pv) h += '<p class="promo-ok">' + L.promoRow.replace('{c}', '<b dir="ltr">' + esc(PROMO.code) + '</b>') + ' <button type="button" class="ghost" id="promoOff" style="margin:0 8px">' + L.promoRemove + '</button></p>';
@@ -459,7 +458,7 @@ function updateSum(){
   var sum = document.getElementById('sum'), a = S.service ? svcName(S.service) : '', b = [];
   if (S.duration) b.push(S.duration + ' ' + L.min);
   if (S.date && S.time) b.push(fmtDate(S.date) + ' · ' + fmtTime(S.time));
-  sum.innerHTML = a ? '<b>' + a + '</b><span>' + (b.join(' · ') || '&nbsp;') + '</span>' + (S.duration ? '<span style="color:#8C5A5B;font-weight:600">' + priceShow(S.service, S.duration) + '</span>' : '') : '';
+  sum.innerHTML = a ? '<b>' + a + '</b><span>' + (b.join(' · ') || '&nbsp;') + '</span>' + (S.duration ? '<span style="color:#6A3FD6;font-weight:600">' + priceShow(S.service, S.duration) + '</span>' : '') : '';
 }
 function rerender(){ var y = window.scrollY; render(); window.scrollTo(0, y); }
 function go(n){

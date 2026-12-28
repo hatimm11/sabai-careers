@@ -18,21 +18,21 @@
     var cats = rows.map(function(r){ return r.category_id || ''; }).filter(function(v, i, a){ return a.indexOf(v) === i; }), last = null, h = '', i = 0;
     rows.forEach(function(r){
       var ck = r.category_id || '';
-      if (cats.length > 1 && ck !== last) { last = ck; var c = r.service_categories; h += '<div style="flex: 1 1 100%; margin-bottom: -24px; font-size: 14px; font-weight: 600; color: #B4C6A5">' + esc(c ? (LANG === 'en' ? c.name_en : c.name_ar) : T.other) + '</div>'; }
+      if (cats.length > 1 && ck !== last) { last = ck; var c = r.service_categories; h += '<div style="flex: 1 1 100%; margin-bottom: -24px; font-size: 14px; font-weight: 600; color: #0E7A85">' + esc(c ? (LANG === 'en' ? c.name_en : c.name_ar) : T.other) + '</div>'; }
       var name = LANG === 'en' ? r.name_en : r.name_ar, desc = LANG === 'en' ? r.desc_en : r.desc_ar, fr = LANG === 'en' ? r.for_en : r.for_ar;
       var best = null; [30, 45, 60].forEach(function(d){ var v = r['price_' + d]; if (v != null && (best == null || +v < +r['price_' + best])) best = d; });
       var from = best == null ? T.price : (+r['price_' + best]).toLocaleString('en-US'), cmp = best == null ? null : r['compare_' + best];
-      if (cmp != null && +cmp > +r['price_' + best]) from = '<s style="color: #8F7A86; font-weight: 400; margin-inline-end: 6px">' + (+cmp).toLocaleString('en-US') + '</s>' + from;
-      h += '<article style="flex: 1 1 320px; border-top: 1px solid #4B3340; padding-top: 28px; display: flex; flex-direction: column; gap: 14px">';
+      if (cmp != null && +cmp > +r['price_' + best]) from = '<s style="color: #7D7598; font-weight: 400; margin-inline-end: 6px">' + (+cmp).toLocaleString('en-US') + '</s>' + from;
+      h += '<article style="flex: 1 1 320px; background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.8); border-radius: 22px; padding: 16px 16px 22px; box-shadow: 0 12px 34px rgba(62,38,120,.12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); display: flex; flex-direction: column; gap: 14px">';
       var po = r.video_url && /^\/assets\/.+\.mp4$/.test(r.video_url) ? r.video_url.replace(/\.mp4$/, '.jpg') : (r.image_url || '');
-      if (r.video_url) h += '<div style="width: 100%; aspect-ratio: 4 / 5; border-radius: 4px; overflow: hidden; background: #120A0F"><video class="svc-v" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"' + (po ? ' poster="' + esc(po) + '"' : '') + ' data-src="' + esc(r.video_url) + '" style="display: block; width: 100%; height: 100%; object-fit: cover"></video></div>';
-      else if (r.image_url) h += '<img src="' + esc(r.image_url) + '" alt="" loading="lazy" style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; background: #120A0F">';
-      h += '<span style="font-family: \'Alexandria\', sans-serif; font-weight: 300; font-size: 22px; color: #E2ABA8">' + num(++i) + '</span>';
-      h += '<h3 style="margin: 0; font-family: \'Alexandria\', sans-serif; font-weight: 500; font-size: 26px; line-height: 1.4; color: #F3E9E7">' + esc(name) + '</h3>';
-      if (desc) h += '<p style="margin: 0; font-size: 15.5px; color: #BFAEB6">' + esc(desc) + '</p>';
-      if (fr) h += '<span style="font-size: 14px; color: #B4C6A5"><span style="font-weight: 600">' + T.bestFor + '</span> ' + esc(fr) + '</span>';
-      h += '<span style="margin-top: 6px; font-size: 14.5px; font-weight: 500; color: #F3E9E7">' + T.from + from + T.sar + '</span>';
-      h += '<a class="btn btn-primary svc-book" href="/book?service=' + encodeURIComponent(r.id) + (LANG === 'en' ? '&amp;lang=en' : '') + '" style="align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 50px; margin-top: auto; padding: 0 30px; background: #9A5F62; color: #FFFFFF; font-size: 16px; font-weight: 500; text-decoration: none; border-radius: 2px">' + T.book + '</a></article>';
+      if (r.video_url) h += '<div style="width: 100%; aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden; background: rgba(36,26,64,.12)"><video class="svc-v" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"' + (po ? ' poster="' + esc(po) + '"' : '') + ' data-src="' + esc(r.video_url) + '" style="display: block; width: 100%; height: 100%; object-fit: cover"></video></div>';
+      else if (r.image_url) h += '<img src="' + esc(r.image_url) + '" alt="" loading="lazy" style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; background: rgba(36,26,64,.12)">';
+      h += '<span style="font-family: \'Alexandria\', sans-serif; font-weight: 300; font-size: 22px; color: #A8358F">' + num(++i) + '</span>';
+      h += '<h3 style="margin: 0; font-family: \'Alexandria\', sans-serif; font-weight: 500; font-size: 26px; line-height: 1.4; color: #241A40">' + esc(name) + '</h3>';
+      if (desc) h += '<p style="margin: 0; font-size: 15.5px; color: #4F4670">' + esc(desc) + '</p>';
+      if (fr) h += '<span style="font-size: 14px; color: #0E7A85"><span style="font-weight: 600">' + T.bestFor + '</span> ' + esc(fr) + '</span>';
+      h += '<span style="margin-top: 6px; font-size: 14.5px; font-weight: 500; color: #241A40">' + T.from + from + T.sar + '</span>';
+      h += '<a class="btn btn-primary svc-book" href="/book?service=' + encodeURIComponent(r.id) + (LANG === 'en' ? '&amp;lang=en' : '') + '" style="align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 50px; margin-top: auto; padding: 0 30px; background: #6A3FD6; color: #FFFFFF; font-size: 16px; font-weight: 500; text-decoration: none; border-radius: 12px">' + T.book + '</a></article>';
     });
     list.innerHTML = h;
     // each card's video plays only while it is on screen (data saver keeps the still frames)
