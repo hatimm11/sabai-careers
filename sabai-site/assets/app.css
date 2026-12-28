@@ -493,3 +493,6 @@ h1{font-weight:600}
   .lead,.note,.kv,.opt .d,.opt .p,.field label,.q,.field .h,.sub,.ghost,.warn,.banner,.err,.sum,.sum span,.sum b,.demo,.step-no,.chip,.yn button,.day .w,.day .m,.svc-info,.cat-h,.map-msg,.promo-ok,.hist-i span,.earn-line,.lang,.back,.float-back{font-size:16px}
   .day{flex-basis:84px}
 }
+
+/* Arabic paragraphs set flush on both sides (centred blocks keep their alignment) */
+:lang(ar) :is(.lead,.note,.card p,.hist p):not(.done *):not(.toast):not(.map-fail){text-align:justify;text-justify:inter-word}
