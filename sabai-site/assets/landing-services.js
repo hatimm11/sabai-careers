@@ -19,7 +19,7 @@
     var t = null; try { t = localStorage.getItem('sabai_me'); } catch (e) {}
     var mine = t && /^[0-9a-f]{36}$/.test(t);
     var href = mine ? '/me?k=' + t + (LANG === 'en' ? '&amp;lang=en' : '') + '#invite' : '/book' + (LANG === 'en' ? '?lang=en' : '');
-    return '<article class="pc pc-ref"><h3>' + T.refName + '</h3><p class="pc-meta">' + T.refMeta + '</p>'
+    return '<article class="pc pc-ref"><div class="pc-media"><img src="/assets/friends.webp" alt="" loading="lazy"></div><h3>' + T.refName + '</h3><p class="pc-meta">' + T.refMeta + '</p>'
       + '<p class="pc-desc">' + T.refNote + '</p><div class="pc-price"><div class="pc-now"><b>' + T.refFree + '</b></div></div>'
       + '<a class="btn btn-primary pc-book" href="' + href + '">' + (mine ? T.refBtn : T.book) + '</a></article>';
   }
