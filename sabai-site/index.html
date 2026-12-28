@@ -28,9 +28,9 @@
 <link rel="alternate" hreflang="ar" href="https://sabai.pink/">
 <link rel="alternate" hreflang="en" href="https://sabai.pink/en">
 <link rel="icon" type="image/png" href="/assets/favicon.png?v=3">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&amp;display=swap">
+<link rel="preload" href="/assets/fonts/alexandria-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/montserrat-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts.css?v=1">
 <style>
 html{scroll-behavior:smooth}
 html{background:#EFE8FB}
@@ -51,7 +51,7 @@ a{color:#241A40}a:hover{color:#A8358F}
 .hero-fade,.hero-fade-b{display:none}
 .rv-ar,.rv-en{display:block}
 [hidden]{display:none !important}
-.rv-en{font-family:'Alexandria',sans-serif;font-weight:300;font-size:16.5px;line-height:1.8}
+.rv-en{font-family:'Sabai',sans-serif;font-weight:300;font-size:16.5px;line-height:1.8}
 .rv-tr{background:none;border:0;padding:12px 0;margin:-12px 0;font:inherit;font-size:13px;font-weight:600;color:#0E7A85;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:#59C3CF}
 .rv-tr:hover{color:#241A40}
 .rv-tr:focus-visible{outline:2px solid #0E7A85;outline-offset:3px}
@@ -62,7 +62,7 @@ details[open] .faq-sign{transform:rotate(45deg)}
 .hero-vid{width:100% !important;height:520px !important;bottom:auto !important;-webkit-mask-image:linear-gradient(to bottom,#000 52%,transparent 90%) !important;mask-image:linear-gradient(to bottom,#000 52%,transparent 90%) !important}.hero-pp{top:16px !important}
 .hero-copy{padding-top:470px !important;padding-bottom:120px !important}
 .hero-h1{font-size:42px !important}
-.fit1{font-family:'IBM Plex Sans Arabic',sans-serif !important;font-weight:600 !important}
+.fit1{font-weight:600 !important}
 .nav-links{display:none !important}
 .wrap{padding-left:22px !important;padding-right:22px !important}
 .hero-panel{padding:24px 20px 22px !important;border-radius:22px !important;gap:22px !important}
@@ -88,6 +88,38 @@ select option{color:#241A40;background:#FFFFFF}
 .to-top:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.to-top{transition:none}}
 ::selection{background:#7A45D8;color:#FFFFFF}
+/* service price cards */
+#svcList{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 28px !important}
+.pc-cat{grid-column:1/-1;margin:22px 0 -10px;font-size:16px;font-weight:600;color:#0E7A85}
+.pc-cat:first-child{margin-top:0}
+.pc{display:flex;flex-direction:column;padding:16px 16px 20px;border-radius:22px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.82);box-shadow:0 12px 34px rgba(62,38,120,.12);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+.pc-media{aspect-ratio:4/5;border-radius:16px;overflow:hidden;margin-bottom:18px;background:rgba(36,26,64,.12)}
+.pc-media video,.pc-media img{display:block;width:100%;height:100%;object-fit:cover}
+.pc h3{margin:0;font-weight:600;font-size:24px;line-height:1.35;color:#241A40}
+.pc-meta{margin:6px 0 0;font-size:16px;color:#4F4670}
+.pc-price{margin:18px 0;display:flex;flex-direction:column;gap:2px}
+.pc-old{font-size:16px;color:#8A8299;text-decoration-thickness:1.5px;align-self:flex-start}
+.pc-now{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.pc-now b{font-weight:600;font-size:46px;line-height:1.05;letter-spacing:-.5px;color:#241A40}
+.pc-cur{font-size:17px;font-weight:600;color:#4F4670;align-self:flex-end;padding-bottom:6px}
+.pc-save{margin-inline-start:auto;display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#DFF5EE;color:#0B5E4C;font-size:15px;font-weight:600;border:1px solid rgba(11,94,76,.18);white-space:nowrap}
+.pc-ends{margin:6px 0 0;font-size:15px;color:#4F4670}
+.pc-book{margin-top:auto;display:flex !important;align-items:center;justify-content:center;height:54px;border-radius:14px;text-decoration:none;font-size:17px}
+.pc-feat{background:rgba(26,18,38,.8);border-color:rgba(255,255,255,.22)}
+.pc-feat h3,.pc-feat .pc-now b{color:#FFFFFF;text-shadow:none}
+.pc-feat .pc-meta,.pc-feat .pc-cur,.pc-feat .pc-ends{color:rgba(255,255,255,.8)}
+.pc-feat .pc-old{color:rgba(255,255,255,.6)}
+.pc-feat .pc-save{background:#FFFFFF;color:#241A40;border-color:transparent}
+.pc-feat .pc-book{background:#FFFFFF !important;color:#241A40 !important;border-color:transparent !important;text-shadow:none !important}
+.pc-feat .pc-book::before,.pc-feat .pc-book::after{content:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:980px){#svcList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){#svcList{grid-template-columns:1fr;gap:22px !important}.pc h3{font-size:23px}.pc-media{aspect-ratio:16/11}}
+/* type: headings in the heavier cut, Western digits, no text under 16px on phones */
+body{font-variant-numeric:lining-nums}
+h1,h2,h3,.h2{font-weight:600 !important}
+@media (max-width:760px){.wrap p,.wrap li,.wrap summary,.wrap figcaption,.wrap blockquote,.wrap label,.wrap .rv-tr,.wrap span:not(.faq-sign):not(.pc-save):not(.pc-cur),.wrap a:not(.btn),footer a,footer span{font-size:16px !important}}
+
 .btn-primary,.to-top{position:relative;isolation:isolate;overflow:hidden;background:rgba(14,10,22,.28) !important;color:#FFFFFF !important;border:1px solid rgba(255,255,255,.34) !important;text-shadow:0 1px 2px rgba(0,0,0,.25) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12),0 10px 26px rgba(20,12,30,.28) !important;font-weight:600 !important;transition:opacity .25s,transform .25s}
 .to-top{position:fixed !important}
 .btn-primary::before,.to-top::before{content:"";position:absolute;inset:-14px;z-index:-2;pointer-events:none;background:url(/assets/iris-d.webp) 40% 45%/540px auto no-repeat;filter:blur(6px) brightness(.4) saturate(1.05);transition:filter .3s}
@@ -102,7 +134,7 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 </style>
 </head>
 <body>
-<div style="direction: rtl; background: transparent; color: #241A40; font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; font-weight: 400; line-height: 1.8; -webkit-font-smoothing: antialiased">
+<div style="direction: rtl; background: transparent; color: #241A40; font-family: 'Sabai', system-ui, sans-serif; font-weight: 400; line-height: 1.9; -webkit-font-smoothing: antialiased">
 
 <header style="border-bottom: 1px solid rgba(255,255,255,.75); background: rgba(255,255,255,.5); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); position: sticky; top: 0; z-index: 10">
 <div class="wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 48px; height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 24px">
@@ -135,7 +167,7 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 <span style="display: block; width: 36px; height: 1px; background: #0E7A85"></span>
 <span>مساج منزلي للسيدات</span>
 </div>
-<h1 class="hero-h1 fit1" style="margin: 0; white-space: nowrap; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 56px; line-height: 1.35; color: #241A40">جلسة مساج بمستوى السبا في منزلك</h1>
+<h1 class="hero-h1 fit1" style="margin: 0; white-space: nowrap; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 56px; line-height: 1.35; color: #241A40">جلسة مساج بمستوى السبا في منزلك</h1>
 <div style="display: flex; align-items: center; gap: 32px; flex-wrap: wrap; margin-top: 8px">
 <a class="btn btn-primary" href="/book" style="display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 38px; background: #6A3FD6; color: #FFFFFF; font-size: 17px; font-weight: 500; text-decoration: none; border-radius: 12px">احجزي الآن</a>
 <a class="lnk" href="#services" style="font-size: 16px; font-weight: 500; color: #241A40">استعرضي الخدمات</a>
@@ -194,52 +226,10 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 64px">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 560px">
 <span style="font-size: 14px; font-weight: 500; color: #0E7A85">الخدمات</span>
-<h2 class="h2" style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">اختاري الجلسة التي تناسبك</h2>
+<h2 class="h2" style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">اختاري الجلسة التي تناسبك</h2>
 </div>
 </div>
-<div id="svcList" style="display: flex; flex-wrap: wrap; gap: 56px 40px">
-<article style="flex: 1 1 320px; background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.8); border-radius: 22px; padding: 16px 16px 22px; box-shadow: 0 12px 34px rgba(62,38,120,.12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); display: flex; flex-direction: column; gap: 14px">
-<span style="font-family: 'Alexandria', sans-serif; font-weight: 300; font-size: 22px; color: #A8358F">٠١</span>
-<h3 style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 26px; line-height: 1.4; color: #241A40">المساج السويدي</h3>
-<p style="margin: 0; font-size: 15.5px; color: #4F4670">تقنية استرخائية بحركات طويلة وانسيابية وضغط خفيف إلى متوسط، تخفف التوتر وتمنح الجسم راحة شاملة.</p>
-<span style="font-size: 14px; color: #0E7A85"><span style="font-weight: 600">مناسب لـ:</span> أول تجربة، والاسترخاء بعد يوم طويل</span>
-<a class="btn btn-primary svc-book" href="/book?service=swedish" style="align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 50px; margin-top: auto; padding: 0 30px; background: #6A3FD6; color: #FFFFFF; font-size: 16px; font-weight: 500; text-decoration: none; border-radius: 12px">احجزي هذه الجلسة</a>
-</article>
-<article style="flex: 1 1 320px; background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.8); border-radius: 22px; padding: 16px 16px 22px; box-shadow: 0 12px 34px rgba(62,38,120,.12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); display: flex; flex-direction: column; gap: 14px">
-<span style="font-family: 'Alexandria', sans-serif; font-weight: 300; font-size: 22px; color: #A8358F">٠٢</span>
-<h3 style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 26px; line-height: 1.4; color: #241A40">مساج الأنسجة العميقة</h3>
-<p style="margin: 0; font-size: 15.5px; color: #4F4670">ضغط أعمق وحركات أبطأ تستهدف الطبقات العميقة من العضلات والعُقد المتراكمة فيها.</p>
-<span style="font-size: 14px; color: #0E7A85"><span style="font-weight: 600">مناسب لـ:</span> شدّ الرقبة والكتفين وآلام الظهر المستمرة</span>
-<a class="btn btn-primary svc-book" href="/book?service=deep" style="align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 50px; margin-top: auto; padding: 0 30px; background: #6A3FD6; color: #FFFFFF; font-size: 16px; font-weight: 500; text-decoration: none; border-radius: 12px">احجزي هذه الجلسة</a>
-</article>
-<article style="flex: 1 1 320px; background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.8); border-radius: 22px; padding: 16px 16px 22px; box-shadow: 0 12px 34px rgba(62,38,120,.12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); display: flex; flex-direction: column; gap: 14px">
-<span style="font-family: 'Alexandria', sans-serif; font-weight: 300; font-size: 22px; color: #A8358F">٠٣</span>
-<h3 style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 26px; line-height: 1.4; color: #241A40">المساج بالأحجار الساخنة</h3>
-<p style="margin: 0; font-size: 15.5px; color: #4F4670">أحجار ملساء دافئة توضع على مواضع التعب وتُمرَّر على العضلات، فيُذيب دفؤها الشدّ بعمق.</p>
-<span style="font-size: 14px; color: #0E7A85"><span style="font-weight: 600">مناسب لـ:</span> الأيام الباردة، ومن تفضّل ضغطًا لطيفًا</span>
-<a class="btn btn-primary svc-book" href="/book?service=hotstone" style="align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 50px; margin-top: auto; padding: 0 30px; background: #6A3FD6; color: #FFFFFF; font-size: 16px; font-weight: 500; text-decoration: none; border-radius: 12px">احجزي هذه الجلسة</a>
-</article>
-<article style="flex: 1 1 320px; background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.8); border-radius: 22px; padding: 16px 16px 22px; box-shadow: 0 12px 34px rgba(62,38,120,.12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); display: flex; flex-direction: column; gap: 14px">
-<span style="font-family: 'Alexandria', sans-serif; font-weight: 300; font-size: 22px; color: #A8358F">٠٤</span>
-<h3 style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 26px; line-height: 1.4; color: #241A40">المساج بالزيوت العطرية</h3>
-<p style="margin: 0; font-size: 15.5px; color: #4F4670">جلسة انسيابية بزيوت عطرية مختارة حسب الموسم، تهدّئ الجسم والذهن معًا.</p>
-<span style="font-size: 14px; color: #0E7A85"><span style="font-weight: 600">مناسب لـ:</span> الاسترخاء العميق وصفاء الذهن</span>
-<a class="btn btn-primary svc-book" href="/book?service=aroma" style="align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 50px; margin-top: auto; padding: 0 30px; background: #6A3FD6; color: #FFFFFF; font-size: 16px; font-weight: 500; text-decoration: none; border-radius: 12px">احجزي هذه الجلسة</a>
-</article>
-<article style="flex: 1 1 320px; background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.8); border-radius: 22px; padding: 16px 16px 22px; box-shadow: 0 12px 34px rgba(62,38,120,.12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); display: flex; flex-direction: column; gap: 14px">
-<span style="font-family: 'Alexandria', sans-serif; font-weight: 300; font-size: 22px; color: #A8358F">٠٥</span>
-<h3 style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 26px; line-height: 1.4; color: #241A40">مساج الحامل</h3>
-<p style="margin: 0; font-size: 15.5px; color: #4F4670">جلسة لطيفة بوضعيات جانبية مريحة ومدعومة، تخفف إجهاد الظهر والساقين خلال فترة الحمل.</p>
-<span style="font-size: 14px; color: #0E7A85"><span style="font-weight: 600">مناسب لـ:</span> فترة الحمل، بعد إجابة أسئلة صحية قصيرة</span>
-<a class="btn btn-primary svc-book" href="/book?service=prenatal" style="align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 50px; margin-top: auto; padding: 0 30px; background: #6A3FD6; color: #FFFFFF; font-size: 16px; font-weight: 500; text-decoration: none; border-radius: 12px">احجزي هذه الجلسة</a>
-</article>
-<article style="flex: 1 1 320px; background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.8); border-radius: 22px; padding: 16px 16px 22px; box-shadow: 0 12px 34px rgba(62,38,120,.12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); display: flex; flex-direction: column; gap: 14px">
-<span style="font-family: 'Alexandria', sans-serif; font-weight: 300; font-size: 22px; color: #A8358F">٠٦</span>
-<h3 style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 26px; line-height: 1.4; color: #241A40">انعكاسات القدم</h3>
-<p style="margin: 0; font-size: 15.5px; color: #4F4670">ضغط مركّز على نقاط محددة في القدمين وأسفل الساقين، يخفف التعب ويمنحك إحساسًا بالخفة.</p>
-<span style="font-size: 14px; color: #0E7A85"><span style="font-weight: 600">مناسب لـ:</span> الوقوف الطويل وتعب القدمين</span>
-<a class="btn btn-primary svc-book" href="/book?service=reflex" style="align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 50px; margin-top: auto; padding: 0 30px; background: #6A3FD6; color: #FFFFFF; font-size: 16px; font-weight: 500; text-decoration: none; border-radius: 12px">احجزي هذه الجلسة</a>
-</article>
+<div id="svcList" style="display: flex; flex-wrap: wrap; gap: 56px 40px"><p class="pc-cat">جلسات المساج</p><article class="pc pc-feat"><div class="pc-media"><video class="svc-v" muted="" loop="" playsinline="" preload="none" disablepictureinpicture="" aria-hidden="true" poster="/assets/svc/swedish-pearl.jpg" data-src="/assets/svc/swedish-pearl.mp4"></video></div><h3>المساج السويدي</h3><p class="pc-meta">30 دقيقة · أول تجربة، والاسترخاء بعد يوم طويل</p><div class="pc-price"><s class="pc-old"><span class="vh">السعر قبل </span>149 ر.س</s><div class="pc-now"><b>99</b><span class="pc-cur">ر.س</span><span class="pc-save">وفّر 50 ريال</span></div></div><a class="btn btn-primary pc-book" href="/book?service=swedish">احجز الآن</a></article><article class="pc"><div class="pc-media"><video class="svc-v" muted="" loop="" playsinline="" preload="none" disablepictureinpicture="" aria-hidden="true" poster="/assets/svc/deep-pearl.jpg" data-src="/assets/svc/deep-pearl.mp4"></video></div><h3>مساج الأنسجة العميقة</h3><p class="pc-meta">30 دقيقة · شدّ الرقبة والكتفين وآلام الظهر المستمرة</p><div class="pc-price"><s class="pc-old"><span class="vh">السعر قبل </span>149 ر.س</s><div class="pc-now"><b>99</b><span class="pc-cur">ر.س</span><span class="pc-save">وفّر 50 ريال</span></div></div><a class="btn btn-primary pc-book" href="/book?service=deep">احجز الآن</a></article><article class="pc"><div class="pc-media"><video class="svc-v" muted="" loop="" playsinline="" preload="none" disablepictureinpicture="" aria-hidden="true" poster="/assets/svc/hotstone-pearl.jpg" data-src="/assets/svc/hotstone-pearl.mp4"></video></div><h3>المساج بالأحجار الساخنة</h3><p class="pc-meta">30 دقيقة · الأيام الباردة، ومن تفضّل ضغطًا لطيفًا</p><div class="pc-price"><s class="pc-old"><span class="vh">السعر قبل </span>149 ر.س</s><div class="pc-now"><b>99</b><span class="pc-cur">ر.س</span><span class="pc-save">وفّر 50 ريال</span></div></div><a class="btn btn-primary pc-book" href="/book?service=hotstone">احجز الآن</a></article><article class="pc"><div class="pc-media"><video class="svc-v" muted="" loop="" playsinline="" preload="none" disablepictureinpicture="" aria-hidden="true" poster="/assets/svc/aroma-pearl.jpg" data-src="/assets/svc/aroma-pearl.mp4"></video></div><h3>المساج بالزيوت العطرية</h3><p class="pc-meta">30 دقيقة · الاسترخاء العميق وصفاء الذهن</p><div class="pc-price"><s class="pc-old"><span class="vh">السعر قبل </span>149 ر.س</s><div class="pc-now"><b>99</b><span class="pc-cur">ر.س</span><span class="pc-save">وفّر 50 ريال</span></div></div><a class="btn btn-primary pc-book" href="/book?service=aroma">احجز الآن</a></article><article class="pc"><div class="pc-media"><video class="svc-v" muted="" loop="" playsinline="" preload="none" disablepictureinpicture="" aria-hidden="true" poster="/assets/svc/prenatal-pearl.jpg" data-src="/assets/svc/prenatal-pearl.mp4"></video></div><h3>مساج الحامل</h3><p class="pc-meta">30 دقيقة · فترة الحمل، بعد إجابة أسئلة صحية قصيرة</p><div class="pc-price"><s class="pc-old"><span class="vh">السعر قبل </span>149 ر.س</s><div class="pc-now"><b>99</b><span class="pc-cur">ر.س</span><span class="pc-save">وفّر 50 ريال</span></div></div><a class="btn btn-primary pc-book" href="/book?service=prenatal">احجز الآن</a></article><article class="pc"><div class="pc-media"><video class="svc-v" muted="" loop="" playsinline="" preload="none" disablepictureinpicture="" aria-hidden="true" poster="/assets/svc/reflex-pearl.jpg" data-src="/assets/svc/reflex-pearl.mp4"></video></div><h3>انعكاسات القدم</h3><p class="pc-meta">30 دقيقة · الوقوف الطويل وتعب القدمين</p><div class="pc-price"><s class="pc-old"><span class="vh">السعر قبل </span>149 ر.س</s><div class="pc-now"><b>99</b><span class="pc-cur">ر.س</span><span class="pc-save">وفّر 50 ريال</span></div></div><a class="btn btn-primary pc-book" href="/book?service=reflex">احجز الآن</a></article><p class="pc-cat">العناية والتجميل</p><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1612887390768-fb02affea7a6?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>مناكير وباديكير</h3><p class="pc-meta">90 دقيقة · أظافر مرتبة ويدان وقدمان ناعمتان</p><div class="pc-price"><div class="pc-now"><b>149</b><span class="pc-cur">ر.س</span></div></div><a class="btn btn-primary pc-book" href="/book?service=manipedi">احجز الآن</a></article><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1661308675370-31455561e15e?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>واكس اليدين والرجلين</h3><p class="pc-meta">60 دقيقة · بشرة ناعمة لأسابيع</p><div class="pc-price"><div class="pc-now"><b>109</b><span class="pc-cur">ر.س</span></div></div><a class="btn btn-primary pc-book" href="/book?service=wax">احجز الآن</a></article><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>تنظيف البشرة</h3><p class="pc-meta">60 دقيقة · بشرة أنقى وأكثر إشراقًا</p><div class="pc-price"><div class="pc-now"><b>109</b><span class="pc-cur">ر.س</span></div></div><a class="btn btn-primary pc-book" href="/book?service=facial">احجز الآن</a></article><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1519415387722-a1c3bbef716c?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>الفتلة</h3><p class="pc-meta">30 دقيقة · وجه مرتب في دقائق</p><div class="pc-price"><div class="pc-now"><b>59</b><span class="pc-cur">ر.س</span></div></div><a class="btn btn-primary pc-book" href="/book?service=threading">احجز الآن</a></article><p class="pc-cat">الباقات</p><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1659614536075-2cf8f82cf9db?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>حمام مغربي مع تنظيف البشرة</h3><p class="pc-meta">120 دقيقة · تجديد كامل للبشرة</p><div class="pc-price"><div class="pc-now"><b>299</b><span class="pc-cur">ر.س</span></div></div><a class="btn btn-primary pc-book" href="/book?service=hammam-facial">احجز الآن</a></article><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1761718210089-ba3bb5ccb54f?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>تنظيف البشرة مع واكس اليدين والرجلين</h3><p class="pc-meta">90 دقيقة · عناية كاملة في زيارة واحدة</p><div class="pc-price"><div class="pc-now"><b>169</b><span class="pc-cur">ر.س</span></div></div><a class="btn btn-primary pc-book" href="/book?service=facial-wax">احجز الآن</a></article><article class="pc"><div class="pc-media"><img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800&amp;h=1000&amp;fit=crop&amp;q=75&amp;auto=format" alt="" loading="lazy"></div><h3>مناكير وباديكير مع نصف ساعة مساج</h3><p class="pc-meta">90 دقيقة · دلال كامل في زيارة واحدة</p><div class="pc-price"><div class="pc-now"><b>199</b><span class="pc-cur">ر.س</span></div></div><a class="btn btn-primary pc-book" href="/book?service=manipedi-massage">احجز الآن</a></article>
 </div>
 </div>
 </section>
@@ -248,26 +238,26 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 <div class="wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 48px; display: flex; flex-direction: column; gap: 64px">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 620px">
 <span style="font-size: 14px; font-weight: 500; color: #0E7A85">كيف نعمل</span>
-<h2 class="h2" style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">حجزك في أربع خطوات</h2>
+<h2 class="h2" style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">حجزك في أربع خطوات</h2>
 </div>
 <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 40px">
 <li style="flex: 1 1 230px; display: flex; flex-direction: column; gap: 12px">
-<span style="font-size: 13px; font-weight: 600; color: #A8358F">الخطوة ١</span>
+<span style="font-size: 13px; font-weight: 600; color: #A8358F">الخطوة 1</span>
 <h3 style="margin: 0; font-size: 19px; font-weight: 600; color: #241A40">احجزي</h3>
 <p style="margin: 0; font-size: 15.5px; color: #4F4670">اختاري الخدمة والمدة والموعد المناسب، ولن تظهر لكِ إلا المواعيد المتاحة فعلًا.</p>
 </li>
 <li style="flex: 1 1 230px; display: flex; flex-direction: column; gap: 12px">
-<span style="font-size: 13px; font-weight: 600; color: #A8358F">الخطوة ٢</span>
+<span style="font-size: 13px; font-weight: 600; color: #A8358F">الخطوة 2</span>
 <h3 style="margin: 0; font-size: 19px; font-weight: 600; color: #241A40">تابعي حجزك</h3>
 <p style="margin: 0; font-size: 15.5px; color: #4F4670">يصلك رابط متابعة خاص بحجزك، تعرفين منه أخصائيتك وموعد وصولها، والدفع عند الوصول.</p>
 </li>
 <li style="flex: 1 1 230px; display: flex; flex-direction: column; gap: 12px">
-<span style="font-size: 13px; font-weight: 600; color: #A8358F">الخطوة ٣</span>
+<span style="font-size: 13px; font-weight: 600; color: #A8358F">الخطوة 3</span>
 <h3 style="margin: 0; font-size: 19px; font-weight: 600; color: #241A40">تصلك الأخصائية</h3>
 <p style="margin: 0; font-size: 15.5px; color: #4F4670">يظهر اسم أخصائيتك في رابط المتابعة، وتتابعين تحرّكها ووصولها إلى بابك لحظة بلحظة.</p>
 </li>
 <li style="flex: 1 1 230px; display: flex; flex-direction: column; gap: 12px">
-<span style="font-size: 13px; font-weight: 600; color: #A8358F">الخطوة ٤</span>
+<span style="font-size: 13px; font-weight: 600; color: #A8358F">الخطوة 4</span>
 <h3 style="margin: 0; font-size: 19px; font-weight: 600; color: #241A40">استرخي</h3>
 <p style="margin: 0; font-size: 15.5px; color: #4F4670">استمتعي بجلستك، ثم قيّميها لنحفظ تفضيلاتك لموعدك القادم.</p>
 </li>
@@ -279,7 +269,7 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 <div class="wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 48px; display: flex; flex-wrap: wrap; align-items: center; gap: 56px 96px">
 <div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 20px">
 <span style="font-size: 14px; font-weight: 500; color: #0E7A85">تجربة مخصّصة</span>
-<h2 class="h2" style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">جلستك كما تحبينها</h2>
+<h2 class="h2" style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">جلستك كما تحبينها</h2>
 <p style="margin: 0; font-size: 17px; line-height: 1.9; color: #4F4670; max-width: 440px">بعد الحجز، حدّدي نوع الجلسة ودرجة الضغط والرائحة المفضلة، أو اتركي ذلك للأخصائية لتسألك عند وصولها. ونحتفظ باختياراتك لزيارتك القادمة.</p>
 </div>
 <div style="flex: 1 1 460px; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 12px 34px rgba(62,38,120,.12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-radius: 22px; padding: 40px; display: flex; flex-direction: column; gap: 36px">
@@ -335,39 +325,39 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 48px">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 600px">
 <span style="font-size: 14px; font-weight: 500; color: #0E7A85">آراء عميلاتنا</span>
-<h2 class="h2" style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">بكلماتهن</h2>
+<h2 class="h2" style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">بكلماتهن</h2>
 </div>
 <span style="display: inline-flex; align-items: center; padding: 8px 16px; border: 1px dashed #A8358F; border-radius: 10px; background: rgba(255,255,255,.6); font-size: 13.5px; font-weight: 600; color: #A8358F">نص تجريبي · يُستبدل بتقييمات حقيقية قبل الإطلاق</span>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 24px">
 <figure style="flex: 1 1 320px; margin: 0; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 12px 34px rgba(62,38,120,.12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 18px">
 <span role="img" aria-label="5 من 5" style="font-size: 15px; letter-spacing: 3px; color: #A8358F">★★★★★</span>
-<blockquote style="margin: 0; flex: 1; font-family: 'Alexandria', sans-serif; font-weight: 300; font-size: 17px; line-height: 1.9; color: #241A40"><span class="rv-ar" lang="ar" dir="rtl">(Vina) خيالية، تعرف مكان الألم بالضبط من أول لمسة. كتفي كان معلّق من شهور، وبعد جلستين ارتحت.</span><span class="rv-en" lang="en" dir="ltr" hidden>Vina is incredible. She finds exactly where it hurts from the very first touch. My shoulder had been stuck for months, and after two sessions I finally felt relief.</span></blockquote>
+<blockquote style="margin: 0; flex: 1; font-family: 'Sabai', sans-serif; font-weight: 300; font-size: 17px; line-height: 1.9; color: #241A40"><span class="rv-ar" lang="ar" dir="rtl">(Vina) خيالية، تعرف مكان الألم بالضبط من أول لمسة. كتفي كان معلّق من شهور، وبعد جلستين ارتحت.</span><span class="rv-en" lang="en" dir="ltr" hidden>Vina is incredible. She finds exactly where it hurts from the very first touch. My shoulder had been stuck for months, and after two sessions I finally felt relief.</span></blockquote>
 <figcaption style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(36,26,64,.1); padding-top: 16px"><span style="font-size: 15px; font-weight: 600; color: #241A40">نورة ع.</span><span style="display: flex; align-items: center; gap: 16px"><button type="button" class="rv-tr" data-tr="ترجمة للإنجليزية" data-orig="عرض الأصل" aria-pressed="false">ترجمة للإنجليزية</button><span style="font-size: 12px; color: #4F4670; border: 1px dashed rgba(36,26,64,.16); padding: 2px 10px; border-radius: 12px">نص تجريبي</span></span></figcaption>
 </figure>
 <figure style="flex: 1 1 320px; margin: 0; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 12px 34px rgba(62,38,120,.12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 18px">
 <span role="img" aria-label="5 من 5" style="font-size: 15px; letter-spacing: 3px; color: #A8358F">★★★★★</span>
-<blockquote style="margin: 0; flex: 1; font-family: 'Alexandria', sans-serif; font-weight: 300; font-size: 17px; line-height: 1.9; color: #241A40"><span class="rv-ar" lang="ar" dir="rtl">جربت أماكن كثير في ينبع، وكل مرة أرجع لـ Vina. ما أحد يعوّضها صدق.</span><span class="rv-en" lang="en" dir="ltr" hidden>I've tried so many places in Yanbu, and every time I come back to Vina. Honestly, no one compares.</span></blockquote>
+<blockquote style="margin: 0; flex: 1; font-family: 'Sabai', sans-serif; font-weight: 300; font-size: 17px; line-height: 1.9; color: #241A40"><span class="rv-ar" lang="ar" dir="rtl">جربت أماكن كثير في ينبع، وكل مرة أرجع لـ Vina. ما أحد يعوّضها صدق.</span><span class="rv-en" lang="en" dir="ltr" hidden>I've tried so many places in Yanbu, and every time I come back to Vina. Honestly, no one compares.</span></blockquote>
 <figcaption style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(36,26,64,.1); padding-top: 16px"><span style="font-size: 15px; font-weight: 600; color: #241A40">أم فيصل</span><span style="display: flex; align-items: center; gap: 16px"><button type="button" class="rv-tr" data-tr="ترجمة للإنجليزية" data-orig="عرض الأصل" aria-pressed="false">ترجمة للإنجليزية</button><span style="font-size: 12px; color: #4F4670; border: 1px dashed rgba(36,26,64,.16); padding: 2px 10px; border-radius: 12px">نص تجريبي</span></span></figcaption>
 </figure>
 <figure style="flex: 1 1 320px; margin: 0; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 12px 34px rgba(62,38,120,.12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 18px">
 <span role="img" aria-label="5 من 5" style="font-size: 15px; letter-spacing: 3px; color: #A8358F">★★★★★</span>
-<blockquote style="margin: 0; flex: 1; font-family: 'Alexandria', sans-serif; font-weight: 300; font-size: 17px; line-height: 1.9; color: #241A40"><span class="rv-ar" lang="ar" dir="rtl">مساج Vinaaa علاجي مو بس استرخاء، ظهري كان تعبان من الشغل، وارتحت بشكل ما توقعته.</span><span class="rv-en" lang="en" dir="ltr" hidden>Vina's massage is truly therapeutic, not just relaxing. My back was worn out from work, and the relief was more than I expected.</span></blockquote>
+<blockquote style="margin: 0; flex: 1; font-family: 'Sabai', sans-serif; font-weight: 300; font-size: 17px; line-height: 1.9; color: #241A40"><span class="rv-ar" lang="ar" dir="rtl">مساج Vinaaa علاجي مو بس استرخاء، ظهري كان تعبان من الشغل، وارتحت بشكل ما توقعته.</span><span class="rv-en" lang="en" dir="ltr" hidden>Vina's massage is truly therapeutic, not just relaxing. My back was worn out from work, and the relief was more than I expected.</span></blockquote>
 <figcaption style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(36,26,64,.1); padding-top: 16px"><span style="font-size: 15px; font-weight: 600; color: #241A40">ريم س.</span><span style="display: flex; align-items: center; gap: 16px"><button type="button" class="rv-tr" data-tr="ترجمة للإنجليزية" data-orig="عرض الأصل" aria-pressed="false">ترجمة للإنجليزية</button><span style="font-size: 12px; color: #4F4670; border: 1px dashed rgba(36,26,64,.16); padding: 2px 10px; border-radius: 12px">نص تجريبي</span></span></figcaption>
 </figure>
 <figure style="flex: 1 1 320px; margin: 0; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 12px 34px rgba(62,38,120,.12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 18px">
 <span role="img" aria-label="5 من 5" style="font-size: 15px; letter-spacing: 3px; color: #A8358F">★★★★★</span>
-<blockquote style="margin: 0; flex: 1; font-family: 'Alexandria', sans-serif; font-weight: 300; font-size: 17px; line-height: 1.9; color: #241A40"><span class="rv-ar" lang="ar" dir="rtl">التجربة كاملة من البداية للنهاية، والأدوات نظيفة ومغلّفة، و(Vina) راقية في تعاملها.</span><span class="rv-en" lang="en" dir="ltr" hidden>A complete experience from start to finish. The tools are clean and sealed, and Vina is so graceful in how she treats you.</span></blockquote>
+<blockquote style="margin: 0; flex: 1; font-family: 'Sabai', sans-serif; font-weight: 300; font-size: 17px; line-height: 1.9; color: #241A40"><span class="rv-ar" lang="ar" dir="rtl">التجربة كاملة من البداية للنهاية، والأدوات نظيفة ومغلّفة، و(Vina) راقية في تعاملها.</span><span class="rv-en" lang="en" dir="ltr" hidden>A complete experience from start to finish. The tools are clean and sealed, and Vina is so graceful in how she treats you.</span></blockquote>
 <figcaption style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(36,26,64,.1); padding-top: 16px"><span style="font-size: 15px; font-weight: 600; color: #241A40">هيفاء م.</span><span style="display: flex; align-items: center; gap: 16px"><button type="button" class="rv-tr" data-tr="ترجمة للإنجليزية" data-orig="عرض الأصل" aria-pressed="false">ترجمة للإنجليزية</button><span style="font-size: 12px; color: #4F4670; border: 1px dashed rgba(36,26,64,.16); padding: 2px 10px; border-radius: 12px">نص تجريبي</span></span></figcaption>
 </figure>
 <figure style="flex: 1 1 320px; margin: 0; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 12px 34px rgba(62,38,120,.12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 18px">
 <span role="img" aria-label="5 من 5" style="font-size: 15px; letter-spacing: 3px; color: #A8358F">★★★★★</span>
-<blockquote style="margin: 0; flex: 1; font-family: 'Alexandria', sans-serif; font-weight: 300; font-size: 17px; line-height: 1.9; color: #241A40"><span class="rv-ar" lang="ar" dir="rtl">نسمي Vinaa الدكتورة. يدينها مباركة ما شاء الله.</span><span class="rv-en" lang="en" dir="ltr" hidden>We call Vina “the doctor.” Her hands are truly blessed, mashallah.</span></blockquote>
+<blockquote style="margin: 0; flex: 1; font-family: 'Sabai', sans-serif; font-weight: 300; font-size: 17px; line-height: 1.9; color: #241A40"><span class="rv-ar" lang="ar" dir="rtl">نسمي Vinaa الدكتورة. يدينها مباركة ما شاء الله.</span><span class="rv-en" lang="en" dir="ltr" hidden>We call Vina “the doctor.” Her hands are truly blessed, mashallah.</span></blockquote>
 <figcaption style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(36,26,64,.1); padding-top: 16px"><span style="font-size: 15px; font-weight: 600; color: #241A40">العنود ك.</span><span style="display: flex; align-items: center; gap: 16px"><button type="button" class="rv-tr" data-tr="ترجمة للإنجليزية" data-orig="عرض الأصل" aria-pressed="false">ترجمة للإنجليزية</button><span style="font-size: 12px; color: #4F4670; border: 1px dashed rgba(36,26,64,.16); padding: 2px 10px; border-radius: 12px">نص تجريبي</span></span></figcaption>
 </figure>
 <figure style="flex: 1 1 320px; margin: 0; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 12px 34px rgba(62,38,120,.12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 18px">
 <span role="img" aria-label="5 من 5" style="font-size: 15px; letter-spacing: 3px; color: #A8358F">★★★★★</span>
-<blockquote style="margin: 0; flex: 1; font-family: 'Alexandria', sans-serif; font-weight: 300; font-size: 17px; line-height: 1.9; color: #241A40"><span class="rv-ar" lang="ar" dir="rtl">الحجز سهل أونلاين، والمواعيد دقيقة، ومساج vina يستاهل كل ريال.</span><span class="rv-en" lang="en" dir="ltr" hidden>Booking online is easy, appointments are on time, and Vina's massage is worth every riyal.</span></blockquote>
+<blockquote style="margin: 0; flex: 1; font-family: 'Sabai', sans-serif; font-weight: 300; font-size: 17px; line-height: 1.9; color: #241A40"><span class="rv-ar" lang="ar" dir="rtl">الحجز سهل أونلاين، والمواعيد دقيقة، ومساج vina يستاهل كل ريال.</span><span class="rv-en" lang="en" dir="ltr" hidden>Booking online is easy, appointments are on time, and Vina's massage is worth every riyal.</span></blockquote>
 <figcaption style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(36,26,64,.1); padding-top: 16px"><span style="font-size: 15px; font-weight: 600; color: #241A40">سارة ح.</span><span style="display: flex; align-items: center; gap: 16px"><button type="button" class="rv-tr" data-tr="ترجمة للإنجليزية" data-orig="عرض الأصل" aria-pressed="false">ترجمة للإنجليزية</button><span style="font-size: 12px; color: #4F4670; border: 1px dashed rgba(36,26,64,.16); padding: 2px 10px; border-radius: 12px">نص تجريبي</span></span></figcaption>
 </figure>
 </div>
@@ -377,19 +367,19 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 <section class="why" aria-label="لماذا ساباي" style="background: rgba(255,255,255,.42); border-top: 1px solid rgba(255,255,255,.8); border-bottom: 1px solid rgba(255,255,255,.8); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4)">
 <div class="wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 48px; display: flex; flex-wrap: wrap">
 <div style="flex: 1 1 240px; padding: 48px 0 48px 32px; display: flex; flex-direction: column; gap: 8px">
-<h3 style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 22px; color: #241A40">للسيدات فقط</h3>
+<h3 style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 22px; color: #241A40">للسيدات فقط</h3>
 <p style="margin: 0; font-size: 15px; color: #4F4670">خدمة نسائية بالكامل، تقدّمها أخصائيات في بيوت عميلاتنا.</p>
 </div>
 <div style="flex: 1 1 240px; padding: 48px 0 48px 32px; display: flex; flex-direction: column; gap: 8px">
-<h3 style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 22px; color: #241A40">أخصائيات معتمدات</h3>
+<h3 style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 22px; color: #241A40">أخصائيات معتمدات</h3>
 <p style="margin: 0; font-size: 15px; color: #4F4670">نراجع شهادات كل أخصائية وخبرتها قبل انضمامها إلى فريقنا.</p>
 </div>
 <div style="flex: 1 1 240px; padding: 48px 0 48px 32px; display: flex; flex-direction: column; gap: 8px">
-<h3 style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 22px; color: #241A40">منشأة مرخّصة</h3>
+<h3 style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 22px; color: #241A40">منشأة مرخّصة</h3>
 <p style="margin: 0; font-size: 15px; color: #4F4670">نعمل بترخيص رسمي رقم 4334299910.</p>
 </div>
 <div style="flex: 1 1 240px; padding: 48px 0; display: flex; flex-direction: column; gap: 8px">
-<h3 style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 22px; color: #241A40">إلغاء مرن</h3>
+<h3 style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 22px; color: #241A40">إلغاء مرن</h3>
 <p style="margin: 0; font-size: 15px; color: #4F4670">ألغي مجانًا من رابط المتابعة قبل تحرّك الأخصائية إليكِ.</p>
 </div>
 </div>
@@ -399,7 +389,7 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 <div class="wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 48px; display: flex; flex-wrap: wrap; gap: 48px 96px">
 <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 14px">
 <span style="font-size: 14px; font-weight: 500; color: #0E7A85">الأسئلة الشائعة</span>
-<h2 class="h2" style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">قبل أن تحجزي</h2>
+<h2 class="h2" style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">قبل أن تحجزي</h2>
 </div>
 <div style="flex: 2 1 520px; display: flex; flex-direction: column; padding: 6px 26px; border-radius: 22px; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 12px 34px rgba(62,38,120,.12); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4)">
 <details open style="border-bottom: 1px solid rgba(36,26,64,.16); padding: 24px 0">
@@ -429,7 +419,7 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 <section style="background: rgba(255,255,255,.45); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-top: 1px solid rgba(255,255,255,.8); border-bottom: 1px solid rgba(255,255,255,.8); color: #241A40">
 <div class="wrap sec" style="max-width: 1240px; margin: 0 auto; padding: 112px 48px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 40px">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 600px">
-<h2 class="h2" style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">خصّصي ساعة لنفسك هذا الأسبوع</h2>
+<h2 class="h2" style="margin: 0; font-family: 'Sabai', sans-serif; font-weight: 500; font-size: 46px; line-height: 1.35; color: #241A40">خصّصي ساعة لنفسك هذا الأسبوع</h2>
 <p style="margin: 0; font-size: 17px; color: #4F4670">المواعيد متاحة للحجز خلال الأيام الأربعة عشر القادمة.</p>
 </div>
 <div style="display: flex; align-items: center; gap: 32px; flex-wrap: wrap">
@@ -471,6 +461,6 @@ if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=e
 <button type="button" class="to-top" id="toTop" aria-label="العودة للأعلى" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 <script>(function(){var b=document.getElementById('toTop');if(!b)return;var on=false;function f(){var s=window.scrollY>700;if(s!==on){on=s;b.classList.toggle('on',s);b.tabIndex=s?0:-1;}}window.addEventListener('scroll',f,{passive:true});f();b.addEventListener('click',function(){var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:r?'auto':'smooth'});var t=document.getElementById('top');});})();</script>
 <script>(function(){var h=document.querySelector('.fit1');if(!h)return;var max=56;function fit(){h.style.setProperty('font-size',max+'px','important');var w=h.clientWidth,sw=h.scrollWidth;if(sw>w)h.style.setProperty('font-size',Math.max(14,Math.floor(max*w/sw*10)/10)+'px','important');}fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);window.addEventListener('resize',fit);})();</script>
-<script src="/assets/landing-services.js?v=9" data-lang="ar" defer></script>
+<script src="/assets/landing-services.js?v=10" data-lang="ar" defer></script>
 </body>
 </html>

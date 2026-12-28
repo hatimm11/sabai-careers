@@ -9,10 +9,10 @@
 <meta name="theme-color" content="#E6DAF8">
 <link rel="icon" type="image/png" href="/assets/favicon.png?v=3">
 <link rel="apple-touch-icon" href="/assets/icon-180.png?v=3">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=39">
+<link rel="preload" href="/assets/fonts/alexandria-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/montserrat-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts.css?v=1">
+<link rel="stylesheet" href="/assets/app.css?v=40">
 </head>
 <body>
 <header class="top">
@@ -107,7 +107,9 @@ function span(mins){
   return (h ? h + ' oras' : '') + (h && m ? ' ' : '') + (m ? m + ' min' : '');
 }
 function svc(b){ return X.SERVICES[b.service_id] ? X.SERVICES[b.service_id][lg()] : b.service_en; }
-function free0(b){ return b.is_free && +b.price === 0; }
+// what the client pays at the door: the session plus the home-service fee
+function due(b){ return b.price == null ? null : +b.price + (+b.home_fee || 0); }
+function free0(b){ return b.is_free && +b.price === 0 && !(+b.home_fee > 0); }
 function active(b){ return b.status !== 'completed' && b.status !== 'cancelled'; }
 
 /* which buttons a job shows: the day's flow only runs on the day itself (or later, if something was left open) */
@@ -178,14 +180,14 @@ function job(b, o){
   h += '<div class="kv"><span>' + l.customer + '</span><span>' + esc(b.name) + '</span></div>';
   h += '<div class="kv"><span>' + l.address + '</span><span dir="auto">' + esc(X.cityName(b.city, lang)) + ' · ' + esc(b.district) + (b.address ? '<br>' + esc(b.address) : '') + '</span></div>';
   if (b.notes) h += '<div class="kv"><span>' + l.notes + '</span><span dir="auto">' + esc(b.notes) + '</span></div>';
-  h += '<div class="kv"><span>' + (free0(b) ? l.free : b.paid ? l.paid : l.pay + ' · ' + X.PAY[b.pay_method][lang]) + '</span><span>' + (free0(b) ? l.noCharge : (b.price != null ? money(b.price) + (b.is_free ? ' · ' + l.diff : '') : l.price)) + '</span></div>';
+  h += '<div class="kv"><span>' + (free0(b) ? l.free : b.paid ? l.paid : l.pay + ' · ' + X.PAY[b.pay_method][lang]) + '</span><span>' + (free0(b) ? l.noCharge : (b.price != null ? money(due(b)) + (b.is_free ? ' · ' + l.diff : '') : l.price)) + '</span></div>';
   var waLbl = b.status === 'on_way' ? l.waOnWay : b.status === 'arrived' ? l.waArrived : l.wa;
   h += '<div class="row-btns" style="margin-top:12px"><a class="lnkbtn" href="' + maps + '" target="_blank" rel="noopener">' + l.map + '</a><a class="lnkbtn" href="tel:+966' + esc(b.phone) + '">' + l.call + '</a><a class="lnkbtn" href="' + esc(X.wa(b.phone, waText(b))) + '" target="_blank" rel="noopener">' + waLbl + '</a></div>';
   h += '<div class="act">';
   if (ask && ask.id === b.id) {
     h += '<div class="warn" style="margin:0">' + (ask.a === 'complete' ? l.confirmComplete : l.confirmDecline) + '<div class="row-btns" style="margin-top:10px"><button type="button" class="btn sm" data-act="' + ask.a + '" data-id="' + b.id + '" data-sure="1">' + l.yes + '</button><button type="button" class="btn sm light" data-cancel-ask="1">' + l.no + '</button></div></div>';
   } else acts(b, o.today).forEach(function(a){ h += '<button type="button" class="btn' + (a === 'decline' ? ' light' : '') + '" data-act="' + a + '" data-id="' + b.id + '"' + (busy ? ' disabled' : '') + '>' + l.act[a] + '</button>'; });
-  if (o.today && !b.paid && !free0(b) && ['arrived','in_session','completed'].indexOf(b.status) > -1) h += '<button type="button" class="btn light" data-act="paid" data-id="' + b.id + '"' + (busy ? ' disabled' : '') + '>' + (b.price != null ? l.paidAmt.replace('{a}', money(b.price)) : l.act.paid) + '</button>';
+  if (o.today && !b.paid && !free0(b) && ['arrived','in_session','completed'].indexOf(b.status) > -1) h += '<button type="button" class="btn light" data-act="paid" data-id="' + b.id + '"' + (busy ? ' disabled' : '') + '>' + (b.price != null ? l.paidAmt.replace('{a}', money(due(b))) : l.act.paid) + '</button>';
   return h + '</div></div>';
 }
 function row(b, withDate){
@@ -195,7 +197,7 @@ function row(b, withDate){
   var h = '<div class="hist-i' + (b.status === 'cancelled' ? ' is-off' : '') + '"><div class="hist-r"><div><b>' + esc(svc(b)) + ' · ' + b.duration + ' ' + l.min + '</b><span>' + (withDate ? X.fmtShort(b.starts_at, lang) : X.fmtTime(b.starts_at, lang)) + ' · ' + esc(b.name) + '</span></div>' + right + '</div>';
   var tags = '';
   if (b.fb && l.fb[b.fb]) tags += '<span class="vchip">' + l.fb[b.fb] + '</span>';
-  if (b.status === 'completed') tags += free0(b) ? '<span class="free-tag">' + l.free + '</span>' : '<span class="vchip">' + (b.paid ? l.paid : l.pay) + (b.price != null ? ' · ' + money(b.price) : '') + '</span>';
+  if (b.status === 'completed') tags += free0(b) ? '<span class="free-tag">' + l.free + '</span>' : '<span class="vchip">' + (b.paid ? l.paid : l.pay) + (b.price != null ? ' · ' + money(due(b)) : '') + '</span>';
   if (tags) h += '<div class="chipline" style="margin:8px 0 0">' + tags + '</div>';
   if (b.status === 'completed') {
     var n = b.my_note;
@@ -203,7 +205,7 @@ function row(b, withDate){
     else h += '<button type="button" class="lnkbtn" data-note="' + b.id + '" style="margin-top:10px">' + l.rateClient + '</button>';
   }
   // a finished session that was never marked paid can still be fixed today
-  if (b.status === 'completed' && !b.paid && !free0(b) && dayKey(b.starts_at) === dayKey(new Date())) h += '<div class="act" style="margin-top:10px"><button type="button" class="btn light" data-act="paid" data-id="' + b.id + '"' + (busy ? ' disabled' : '') + '>' + (b.price != null ? l.paidAmt.replace('{a}', money(b.price)) : l.act.paid) + '</button></div>';
+  if (b.status === 'completed' && !b.paid && !free0(b) && dayKey(b.starts_at) === dayKey(new Date())) h += '<div class="act" style="margin-top:10px"><button type="button" class="btn light" data-act="paid" data-id="' + b.id + '"' + (busy ? ' disabled' : '') + '>' + (b.price != null ? l.paidAmt.replace('{a}', money(due(b))) : l.act.paid) + '</button></div>';
   return h + '</div>';
 }
 function dayHead(key, iso){
@@ -235,7 +237,7 @@ function render(){
 
   if (TAB === 'today') {
     var toCollect = 0, cash = 0, priced = false;
-    today.forEach(function(b){ if (b.status === 'cancelled' || free0(b) || b.price == null) return; priced = true; if (!b.paid) toCollect += +b.price; else if (b.pay_method === 'cash') cash += +b.price; });
+    today.forEach(function(b){ if (b.status === 'cancelled' || free0(b) || b.price == null) return; priced = true; if (!b.paid) toCollect += due(b); else if (b.pay_method === 'cash') cash += due(b); });
     var nDone = today.filter(function(b){ return b.status === 'completed'; }).length, nAll = today.filter(function(b){ return b.status !== 'cancelled'; }).length;
     var unit = priced ? '<small>' + l.sar + '</small>' : '';
     h += '<div class="kpis pro-kpis"><div class="kpi"><b>' + nDone + '/' + nAll + '</b><span>' + l.kSessions + '</span></div><div class="kpi"><b>' + (priced ? toCollect : '—') + unit + '</b><span>' + l.kCollect + '</span></div><div class="kpi"><b>' + (priced ? cash : '—') + unit + '</b><span>' + l.kCash + '</span></div></div>';

@@ -79,10 +79,10 @@ ${forTxt ? `<p class="sp-for"><b>${esc(L.bestFor)}</b> ${esc(forTxt)}</p>` : ''}
 <meta name="twitter:description" content="${esc(ogDesc)}">
 <meta name="twitter:image" content="${esc(image)}">
 <link rel="icon" type="image/png" href="/assets/favicon.png?v=3">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=39">
+<link rel="preload" href="/assets/fonts/alexandria-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/montserrat-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts.css?v=1">
+<link rel="stylesheet" href="/assets/app.css?v=40">
 </head>
 <body>
 <header class="top"><div class="top-in">

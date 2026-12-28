@@ -11,10 +11,10 @@
 <meta property="og:image" content="https://sabai.pink/assets/og-ar.jpg?v=3">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/assets/favicon.png?v=3">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/app.css?v=39">
+<link rel="preload" href="/assets/fonts/alexandria-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/montserrat-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts.css?v=1">
+<link rel="stylesheet" href="/assets/app.css?v=40">
 </head>
 <body>
 <header class="top">
@@ -82,7 +82,7 @@ ar:{title:'احجزي جلستك · ساباي',back:'رجوع',home:'الرئي
  s5:'بياناتك وتأكيد الحجز',s5l:'خطوة أخيرة، والدفع عند الوصول.',name:'الاسم',namePh:'الاسم كما تحبين أن نناديك',phone:'رقم الجوال',phoneH:'للتواصل بخصوص حجزك',phoneErr:'أدخلي رقم جوال سعودي صحيح يبدأ بـ 5',
  health:'أسئلة صحية قصيرة',q1:'هل أنتِ حامل؟',q2:'هل لديكِ إصابة أو ألم في منطقة معينة؟',q3:'هل لديكِ حساسية من الزيوت أو الروائح؟',yes:'نعم',no:'لا',
  pregWarn:'ننصح بمساج الحامل لأنه مصمّم لهذه الفترة.',healthAsk:'قبل بدء الجلسة تسألكِ الأخصائية عن الحمل وأي إصابة أو حساسية.',switchPre:'التحويل إلى مساج الحامل',
- summary:'ملخص الحجز',promoAsk:'لديكِ كود خصم؟',promoPh:'اكتبي الكود',promoApply:'تطبيق',promoRemove:'إزالة',promoRow:'خصم {c}',promoErr:{invalid:'الكود غير صحيح.',not_started:'هذا الكود لم يبدأ بعد.',expired:'انتهت صلاحية هذا الكود.',not_for_service:'هذا الكود لا يشمل هذه الخدمة.',used_up:'انتهى عدد استخدامات هذا الكود.',already_used:'استخدمتِ هذا الكود من قبل.',first_time_only:'هذا الكود للعميلات الجديدات فقط.',free_session:'جلستك هذه مجانية من بطاقة ساباي، فلا حاجة لكود.',network:'تعذّر التحقق من الكود، حاولي مرة أخرى.'},free:'مجانية',diffPre:'الفرق ',freeBanner:'جلستك هذه مجانية من بطاقة ساباي، حتى {m} دقيقة.',freeRow:'بطاقة ساباي',service:'الخدمة',duration:'المدة',when:'الموعد',where:'العنوان',total:'الإجمالي شامل الضريبة',price:'[السعر]',sar:'ر.س',
+ summary:'ملخص الحجز',promoAsk:'لديكِ كود خصم؟',promoPh:'اكتبي الكود',promoApply:'تطبيق',promoRemove:'إزالة',promoRow:'خصم {c}',promoErr:{invalid:'الكود غير صحيح.',not_started:'هذا الكود لم يبدأ بعد.',expired:'انتهت صلاحية هذا الكود.',not_for_service:'هذا الكود لا يشمل هذه الخدمة.',used_up:'انتهى عدد استخدامات هذا الكود.',already_used:'استخدمتِ هذا الكود من قبل.',first_time_only:'هذا الكود للعميلات الجديدات فقط.',free_session:'جلستك هذه مجانية من بطاقة ساباي، فلا حاجة لكود.',network:'تعذّر التحقق من الكود، حاولي مرة أخرى.'},free:'مجانية',diffPre:'الفرق ',freeBanner:'جلستك هذه مجانية من بطاقة ساباي، حتى {m} دقيقة.',freeRow:'بطاقة ساباي',service:'الخدمة',duration:'المدة',when:'الموعد',where:'العنوان',total:'الإجمالي شامل الضريبة',homeFee:'الخدمة المنزلية',sessionPrice:'سعر الجلسة',price:'[السعر]',sar:'ر.س',
  pay:'الدفع عند وصول الأخصائية',payH:'اختاري الطريقة التي تناسبك',payOpts:[['cash','نقدًا'],['transfer','تحويل بنكي']],
  policy:'يصلك رابط متابعة لحجزك، ويمكنك الإلغاء منه مجانًا قبل تحرّك الأخصائية إليكِ.',
  next:'التالي',confirm:'تأكيد الحجز',sending:'جارٍ التأكيد…',
@@ -97,7 +97,7 @@ en:{title:'Book your session · Sabai',back:'Back',home:'Home',langTo:'العر�
  s5:'Your details',s5l:'One last step. You pay on arrival.',name:'Name',namePh:'What should we call you?',phone:'Mobile number',phoneH:'So we can reach you about your booking',phoneErr:'Enter a valid Saudi mobile number starting with 5',
  health:'A few health questions',q1:'Are you pregnant?',q2:'Any injury or pain in a specific area?',q3:'Any allergy to oils or scents?',yes:'Yes',no:'No',
  pregWarn:'We recommend prenatal massage, designed for pregnancy.',healthAsk:'Before starting, your therapist will ask about pregnancy, injuries and allergies.',switchPre:'Switch to prenatal massage',
- summary:'Booking summary',promoAsk:'Have a discount code?',promoPh:'Enter the code',promoApply:'Apply',promoRemove:'Remove',promoRow:'Discount {c}',promoErr:{invalid:'That code is not valid.',not_started:'This code is not active yet.',expired:'This code has expired.',not_for_service:'This code does not cover this service.',used_up:'This code has been fully used.',already_used:'You have already used this code.',first_time_only:'This code is for new clients only.',free_session:'This session is already free with your Sabai card.',network:'Could not check the code. Please try again.'},free:'Free',diffPre:'Extra ',freeBanner:'This session is free with your Sabai card, up to {m} minutes.',freeRow:'Sabai card',service:'Service',duration:'Duration',when:'Date & time',where:'Address',total:'Total incl. VAT',price:'[PRICE]',sar:'SAR',
+ summary:'Booking summary',promoAsk:'Have a discount code?',promoPh:'Enter the code',promoApply:'Apply',promoRemove:'Remove',promoRow:'Discount {c}',promoErr:{invalid:'That code is not valid.',not_started:'This code is not active yet.',expired:'This code has expired.',not_for_service:'This code does not cover this service.',used_up:'This code has been fully used.',already_used:'You have already used this code.',first_time_only:'This code is for new clients only.',free_session:'This session is already free with your Sabai card.',network:'Could not check the code. Please try again.'},free:'Free',diffPre:'Extra ',freeBanner:'This session is free with your Sabai card, up to {m} minutes.',freeRow:'Sabai card',service:'Service',duration:'Duration',when:'Date & time',where:'Address',total:'Total incl. VAT',homeFee:'Home service',sessionPrice:'Session price',price:'[PRICE]',sar:'SAR',
  pay:'Pay when your therapist arrives',payH:'Choose what suits you',payOpts:[['cash','Cash'],['transfer','Bank transfer']],
  policy:'You get a tracking link for your booking, and can cancel free from it before your therapist sets off.',
  next:'Continue',confirm:'Confirm booking',sending:'Confirming…',
@@ -113,7 +113,7 @@ var RES = (function(){ var r = Q.get('resched'); return r && /^[0-9a-f]{36}$/.te
 var KEY = 'sabai_book_v2';
 var S = {step:1, service:null, duration:null, date:null, time:null, city:'', district:'', address:'', notes:'', lat:null, lng:null, name:'', phone:'', q1:null, q2:null, q3:null, pay:'cash', rebook:null, me:null};
 try { var sv = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (sv && !RES) S = Object.assign(S, sv); } catch (e) {}
-if (!RES && S.duration && [30, 45, 60].indexOf(S.duration) < 0) { S.duration = null; S.time = null; if (S.step > 2) S.step = 2; }
+if (!RES && S.duration && [30, 45, 60, 90, 120].indexOf(S.duration) < 0) { S.duration = null; S.time = null; if (S.step > 2) S.step = 2; }
 var BUSY = {}, sending = false, errMsg = '';
 
 function save(){ if (RES) return; try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -121,7 +121,11 @@ var esc = X.esc;
 function pad(n){ return (n < 10 ? '0' : '') + n; }
 function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function parseYmd(s){ var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
-var DURS = [30, 45, 60]; // session lengths in minutes
+var ALLD = [30, 45, 60, 90, 120]; // every session length the system sells
+// the lengths one service is actually sold in (a beauty service or package has a single fixed length)
+function dursFor(id){ var p = PRICES[id]; if (!p) return [30, 45, 60]; var r = ALLD.filter(function(d){ return p[d] != null && p[d] !== ''; }); return r.length ? r : [30, 45, 60]; }
+// fixed home-service fee, added on the last page
+var HOME_FEE = (function(){ try { var v = localStorage.getItem('sabai_home_fee'); return v != null ? +v : 0; } catch (e) { return 0; } })();
 var NAMES = {}; // filled from the database (new services included)
 function svcName(id){ return NAMES[id] ? NAMES[id][LANG] : X.SERVICES[id] ? X.SERVICES[id][LANG] : ''; }
 function money(v){ return v != null && v !== '' ? (+v).toLocaleString(LANG === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US') + ' ' + L.sar : L.price + ' ' + L.sar; }
@@ -130,7 +134,7 @@ function price(id, d){ return PRICES_READY ? money(PRICES[id] && PRICES[id][d]) 
 // the struck-through "before" price next to the real one, when the admin set one
 var COMP = {};
 function was(id, d){ var c = COMP[id] && COMP[id][d], p = PRICES[id] && PRICES[id][d]; return c != null && p != null && +c > +p ? '<s class="was">' + (+c).toLocaleString(LANG === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US') + '</s>' : ''; }
-function fromPrice(id){ if (!PRICES_READY) return ''; var best = null; DURS.forEach(function(d){ var v = PRICES[id] && PRICES[id][d]; if (v != null && (best == null || +v < +PRICES[id][best])) best = d; }); return best == null ? money(null) : was(id, best) + money(PRICES[id][best]); }
+function fromPrice(id){ if (!PRICES_READY) return ''; var best = null; dursFor(id).forEach(function(d){ var v = PRICES[id] && PRICES[id][d]; if (v != null && (best == null || +v < +PRICES[id][best])) best = d; }); return best == null ? money(null) : was(id, best) + money(PRICES[id][best]); }
 function fmtTime(t){ var h = +t.split(':')[0], m = t.split(':')[1], ap = h < 12 ? L.am : L.pm; return (h % 12 || 12) + ':' + m + ' ' + ap; }
 function dayLabel(d){ var t = new Date(); t.setHours(0,0,0,0); var diff = Math.round((d - t) / 864e5); return diff === 0 ? L.today : diff === 1 ? L.tomorrow : L.week[d.getDay()]; }
 function fmtDate(s){ var d = parseYmd(s); return dayLabel(d) + ' ' + d.getDate() + ' ' + L.months[d.getMonth()]; }
@@ -237,6 +241,13 @@ function applyPromo(code){
     else { PROMO = null; S.promo = ''; UI_PROMO.err = L.promoErr[r && r.error] || L.promoErr.invalid; }
     rerender();
   }).catch(function(){ UI_PROMO.busy = false; UI_PROMO.err = L.promoErr.network; rerender(); });
+}
+// what the session itself comes to after a code or the free-session card (null while prices are unknown)
+function svcAmount(){
+  var id = S.service, d = S.duration, p = PRICES[id] || {};
+  if (promoValid() && PROMO.total != null) return +PROMO.total;
+  if (isFree()) { if (d <= FREE.max) return 0; return p[d] != null && p[FREE.max] != null ? Math.max(p[d] - p[FREE.max], 0) : null; }
+  return p[d] != null ? +p[d] : null;
 }
 function priceShow(id, d){
   if (promoValid() && PROMO.total != null && S.service === id && S.duration === d) return money(PROMO.total);
@@ -348,6 +359,8 @@ function reverseGeo(lat, lng){
 }
 
 function render(){
+  // a service sold in one length only skips the length step
+  if (!RES && S.step === 2 && S.service && PRICES_READY && dursFor(S.service).length === 1) { S.duration = dursFor(S.service)[0]; S.step = 3; }
   var app = document.getElementById('app'), h = '', total = 5;
   document.getElementById('prog').style.width = RES ? '60%' : (S.step / total * 100) + '%';
   document.getElementById('backLabel').textContent = S.step === 1 && !RES ? L.home : L.back;
@@ -374,7 +387,7 @@ function render(){
     h += '<h1 style="margin-bottom:18px">' + (svcName(S.service) || L.s2) + '</h1>';
     if (isFree()) h += '<div class="banner">' + L.freeBanner.replace('{m}', FREE.max) + '</div>';
     h += '<div class="list">';
-    DURS.forEach(function(d){ h += '<button type="button" class="opt" data-dur="' + d + '" ' + pr(d, S.duration) + '><span class="row"><span class="t">' + d + ' ' + L.min + '</span><span class="p">' + priceShow(S.service, d) + '</span></span></button>'; });
+    dursFor(S.service).forEach(function(d){ h += '<button type="button" class="opt" data-dur="' + d + '" ' + pr(d, S.duration) + '><span class="row"><span class="t">' + d + ' ' + L.min + '</span><span class="p">' + priceShow(S.service, d) + '</span></span></button>'; });
     h += '</div>';
   }
   if (S.step === 3) {
@@ -423,7 +436,12 @@ function render(){
     if (isFree()) h += '<div class="kv"><span>' + L.freeRow + '</span><span class="free-tag">' + L.free + '</span></div>';
     var pv = promoValid();
     if (pv) h += '<div class="kv"><span>' + L.promoRow.replace('{c}', '<b dir="ltr">' + esc(PROMO.code) + '</b>') + '</span><span style="color:#0E7A85">' + (PROMO.discount != null ? '−' + money(PROMO.discount) : '') + '</span></div>';
-    h += '<div class="kv total"><span>' + L.total + '</span><span>' + priceShow(S.service, S.duration) + '</span></div></div>';
+    if (HOME_FEE > 0) {
+      h += '<div class="kv"><span>' + L.sessionPrice + '</span><span>' + priceShow(S.service, S.duration) + '</span></div>';
+      h += '<div class="kv"><span>' + L.homeFee + '</span><span>' + money(HOME_FEE) + '</span></div>';
+      var amt = svcAmount();
+      h += '<div class="kv total"><span>' + L.total + '</span><span>' + (amt == null ? money(null) : money(amt + HOME_FEE)) + '</span></div></div>';
+    } else h += '<div class="kv total"><span>' + L.total + '</span><span>' + priceShow(S.service, S.duration) + '</span></div></div>';
     if (!isFree()) {
       if (pv) h += '<p class="promo-ok">' + L.promoRow.replace('{c}', '<b dir="ltr">' + esc(PROMO.code) + '</b>') + ' <button type="button" class="ghost" id="promoOff" style="margin:0 8px">' + L.promoRemove + '</button></p>';
       else if (!UI_PROMO.open) h += '<p style="margin:-8px 0 18px"><button type="button" class="ghost" id="promoOpen" style="margin:0">' + L.promoAsk + '</button></p>';
@@ -458,7 +476,7 @@ function updateSum(){
   var sum = document.getElementById('sum'), a = S.service ? svcName(S.service) : '', b = [];
   if (S.duration) b.push(S.duration + ' ' + L.min);
   if (S.date && S.time) b.push(fmtDate(S.date) + ' · ' + fmtTime(S.time));
-  sum.innerHTML = a ? '<b>' + a + '</b><span>' + (b.join(' · ') || '&nbsp;') + '</span>' + (S.duration ? '<span style="color:#6A3FD6;font-weight:600">' + priceShow(S.service, S.duration) + '</span>' : '') : '';
+  sum.innerHTML = a ? '<b>' + a + '</b><span>' + (b.join(' · ') || '&nbsp;') + '</span>' + (S.duration ? '<span style="color:#6A3FD6;font-weight:600">' + (S.step === 5 && HOME_FEE > 0 ? (svcAmount() == null ? money(null) : money(svcAmount() + HOME_FEE)) : priceShow(S.service, S.duration)) + '</span>' : '') : '';
 }
 function rerender(){ var y = window.scrollY; render(); window.scrollTo(0, y); }
 function go(n){
@@ -470,7 +488,7 @@ function go(n){
 
 document.getElementById('app').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b || b.disabled) return;
-  if (b.dataset.svc) { S.service = b.dataset.svc; save(); return go(2); }
+  if (b.dataset.svc) { S.service = b.dataset.svc; var one = dursFor(S.service); if (PRICES_READY && one.length === 1) { S.duration = one[0]; S.time = null; save(); return go(3); } save(); return go(2); }
   if (b.id === 'vidPP') { VIDPAUSE = !VIDPAUSE; if (SV) { if (VIDPAUSE) SV.pause(); else { var pp = SV.play(); if (pp && pp.catch) pp.catch(function(){}); } } ppIcon(); return; }
   if (b.dataset.dur) { S.duration = +b.dataset.dur; S.time = null; return go(3); }
   if (b.dataset.day) { S.date = b.dataset.day; S.time = null; rerender(); loadBusy(S.date).then(rerender); return; }
@@ -565,18 +583,20 @@ document.getElementById('next').addEventListener('click', function(){
 function goBack(){
   if (RES) { location.href = '/t?k=' + RES.token + (LANG === 'en' ? '&lang=en' : ''); return; }
   if (S.step === 1) { location.href = LANG === 'en' ? '/en' : '/'; return; }
+  if (S.step === 3 && dursFor(S.service).length === 1) return go(1);
   go(S.step - 1);
 }
 document.getElementById('back').addEventListener('click', goBack);
 document.getElementById('barBack').addEventListener('click', goBack);
 
 prefetchSlots();
+X.rpc('public_config').then(function(c){ if (c && c.home_fee != null) { HOME_FEE = +c.home_fee || 0; try { localStorage.setItem('sabai_home_fee', String(HOME_FEE)); } catch (e) {} rerender(); } }).catch(function(){});
 X.rpc('public_settings').then(function(c){ if (c) { LEAD_HOURS = c.lead_hours; OPEN = c.open_hour; CLOSE = c.close_hour; rerender(); } }).catch(function(){});
 // prices from the database; the last copy on this phone shows straight away so no "[price]" flashes on reload
-var SVC_Q = 'services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_url,video_url,price_30,price_45,price_60,compare_30,compare_45,compare_60,active,sort,category_id,service_categories(id,name_ar,name_en,sort,active)&active=eq.true&order=sort';
+var SVC_Q = 'services?select=id,name_ar,name_en,desc_ar,desc_en,for_ar,for_en,image_url,video_url,price_30,price_45,price_60,price_90,price_120,compare_30,compare_45,compare_60,active,sort,category_id,service_categories(id,name_ar,name_en,sort,active)&active=eq.true&order=sort';
 function applyServices(rows){
   rows = (rows || []).filter(function(r){ return r.active && (!r.category_id || r.service_categories); });
-  rows.forEach(function(r){ PRICES[r.id] = {30: r.price_30, 45: r.price_45, 60: r.price_60}; COMP[r.id] = {30: r.compare_30, 45: r.compare_45, 60: r.compare_60}; NAMES[r.id] = {ar: r.name_ar, en: r.name_en}; });
+  rows.forEach(function(r){ PRICES[r.id] = {30: r.price_30, 45: r.price_45, 60: r.price_60, 90: r.price_90, 120: r.price_120}; COMP[r.id] = {30: r.compare_30, 45: r.compare_45, 60: r.compare_60}; NAMES[r.id] = {ar: r.name_ar, en: r.name_en}; });
   if (rows.length) {
     var old = {}; SVC.forEach(function(x){ old[x.id] = x; });
     SVC = rows.map(function(r){
@@ -638,7 +658,8 @@ X.get(SVC_Q).then(function(rows){
   if (!s && !d) return render();
   clean();
   if (s && /^[a-z0-9-]{2,40}$/.test(s)) { S.service = s; S.step = 2; }
-  if (DURS.indexOf(d) > -1 && S.service) { S.duration = d; S.step = 3; }
+  if (ALLD.indexOf(d) > -1 && S.service) { S.duration = d; S.step = 3; }
+  if (S.service && S.step === 2 && PRICES_READY && dursFor(S.service).length === 1) { S.duration = dursFor(S.service)[0]; S.step = 3; }
   if (X.CITIES.some(function(x){ return x[0] === c; })) S.city = c;
   if (S.step === 3 && (day === 'today' || day === 'tomorrow')) { var dd = new Date(); if (day === 'tomorrow') dd.setDate(dd.getDate() + 1); S.date = ymd(dd); S.time = null; render(); loadBusy(S.date).then(rerender); return; }
   if (S.step === 3 && day === 'earliest') { render(); findEarliest().then(showEarliest); return; }
