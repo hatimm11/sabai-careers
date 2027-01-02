@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="/assets/favicon.png?v=3">
 <link rel="preload" href="/assets/fonts/alexandria-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/montserrat-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/fonts.css?v=1">
+<link rel="stylesheet" href="/assets/fonts.css?v=2">
 <link rel="stylesheet" href="/assets/app.css?v=41">
 </head>
 <body>
@@ -37,7 +37,7 @@ var ST = {new:'جديد · بانتظار تعيين', assigned:'معيّن · �
 function toast(t){ var el = document.getElementById('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ el.hidden = true; }, 2600); }
 function trackLink(b){ return ORIGIN + '/t?k=' + b.track_token; }
 function proLink(t){ return ORIGIN + '/pro?k=' + t.access_token; }
-function money(v){ return v != null && v !== '' ? (+v) + ' ر.س' : '[السعر]'; }
+function money(v){ return v != null && v !== '' ? (+v) + ' ⃁' : '[السعر]'; }
 function rdayBounds(offset){
   var now = new Date(Date.now() + 3 * 36e5); now.setUTCHours(0,0,0,0);
   var s = new Date(now.getTime() - 3 * 36e5 + (offset || 0) * 864e5); return [s.toISOString(), new Date(s.getTime() + 864e5).toISOString()];
@@ -255,8 +255,8 @@ function svcForm(sv){
   h += '<div class="field"><label for="sv-desc_en">الوصف بالإنجليزي</label><textarea class="in" id="sv-desc_en" rows="3" maxlength="400" dir="ltr">' + esc(s.desc_en || '') + '</textarea></div>';
   h += '<div class="field"><label for="sv-for_ar">مناسب لـ (عربي)</label><input class="in" id="sv-for_ar" maxlength="160" value="' + esc(s.for_ar || '') + '"></div>';
   h += '<div class="field"><label for="sv-for_en">Best for (English)</label><input class="in" id="sv-for_en" maxlength="160" dir="ltr" value="' + esc(s.for_en || '') + '"></div>';
-  ['30','45','60','90','120'].forEach(function(d){ h += '<div class="field"><label for="sv-p' + d + '">سعر ' + d + ' دقيقة (ر.س)</label><input class="in" id="sv-p' + d + '" type="number" min="0" step="1" inputmode="numeric" value="' + (s['price_' + d] == null ? '' : +s['price_' + d]) + '"></div>'; });
-  ['30','45','60'].forEach(function(d){ h += '<div class="field"><label for="sv-c' + d + '">السعر قبل الخصم ' + d + ' دقيقة <span class="h">· يظهر مشطوبًا، فارغ = بدون</span></label><input class="in" id="sv-c' + d + '" type="number" min="0" step="1" inputmode="numeric" value="' + (s['compare_' + d] == null ? '' : +s['compare_' + d]) + '"></div>'; });
+  ['30','50','60','90','120'].forEach(function(d){ h += '<div class="field"><label for="sv-p' + d + '">سعر ' + d + ' دقيقة (⃁)</label><input class="in" id="sv-p' + d + '" type="number" min="0" step="1" inputmode="numeric" value="' + (s['price_' + d] == null ? '' : +s['price_' + d]) + '"></div>'; });
+  ['30','50','60'].forEach(function(d){ h += '<div class="field"><label for="sv-c' + d + '">السعر قبل الخصم ' + d + ' دقيقة <span class="h">· يظهر مشطوبًا، فارغ = بدون</span></label><input class="in" id="sv-c' + d + '" type="number" min="0" step="1" inputmode="numeric" value="' + (s['compare_' + d] == null ? '' : +s['compare_' + d]) + '"></div>'; });
   h += '<div class="field"><label for="sv-offer">نهاية العرض <span class="h">· اختياري، يظهر في البطاقة ويختفي السعر المشطوب بعده</span></label><input class="in" id="sv-offer" type="date" value="' + esc(s.offer_ends || '') + '"></div>';
   h += '</div><p class="note" style="margin:0 0 8px">الخدمة بمدة واحدة فقط (سعر واحد) تتخطى العميلة فيها اختيار المدة.</p>';
   h += '<label style="display:flex;align-items:center;gap:10px;margin:4px 0 10px;font-size:14.5px;font-weight:600"><input type="checkbox" id="sv-featured"' + (s.featured ? ' checked' : '') + '> البطاقة المميزة في الرئيسية (خدمة واحدة فقط)</label>';
@@ -269,8 +269,8 @@ function catForm(c){
   return '<form id="catForm" class="card" data-id="' + esc(c ? c.id : '') + '" style="padding-bottom:18px"><h2>' + (c ? 'تعديل القسم' : 'قسم جديد') + '</h2><div class="bk-g" style="margin:0"><div class="field"><label for="ct-ar">اسم القسم بالعربي</label><input class="in" id="ct-ar" required maxlength="60" value="' + esc(x.name_ar || '') + '" placeholder="مثال: العناية بالقدمين"></div><div class="field"><label for="ct-en">اسم القسم بالإنجليزي</label><input class="in" id="ct-en" required maxlength="60" dir="ltr" value="' + esc(x.name_en || '') + '" placeholder="Foot care"></div><div class="field"><label for="ct-sort">الترتيب</label><input class="in" id="ct-sort" type="number" step="1" value="' + (x.sort == null ? '' : x.sort) + '"></div></div><label style="display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:14.5px;font-weight:600"><input type="checkbox" id="ct-active"' + (x.active ? ' checked' : '') + '> ظاهر للعميلات</label><div class="row-btns"><button class="btn" type="submit">حفظ القسم</button><button type="button" class="btn light" data-cancel-cat="1">إلغاء</button></div></form>';
 }
 function svcCard(s){
-  var ds = [30, 45, 60, 90, 120].filter(function(d){ return s['price_' + d] != null; }); if (!ds.length) ds = [30, 45, 60];
-  var pr = ds.map(function(d){ var v = s['price_' + d], c = s['compare_' + d]; return (c != null && v != null && +c > +v ? '<s class="muted">' + +c + '</s> ' : '') + (v == null ? '[السعر]' : +v); }).join(' / ') + ' ر.س <span class="muted">(' + ds.join(' / ') + ' دقيقة)</span>' + (s.featured ? ' <span class="vchip">مميزة</span>' : '');
+  var ds = [30, 45, 50, 60, 90, 120].filter(function(d){ return s['price_' + d] != null; }); if (!ds.length) ds = [30, 50];
+  var pr = ds.map(function(d){ var v = s['price_' + d], c = s['compare_' + d]; return (c != null && v != null && +c > +v ? '<s class="muted">' + +c + '</s> ' : '') + (v == null ? '[السعر]' : +v); }).join(' / ') + ' ⃁ <span class="muted">(' + ds.join(' / ') + ' دقيقة)</span>' + (s.featured ? ' <span class="vchip">مميزة</span>' : '');
   var wa = 'https://wa.me/?text=' + encodeURIComponent(s.name_ar + ' · ساباي\n' + shareLink(s.id));
   return '<div class="svc-card' + (s.active ? '' : ' off') + '"><div class="svc-cover" style="' + (s.image_url ? 'background-image:url(\'' + esc(s.image_url) + '\')' : '') + '">' + (s.image_url ? '' : '<span>بدون صورة</span>') + '</div><div class="svc-body"><b>' + esc(s.name_ar) + (s.active ? '' : ' <span class="muted">(مخفية)</span>') + '</b><span class="muted" dir="ltr" style="text-align:end">' + esc(s.name_en) + '</span><span style="font-size:13.5px">' + pr + '</span><div class="row-btns" style="margin-top:6px"><button type="button" class="lnkbtn" data-edit-svc="' + esc(s.id) + '">تعديل</button><button type="button" class="lnkbtn" data-copy="' + esc(shareLink(s.id)) + '">نسخ رابط المشاركة</button><a class="lnkbtn" href="' + esc(wa) + '" target="_blank" rel="noopener">واتساب</a><a class="lnkbtn" href="' + esc(shareLink(s.id)) + '" target="_blank" rel="noopener">معاينة</a></div></div></div>';
 }
@@ -317,7 +317,7 @@ function keepSvcForm(){
   var f = document.getElementById('svcForm'); if (!f) return null;
   var v = {}; ['name_ar','name_en','desc_ar','desc_en','for_ar','for_en'].forEach(function(k){ v[k] = document.getElementById('sv-' + k).value; });
   v.category_id = document.getElementById('sv-cat').value || null; v.sort = document.getElementById('sv-sort').value;
-  ['30','45','60','90','120'].forEach(function(d){ v['price_' + d] = document.getElementById('sv-p' + d).value; var ce = document.getElementById('sv-c' + d); v['compare_' + d] = ce ? ce.value : ''; });
+  ['30','50','60','90','120'].forEach(function(d){ v['price_' + d] = document.getElementById('sv-p' + d).value; var ce = document.getElementById('sv-c' + d); v['compare_' + d] = ce ? ce.value : ''; });
   v.active = document.getElementById('sv-active').checked; v.featured = document.getElementById('sv-featured').checked; v.offer_ends = document.getElementById('sv-offer').value;
   return v;
 }
@@ -340,10 +340,10 @@ function viewRatings(){
   return h + '</tbody></table></div>';
 }
 function mins(m){ if (m == null) return '—'; m = Math.round(+m); return m < 60 ? m + ' د' : Math.floor(m / 60) + ' س ' + (m % 60 ? m % 60 + ' د' : ''); }
-function sar(v){ return Math.round(+v || 0).toLocaleString('en-US') + ' ر.س'; }
+function sar(v){ return Math.round(+v || 0).toLocaleString('en-US') + ' ⃁'; }
 /* ---------- pricing survey: what each worker charges, what materials cost her, how long it takes ---------- */
 function svyNum(v){ var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? null : n; }
-function sar(n){ return n == null ? '—' : (Math.round(n * 10) / 10).toLocaleString('en-US') + ' ر.س'; }
+function sar(n){ return n == null ? '—' : (Math.round(n * 10) / 10).toLocaleString('en-US') + ' ⃁'; }
 var SVY_SKILLS = [['سويدي','Swedish'],['أنسجة عميقة','Deep tissue'],['أحجار ساخنة','Hot stone'],['زيوت عطرية','Aromatherapy'],['مساج الحامل','Prenatal'],['انعكاسات القدم','Reflexology'],['تايلندي','Thai'],['رياضي','Sports'],['تصريف لمفاوي','Lymphatic'],['حجامة وكاسات','Cupping'],['مساج الوجه','Facial'],['حمام مغربي','Moroccan bath'],['تقشير الجسم','Body scrub'],['باديكير','Pedicure'],['مناكير كلاسيك','Classic manicure']];
 // services outside the booking menu that the survey also asks about
 var SVY_EXTRA = ['باديكير', 'مناكير كلاسيك'];
@@ -388,8 +388,8 @@ function svyForm(){
   } else {
     var i = on[d.idx], r = d.rows[i], last = d.idx === on.length - 1;
     h += '<p class="svy-step">الخدمة ' + (d.idx + 1) + ' من ' + on.length + ' <span class="en">· Service ' + (d.idx + 1) + ' of ' + on.length + '</span></p><h2 class="svy-name">' + esc(r.name) + '</h2><div class="svy-g">';
-    h += '<div class="field"><label for="svy-p">السعر النهائي للعميلة (ر.س) <span class="en">Final price (SAR)</span></label><input class="in" id="svy-p" type="number" min="0" step="1" inputmode="decimal" data-svy-r="' + i + '" data-k="price" value="' + esc(r.price) + '"></div>';
-    h += '<div class="field"><label for="svy-c">تكلفة المواد (ر.س) <span class="en">Materials cost (SAR)</span></label><input class="in" id="svy-c" type="number" min="0" step="0.5" inputmode="decimal" data-svy-r="' + i + '" data-k="cost" value="' + esc(r.cost) + '"></div>';
+    h += '<div class="field"><label for="svy-p">السعر النهائي للعميلة (⃁) <span class="en">Final price (⃁)</span></label><input class="in" id="svy-p" type="number" min="0" step="1" inputmode="decimal" data-svy-r="' + i + '" data-k="price" value="' + esc(r.price) + '"></div>';
+    h += '<div class="field"><label for="svy-c">تكلفة المواد (⃁) <span class="en">Materials cost (⃁)</span></label><input class="in" id="svy-c" type="number" min="0" step="0.5" inputmode="decimal" data-svy-r="' + i + '" data-k="cost" value="' + esc(r.cost) + '"></div>';
     h += '<div class="field"><label for="svy-m">المدة (دقيقة) <span class="en">Duration (min)</span></label><input class="in" id="svy-m" type="number" min="5" max="300" step="5" inputmode="numeric" data-svy-r="' + i + '" data-k="minutes" value="' + esc(r.minutes) + '"></div>';
     h += '<div class="field svy-wide"><label for="svy-n">المواد المستخدمة، الموانع والمخاطر <span class="en">Materials, contraindications, risks</span> <span class="h">· اختياري</span></label><textarea class="in" id="svy-n" rows="2" maxlength="300" data-svy-r="' + i + '" data-k="note" placeholder="مثال: زيت لوز، ممنوع على الحامل في الأشهر الأولى">' + esc(r.note) + '</textarea></div>';
     h += '</div><p class="svy-calc" data-svy-calc="' + i + '">' + svyCalc(r) + '</p>' + svyPhotosHtml(i, r);
@@ -457,7 +457,7 @@ function svyRows(){
     var x = g[k], svc = x.service_id && (A.services || []).filter(function(s){ return s.id === x.service_id; })[0];
     x.p = avg(x.prices); x.pmin = Math.min.apply(null, x.prices); x.pmax = Math.max.apply(null, x.prices); x.c = avg(x.costs); x.m = avg(x.mins); x.ph = avg(x.hours);
     x.margin = x.p - (x.c || 0); x.mpct = x.p ? x.margin / x.p : null; x.cpct = x.p && x.c != null ? x.c / x.p : null;
-    if (svc) { x.name = svc.name_ar; var best = null; [30, 45, 60].forEach(function(dd){ if (svc['price_' + dd] != null && (best == null || Math.abs(dd - (x.m || 60)) < Math.abs(best - (x.m || 60)))) best = dd; }); if (best) { x.sabai = +svc['price_' + best]; x.sabaiMin = best; } }
+    if (svc) { x.name = svc.name_ar; var best = null; [30, 45, 50, 60].forEach(function(dd){ if (svc['price_' + dd] != null && (best == null || Math.abs(dd - (x.m || 60)) < Math.abs(best - (x.m || 60)))) best = dd; }); if (best) { x.sabai = +svc['price_' + best]; x.sabaiMin = best; } }
     return x;
   }).sort(function(a, b){ return b.n - a.n || a.name.localeCompare(b.name, 'ar'); });
 }
@@ -591,7 +591,7 @@ function viewPromos(){
   var h = '<h1>أكواد الخصم</h1><p class="lead">تكتب العميلة الكود في آخر خطوة من الحجز. الخصم من سعر الجلسة، ولا يُجمع مع الجلسة المجانية من بطاقة ساباي، وعمولة الأخصائية تبقى على السعر الكامل.</p>';
   h += '<form id="promoForm" class="card" style="padding-bottom:18px"><h2>كود جديد</h2><div class="bk-g" style="margin:0">';
   h += '<div class="field"><label for="pc-code">الكود <span class="h">· حروف إنجليزية وأرقام</span></label><input class="in" id="pc-code" required maxlength="20" dir="ltr" autocapitalize="characters" placeholder="WELCOME20" style="text-transform:uppercase"></div>';
-  h += '<div class="field"><label for="pc-kind">نوع الخصم</label><select class="in" id="pc-kind"><option value="pct">نسبة مئوية ٪</option><option value="amount">مبلغ ثابت (ر.س)</option></select></div>';
+  h += '<div class="field"><label for="pc-kind">نوع الخصم</label><select class="in" id="pc-kind"><option value="pct">نسبة مئوية ٪</option><option value="amount">مبلغ ثابت (⃁)</option></select></div>';
   h += '<div class="field"><label for="pc-value">قيمة الخصم</label><input class="in" id="pc-value" type="number" min="1" step="1" inputmode="numeric" required placeholder="20"></div>';
   h += '<div class="field"><label for="pc-from">يبدأ <span class="h">· اختياري</span></label><input class="in" id="pc-from" type="date"></div>';
   h += '<div class="field"><label for="pc-to">ينتهي <span class="h">· اختياري، آخر يوم يعمل فيه</span></label><input class="in" id="pc-to" type="date"></div>';
@@ -608,7 +608,7 @@ function viewPromos(){
   P.forEach(function(c){
     var u = (A.promoUse || {})[c.code] || {n: 0, sum: 0}, ended = c.ends_at && new Date(c.ends_at).getTime() < now;
     var conds = []; if (c.first_time_only) conds.push('جديدات فقط'); if (c.per_phone) conds.push(c.per_phone + ' لكل عميلة'); if (c.note) conds.push(esc(c.note));
-    h += '<tr' + (c.active && !ended ? '' : ' class="muted"') + '><td dir="ltr"><b>' + esc(c.code) + '</b></td><td>' + (c.kind === 'pct' ? +c.value + '٪' : +c.value + ' ر.س') + '</td><td>' + (c.services && c.services.length ? c.services.map(function(k){ return svcAr(k); }).join('، ') : 'كل الخدمات') + '</td>';
+    h += '<tr' + (c.active && !ended ? '' : ' class="muted"') + '><td dir="ltr"><b>' + esc(c.code) + '</b></td><td>' + (c.kind === 'pct' ? +c.value + '٪' : +c.value + ' ⃁') + '</td><td>' + (c.services && c.services.length ? c.services.map(function(k){ return svcAr(k); }).join('، ') : 'كل الخدمات') + '</td>';
     h += '<td>' + (c.starts_at ? X.fmtDate(c.starts_at, 'ar') : 'من الآن') + ' ← ' + (c.ends_at ? X.fmtDate(new Date(new Date(c.ends_at).getTime() - 1).toISOString(), 'ar') : 'مفتوح') + (ended ? ' <span class="badge b-cancelled" style="text-decoration:none">منتهٍ</span>' : '') + '</td>';
     h += '<td>' + u.n + (c.max_uses ? ' / ' + c.max_uses : '') + '</td><td>' + sar(u.sum) + '</td><td>' + (conds.join(' · ') || '—') + '</td><td><input type="checkbox" data-promo-active="' + esc(c.code) + '"' + (c.active ? ' checked' : '') + ' aria-label="مفعّل"></td></tr>';
   });
@@ -684,7 +684,7 @@ function hrsEditor(t, op, cl){
 function addStop(row){ sb.from('booking_blocks').insert(row).then(function(r){ if (r.error) toast('تعذّر الإيقاف: ' + r.error.message); else toast('تم إيقاف الحجز'); loadAll(); }); }
 function viewSettings(){
   var s = A.settings || {}, h = '<h1>الإعدادات</h1><form id="setForm" class="card" style="padding-bottom:18px;max-width:560px">';
-  [['open_hour','أول موعد (ساعة، 24 ساعة)'],['close_hour','آخر موعد (ساعة، 24 ساعة)'],['lead_hours','أقل مدة قبل الموعد (بالساعات)'],['buffer_min','وقت التنقل بين الجلسات (بالدقائق)'],['commission_pct','نسبة عمولة الأخصائية الافتراضية (٪)'],['capacity','الجلسات المتزامنة إذا لم توجد أخصائيات نشطة'],['home_fee','رسوم الخدمة المنزلية (ر.س) · تُضاف لكل حجز في آخر صفحة']].forEach(function(f){ h += '<div class="field"><label for="s-' + f[0] + '">' + f[1] + '</label><input class="in" type="number" min="0" id="s-' + f[0] + '" data-set="' + f[0] + '" value="' + (s[f[0]] == null ? '' : s[f[0]]) + '"></div>'; });
+  [['open_hour','أول موعد (ساعة، 24 ساعة)'],['close_hour','آخر موعد (ساعة، 24 ساعة)'],['lead_hours','أقل مدة قبل الموعد (بالساعات)'],['buffer_min','وقت التنقل بين الجلسات (بالدقائق)'],['commission_pct','نسبة عمولة الأخصائية الافتراضية (٪)'],['capacity','الجلسات المتزامنة إذا لم توجد أخصائيات نشطة'],['home_fee','رسوم الخدمة المنزلية (⃁) · تُضاف لكل حجز في آخر صفحة']].forEach(function(f){ h += '<div class="field"><label for="s-' + f[0] + '">' + f[1] + '</label><input class="in" type="number" min="0" id="s-' + f[0] + '" data-set="' + f[0] + '" value="' + (s[f[0]] == null ? '' : s[f[0]]) + '"></div>'; });
   h += '<h2 style="margin-top:10px">بطاقة ساباي (الأختام)</h2><p class="note" style="margin:0 0 12px">يُضاف الختم بعد أن تنهي الأخصائية الجلسة، وتُطبَّق الجلسة المجانية تلقائيًا على الحجز التالي بنفس رقم الجوال.</p>';
   h += '<div class="field"><label for="s-loyalty_every">عدد الجلسات قبل الجلسة المجانية</label><input class="in" type="number" min="2" max="10" id="s-loyalty_every" data-set="loyalty_every" value="' + (s.loyalty_every == null ? 5 : s.loyalty_every) + '"></div>';
   h += '<div class="field"><label for="s-loyalty_free_max">الجلسة المجانية تغطي حتى</label><select class="in" id="s-loyalty_free_max" data-set="loyalty_free_max">';
@@ -789,7 +789,7 @@ document.addEventListener('submit', function(e){
     if (!v.name_ar.trim() || !v.name_en.trim()) return toast('اكتبي اسم الخدمة بالعربي والإنجليزي');
     var row = {name_ar: v.name_ar.trim(), name_en: v.name_en.trim(), category_id: v.category_id, sort: v.sort === '' ? 0 : +v.sort, active: v.active, updated_at: new Date().toISOString()};
     ['desc_ar','desc_en','for_ar','for_en'].forEach(function(k){ row[k] = v[k].trim() || null; });
-    ['30','45','60'].forEach(function(d){ row['price_' + d] = v['price_' + d] === '' ? null : +v['price_' + d]; row['compare_' + d] = v['compare_' + d] === '' || v['compare_' + d] == null ? null : +v['compare_' + d]; });
+    ['30','50','60'].forEach(function(d){ row['price_' + d] = v['price_' + d] === '' ? null : +v['price_' + d]; row['compare_' + d] = v['compare_' + d] === '' || v['compare_' + d] == null ? null : +v['compare_' + d]; });
     ['90','120'].forEach(function(d){ row['price_' + d] = v['price_' + d] === '' ? null : +v['price_' + d]; });
     row.featured = !!v.featured; row.offer_ends = v.offer_ends || null;
     if (A.svcImg !== undefined) row.image_url = A.svcImg;

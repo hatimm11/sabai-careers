@@ -30,7 +30,7 @@
 <link rel="icon" type="image/png" href="/assets/favicon.png?v=3">
 <link rel="preload" href="/assets/fonts/alexandria-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/montserrat-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/fonts.css?v=1">
+<link rel="stylesheet" href="/assets/fonts.css?v=2">
 <style>
 html{scroll-behavior:smooth}
 html{background:#EFE8FB}
@@ -199,8 +199,7 @@ h1,.h2,h3{text-shadow:0 1px 18px rgba(255,255,255,.55)}
 </label>
 <label style="flex: 1 1 140px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #4F4670">Duration
 <select name="duration" style="appearance: none; -webkit-appearance: none; border: 0; border-bottom: 1px solid rgba(36,26,64,.16); background: transparent; padding: 6px 0 10px; font: inherit; font-size: 16px; font-weight: 500; color: #241A40; border-radius: 0">
-<option value="60">60 minutes</option>
-<option value="45">45 minutes</option>
+<option value="50">50 minutes</option>
 <option value="30">30 minutes</option>
 </select>
 </label>
@@ -448,6 +447,6 @@ b.addEventListener('click',function(){off=!off;ui();go();});
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[0].isIntersecting;go();},{threshold:0.05}).observe(v);})();</script>
 <button type="button" class="to-top" id="toTop" aria-label="Back to top" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 <script>(function(){var b=document.getElementById('toTop');if(!b)return;var on=false;function f(){var s=window.scrollY>700;if(s!==on){on=s;b.classList.toggle('on',s);b.tabIndex=s?0:-1;}}window.addEventListener('scroll',f,{passive:true});f();b.addEventListener('click',function(){var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:r?'auto':'smooth'});var t=document.getElementById('top');});})();</script>
-<script src="/assets/landing-services.js?v=17" data-lang="en" defer></script>
+<script src="/assets/landing-services.js?v=19" data-lang="en" defer></script>
 </body>
 </html>

@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="/assets/favicon.png?v=3">
 <link rel="preload" href="/assets/fonts/alexandria-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/montserrat-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/fonts.css?v=1">
+<link rel="stylesheet" href="/assets/fonts.css?v=2">
 <link rel="stylesheet" href="/assets/app.css?v=41">
 <style>
 .svy-page{max-width:620px;margin:0 auto;padding:22px 18px 80px}
@@ -39,17 +39,17 @@ var EDIT_KEY = 'sabai_svy_edit_' + KEY.slice(0, 8);
 var T = {
   ar: {title: 'بيانات خدماتك', lead: 'عبّي الخدمات اللي تقدمينها وأسعارها. هذه البيانات تصل لإدارة ساباي فقط.', who: 'الاسم والمهارات', name: 'الاسم', skills: 'المهارات', other: 'مهارات أخرى', otherPh: 'افصلي بينها بفاصلة', opt: 'اختياري',
        pick: 'الخدمات التي تقدمينها', pickLead: 'اختاري الخدمات، وبعدها تعبّين بيانات كل خدمة في صفحة لوحدها.', addPh: 'خدمة غير موجودة؟ اكتبي اسمها', add: 'إضافة',
-       of: 'الخدمة {i} من {n}', price: 'السعر النهائي للعميلة (ر.س)', cost: 'تكلفة المواد للجلسة (ر.س)', min: 'المدة (دقيقة)', note: 'المواد المستخدمة، الموانع والمخاطر', notePh: 'مثال: زيت لوز، ممنوع على الحامل في الأشهر الأولى',
+       of: 'الخدمة {i} من {n}', price: 'السعر النهائي للعميلة (⃁)', cost: 'تكلفة المواد للجلسة (⃁)', min: 'المدة (دقيقة)', note: 'المواد المستخدمة، الموانع والمخاطر', notePh: 'مثال: زيت لوز، ممنوع على الحامل في الأشهر الأولى',
        photos: 'صور للخدمة', photosLead: 'إن وجدت: صور من شغلك أو أدواتك، حتى 4 صور.', addPhoto: 'إضافة صورة', uploading: 'جارٍ الرفع…', saved: 'محفوظة', rmPhoto: 'حذف الصورة', photoErr: 'تعذّر رفع الصورة، جرّبي صورة ثانية.', waitPhotos: 'انتظري حتى يكتمل رفع الصور',
-       next: 'التالي', back: 'رجوع', save: 'إرسال', saving: 'جارٍ الإرسال…', after: 'بعد المواد', perHour: 'للساعة', sar: 'ر.س', enterPrice: 'اكتبي السعر لتظهر الحسبة',
+       next: 'التالي', back: 'رجوع', save: 'إرسال', saving: 'جارٍ الإرسال…', after: 'بعد المواد', perHour: 'للساعة', sar: '⃁', enterPrice: 'اكتبي السعر لتظهر الحسبة',
        needName: 'اكتبي الاسم', needSvc: 'اختاري خدمة واحدة على الأقل', needPrice: 'اكتبي السعر النهائي', costHigh: 'تكلفة المواد أعلى من السعر، تأكدي من الرقم',
        done: 'شكرًا، وصلت بياناتك', doneLead: 'تقدرين ترجعين لنفس الرابط من جوالك وتعدّلينها في أي وقت.', edit: 'تعديل بياناتي', editing: 'تعديل بياناتك',
        bad: 'الرابط غير صالح. اطلبي رابطًا جديدًا من الإدارة.', err: 'تعذّر الإرسال، حاولي مرة أخرى.', other_lang: 'English'},
   en: {title: 'Your services', lead: 'Fill in the services you offer and their prices. Only Sabai\u2019s management sees this.', who: 'Name & skills', name: 'Name', skills: 'Skills', other: 'Other skills', otherPh: 'Separate with commas', opt: 'optional',
        pick: 'Services you offer', pickLead: 'Pick your services; you will fill in each one on its own page.', addPh: 'Another service? Type its name', add: 'Add',
-       of: 'Service {i} of {n}', price: 'Final price to the client (SAR)', cost: 'Materials cost per session (SAR)', min: 'Duration (minutes)', note: 'Materials, contraindications, risks', notePh: 'e.g. almond oil; not in early pregnancy',
+       of: 'Service {i} of {n}', price: 'Final price to the client (⃁)', cost: 'Materials cost per session (⃁)', min: 'Duration (minutes)', note: 'Materials, contraindications, risks', notePh: 'e.g. almond oil; not in early pregnancy',
        photos: 'Photos of this service', photosLead: 'If you have them: photos of your work or tools, up to 4.', addPhoto: 'Add photo', uploading: 'Uploading…', saved: 'Saved', rmPhoto: 'Remove photo', photoErr: 'Could not upload the photo, try another one.', waitPhotos: 'Wait until the photos finish uploading',
-       next: 'Next', back: 'Back', save: 'Send', saving: 'Sending…', after: 'After materials', perHour: 'Per hour', sar: 'SAR', enterPrice: 'Enter a price to see the numbers',
+       next: 'Next', back: 'Back', save: 'Send', saving: 'Sending…', after: 'After materials', perHour: 'Per hour', sar: '⃁', enterPrice: 'Enter a price to see the numbers',
        needName: 'Enter your name', needSvc: 'Pick at least one service', needPrice: 'Enter the final price', costHigh: 'Materials cost is above the price, check the number',
        done: 'Thank you, your details are in', doneLead: 'You can open this same link on your phone and change them at any time.', edit: 'Edit my details', editing: 'Edit your details',
        bad: 'This link is not valid. Ask the management for a new one.', err: 'Could not send. Try again.', other_lang: 'العربية'}
@@ -60,7 +60,8 @@ var D = null, VIEW = 'loading', BUSY = false, EDIT = null;
 try { EDIT = localStorage.getItem(EDIT_KEY); } catch (e) {}
 function L(){ return T[LANG]; }
 function num(v){ var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? null : n; }
-function money(n){ return (Math.round(n * 10) / 10).toLocaleString('en-US') + ' ' + L().sar; }
+// riyal sign to the left of the amount (Saudi Central Bank rule); in Arabic that is after it in the text
+function money(n){ var x = (Math.round(n * 10) / 10).toLocaleString('en-US'); return L() === T.ar ? x + ' ' + L().sar : L().sar + ' ' + x; }
 function toast(t){ var el = document.getElementById('svyMsg'); if (el) { el.textContent = t; el.hidden = false; } }
 
 function fresh(catalog, saved){

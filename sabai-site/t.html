@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" href="/assets/favicon.png?v=3">
 <link rel="preload" href="/assets/fonts/alexandria-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/montserrat-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/fonts.css?v=1">
+<link rel="stylesheet" href="/assets/fonts.css?v=2">
 <link rel="stylesheet" href="/assets/app.css?v=41">
 </head>
 <body>
@@ -37,7 +37,7 @@ ar:{title:'متابعة الحجز · ساباي',home:'الرئيسية',langTo
  booking:'حجز رقم',justBooked:'تم استلام حجزك. احفظي هذا الرابط لتتابعي حجزك منه.',
  st:{wait:['استلمنا حجزك','نؤكد لكِ الأخصائية قريبًا، وتظهر هنا مباشرة.'],accepted:['تم تأكيد حجزك','أخصائيتك {n} ستكون عندك في الموعد.'],on_way:['{n} في الطريق إليكِ','جهّزي مكانًا هادئًا للجلسة.'],arrived:['{n} وصلت','أخصائيتك عند بابك الآن.'],in_session:['استمتعي بجلستك','نتمنى لكِ وقتًا مريحًا.'],cancelled:['تم إلغاء الحجز','لم يُخصم منكِ أي مبلغ.']},
  tl:['استلام الحجز','تأكيد الأخصائية','في الطريق إليكِ','وصلت الأخصائية','بدأت الجلسة','انتهت الجلسة'],
- details:'تفاصيل الحجز',service:'الخدمة',when:'الموعد',where:'العنوان',therapist:'الأخصائية',payOn:'الدفع عند الوصول',paid:'تم الدفع',total:'الإجمالي',price:'[السعر]',sar:'ر.س',min:'دقيقة',
+ details:'تفاصيل الحجز',service:'الخدمة',when:'الموعد',where:'العنوان',therapist:'الأخصائية',payOn:'الدفع عند الوصول',paid:'تم الدفع',total:'الإجمالي',price:'[السعر]',sar:'⃁',min:'دقيقة',
  save:'احفظي رابط المتابعة',copy:'نسخ',copied:'تم النسخ',share:'إرسال الرابط لنفسك',ics:'أضيفي الموعد إلى التقويم',
  custom:'خصّصي جلستك',customH:'اختاري نوع الجلسة ودرجة الضغط والرائحة، أو اتركيها للأخصائية لتسألك عند وصولها.',type:'نوع الجلسة',pressure:'درجة الضغط',scent:'الرائحة',savePrefs:'حفظ التفضيلات',saved:'حفظنا تفضيلاتك، وستراها أخصائيتك قبل الموعد.',
  cancel:'إلغاء الحجز',cancelQ:'هل تريدين إلغاء هذا الحجز؟',cancelYes:'تأكيد الإلغاء',keep:'تراجع، أبقي الحجز',resched:'تغيير الموعد',whyQ:'ما سبب الإلغاء؟',whyL:'يساعدنا ذلك على تحسين خدمتنا.',reasons:[['resched','أريد تغيير الموعد','اختاري موعدًا جديدًا بدل الإلغاء'],['changed_mind','غيّرت رأيي'],['elsewhere','وجدت مكانًا آخر'],['price','السعر مرتفع']],moved:'تم تغيير موعدك إلى {t}.',movedWait:' نؤكد لكِ الأخصائية للموعد الجديد قريبًا.',changedTag:'معدّل',promoRow:'خصم {c}',
@@ -48,7 +48,7 @@ en:{title:'Track your booking · Sabai',home:'Home',langTo:'العربية',load
  booking:'Booking',justBooked:'We received your booking. Save this link to track it.',
  st:{wait:['We received your booking','We will confirm your therapist shortly, and she will appear here.'],accepted:['Your booking is confirmed','{n} will be with you at your appointment.'],on_way:['{n} is on her way','Prepare a quiet space for your session.'],arrived:['{n} has arrived','Your therapist is at your door.'],in_session:['Enjoy your session','We hope you have a restful time.'],cancelled:['Booking cancelled','You have not been charged.']},
  tl:['Booking received','Therapist confirmed','On her way','Therapist arrived','Session started','Session finished'],
- details:'Booking details',service:'Service',when:'Date & time',where:'Address',therapist:'Therapist',payOn:'Pay on arrival',paid:'Paid',total:'Total',price:'[PRICE]',sar:'SAR',min:'minutes',
+ details:'Booking details',service:'Service',when:'Date & time',where:'Address',therapist:'Therapist',payOn:'Pay on arrival',paid:'Paid',total:'Total',price:'[PRICE]',sar:'⃁',min:'minutes',
  save:'Save your tracking link',copy:'Copy',copied:'Copied',share:'Send the link to yourself',ics:'Add to calendar',
  custom:'Tailor your session',customH:'Choose session type, pressure and scent, or let your therapist ask when she arrives.',type:'Session type',pressure:'Pressure',scent:'Scent',savePrefs:'Save preferences',saved:'Saved. Your therapist will see them before the appointment.',
  cancel:'Cancel booking',cancelQ:'Do you want to cancel this booking?',cancelYes:'Confirm cancellation',keep:'Keep my booking',resched:'Change time',whyQ:'Why are you cancelling?',whyL:'It helps us improve.',reasons:[['resched','I need a different time','Pick a new time instead of cancelling'],['changed_mind','I changed my mind'],['elsewhere','I found another place'],['price','The price is too high']],moved:'Your booking was moved to {t}.',movedWait:' We will confirm your therapist for the new time shortly.',changedTag:'changed',promoRow:'Discount {c}',
@@ -68,7 +68,8 @@ if (JUST || MOVED) history.replaceState(null, '', '/t?k=' + encodeURIComponent(T
 var B = null, UI = {prefsOpen: false, confirmCancel: false, prefs: null, savedPrefs: false, stars: 0, fb: null, comment: '', busy: false, err: '', copied: false, stampNew: null, stampAnim: false}, timer = null;
 var esc = X.esc;
 function n(s){ return s.replace('{n}', esc(B.therapist || (LANG === 'ar' ? 'أخصائيتك' : 'Your therapist'))); }
-function money(v){ return v != null && v !== '' ? (+v).toLocaleString(LANG === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US') + ' ' + L.sar : L.price + ' ' + L.sar; }
+function money(v){ return v != null && v !== '' ? cur((+v).toLocaleString(LANG === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US')) : cur(L.price); }
+function cur(x){ return LANG === 'ar' ? x + ' ' + L.sar : L.sar + ' ' + x; }
 function star(i){ return '<button type="button" class="star' + (i <= UI.stars ? ' on' : '') + '" data-star="' + i + '" aria-label="' + i + '/5" aria-pressed="' + (i === UI.stars) + '"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button>'; }
 function reschedLink(){ return '/book?resched=' + encodeURIComponent(TOKEN) + (LANG === 'en' ? '&lang=en' : ''); }
 function link(){ return location.origin + '/t?k=' + encodeURIComponent(TOKEN) + (LANG === 'en' ? '&lang=en' : ''); }

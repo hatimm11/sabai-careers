@@ -5,13 +5,14 @@ const SB_KEY = 'sb_publishable__W5d-sV63oBZ8GI0LzBJjw_S7C-6eOE';
 const SITE = 'https://sabai.pink';
 
 const T = {
-  ar: { dir: 'rtl', home: 'الرئيسية', other: 'English', book: 'احجزي هذه الجلسة', all: 'كل الخدمات', bestFor: 'مناسب لـ:', min: 'دقيقة', sar: 'ر.س', price: '[السعر]',
+  ar: { dir: 'rtl', home: 'الرئيسية', other: 'English', book: 'احجزي هذه الجلسة', all: 'كل الخدمات', bestFor: 'مناسب لـ:', min: 'دقيقة', sar: '⃁', price: '[السعر]',
         pay: 'الدفع عند وصول الأخصائية. أخصائيات معتمدات يصلن إلى منزلك.', durations: 'المدة والسعر', notFound: 'هذه الخدمة غير متاحة حاليًا.', browse: 'تصفحي الخدمات', site: 'ساباي', tagline: 'مساج منزلي للسيدات' },
-  en: { dir: 'ltr', home: 'Home', other: 'العربية', book: 'Book this session', all: 'All services', bestFor: 'Best for:', min: 'minutes', sar: 'SAR', price: '[PRICE]',
+  en: { dir: 'ltr', home: 'Home', other: 'العربية', book: 'Book this session', all: 'All services', bestFor: 'Best for:', min: 'minutes', sar: '⃁', price: '[PRICE]',
         pay: 'Pay when your therapist arrives. Certified therapists come to your home.', durations: 'Length and price', notFound: 'This service is not available right now.', browse: 'Browse services', site: 'Sabai', tagline: 'In-home massage for women' }
 };
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const money = (v, L) => (v == null ? L.price : Math.round(+v).toLocaleString('en-US')) + ' ' + L.sar;
+// riyal sign to the left of the amount in both languages (Saudi Central Bank rule); in Arabic that is after it in the text
+const money = (v, L) => { const x = v == null ? L.price : Math.round(+v).toLocaleString('en-US'); return L.dir === 'rtl' ? x + ' ' + L.sar : L.sar + ' ' + x; };
 
 module.exports = async (req, res) => {
   const q = req.query || {};
@@ -42,7 +43,8 @@ module.exports = async (req, res) => {
   if (!s) {
     body = `<h1>${esc(L.notFound)}</h1><a class="btn full" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:18px" href="/book${lang === 'en' ? '?lang=en' : ''}">${esc(L.browse)}</a>`;
   } else {
-    const rows = [30, 45, 60].map((d) => { const p = s['price_' + d], c = s['compare_' + d]; const was = c != null && p != null && +c > +p ? `<s class="was">${esc(String(+c))}</s>` : ''; return `<div class="kv"><span>${d} ${esc(L.min)}</span><span>${was}${esc(money(p, L))}</span></div>`; }).join('');
+    const lens = [30, 45, 50, 60, 90, 120].filter((d) => s['price_' + d] != null);
+    const rows = (lens.length ? lens : [30, 50]).map((d) => { const p = s['price_' + d], c = s['compare_' + d]; const was = c != null && p != null && +c > +p ? `<s class="was">${esc(String(+c))}</s>` : ''; return `<div class="kv"><span>${d} ${esc(L.min)}</span><span>${was}${esc(money(p, L))}</span></div>`; }).join('');
     body = `${s.image_url ? `<img class="sp-cover" src="${esc(s.image_url)}" alt="${esc(name)}" width="1200" height="630">` : ''}
 ${cat ? `<p class="step-no">${esc(cat)}</p>` : ''}
 <h1>${esc(name)}</h1>
@@ -81,7 +83,7 @@ ${forTxt ? `<p class="sp-for"><b>${esc(L.bestFor)}</b> ${esc(forTxt)}</p>` : ''}
 <link rel="icon" type="image/png" href="/assets/favicon.png?v=3">
 <link rel="preload" href="/assets/fonts/alexandria-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/montserrat-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/fonts.css?v=1">
+<link rel="stylesheet" href="/assets/fonts.css?v=2">
 <link rel="stylesheet" href="/assets/app.css?v=40">
 </head>
 <body>
